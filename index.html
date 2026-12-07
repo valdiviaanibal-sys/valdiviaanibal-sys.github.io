@@ -958,7 +958,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.72.2';
+const VERSION = '2.72.3';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3641,7 +3641,7 @@ function gps(){
 }
 const gpsMsg = () => ({
   inseguro: 'El teléfono bloquea el GPS porque Ruta App está abierta como archivo descargado. Para usar la ubicación hay que abrirla desde su dirección web o desde la APK.',
-  permiso: 'La ubicación está bloqueada para esta app. En Chrome toca el candado junto a la dirección → Permisos → Ubicación → Permitir, y vuelve a intentarlo.',
+  permiso: 'La ubicación está bloqueada. 1) En Chrome toca el ícono a la izquierda de la dirección → Permisos → Ubicación → Permitir. 2) Si sigue igual: Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación → Permitir mientras se usa la app (con ubicación precisa). Detalle en Ayuda → Preguntas frecuentes.',
   nodisp: 'El teléfono no entregó la ubicación. Revisa que la Ubicación esté activa en Ajustes y que Chrome tenga permiso de ubicación.',
   tiempo: 'No hubo señal de GPS a tiempo. Sal a la puerta del local y vuelve a intentarlo.',
   nosoporta: 'Este navegador no permite usar el GPS.'
@@ -6164,6 +6164,7 @@ const AYUDA = [
     '<p><b>Vendí como pendiente y lo facturé otro día.</b> Regístralo en <b>Documentos → Pendientes de facturar</b> con el folio.</p>'+
     '<p><b>La impresora imprime símbolos raros.</b> Usa la última versión de la app y prueba el otro lenguaje (CPCL o ESC/POS).</p>'+
     '<p><b>El cliente pagó varias facturas juntas.</b> Usa <b>Abonar a la cuenta</b>: se reparte desde la más antigua.</p>'+
+    '<p><b>El GPS dice «ubicación bloqueada».</b> Revisa dos permisos: (1) en Chrome, el ícono a la izquierda de la dirección → <b>Permisos → Ubicación → Permitir</b>; (2) en <b>Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación</b>: «Permitir solo mientras se usa la app» y <b>Usar ubicación precisa</b> activado.</p>'+
     '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>']
 ];
 const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
