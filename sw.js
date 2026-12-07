@@ -1,7 +1,7 @@
 /* Ruta App: funciona sin internet.
    La app (index.html) se busca primero en internet para recibir versiones nuevas; sin señal se usa la copia guardada.
    Librerías y letras externas se guardan la primera vez y luego se usan desde el teléfono. */
-const CACHE = 'rutaapp-v2.76.0';
+const CACHE = 'rutaapp-v2.76.1';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const EXTERNOS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => {

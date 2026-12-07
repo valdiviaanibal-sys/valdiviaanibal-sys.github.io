@@ -961,7 +961,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.76.0';
+const VERSION = '2.76.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3661,14 +3661,16 @@ function geoAuto(cid){
    Datos: DB.trazas[fecha][vendedorId] = [[ms, lat, lng, precisión, tipo, clienteId]]; tipo: '' recorrido, 'v' venta, 'n' no compró, 'c' cobro. */
 const TRZ_MAX = 2000, TRZ_DIAS = 60;
 let trzWatch = null, trzUlt = null;
+/* el recorrido es de quien tiene el teléfono (el usuario con sesión), aunque el administrador esté viendo la app como otro vendedor */
+const trzYo = () => { try { return (sesionUser()||{}).id || DB.actual; } catch(_){ return DB.actual; } };
 function trzPush(pt){
-  const vid = DB.actual; if (!vid) return;
+  const vid = trzYo(); if (!vid) return;
   DB.trazas = DB.trazas || {}; const d = hoy(); const dia = DB.trazas[d] || (DB.trazas[d] = {}); const L = dia[vid] || (dia[vid] = []);
   if (L.length >= TRZ_MAX) L.splice(0, 1);
   L.push(pt);
 }
 function trzPodar(){ if (!DB.trazas) return; const lim = new Date(Date.now()-TRZ_DIAS*864e5).toISOString().slice(0,10); Object.keys(DB.trazas).forEach(k=>{ if (k < lim) delete DB.trazas[k]; }); }
-function trzActivo(){ return !!(DB.actual && DB.trazaOn!==false && jornadaAbierta() && navigator.geolocation && window.isSecureContext!==false); }
+function trzActivo(){ const yo2 = trzYo(); return !!(yo2 && DB.trazaOn!==false && DB.jornadas.some(j=>!j.fin && j.vendedorId===yo2) && navigator.geolocation && window.isSecureContext!==false); }
 function trzIniciar(){
   if (trzWatch!==null || !trzActivo() || document.hidden) return;
   try { trzWatch = navigator.geolocation.watchPosition(p=>{
@@ -3697,20 +3699,20 @@ const TRZ_TIPO = {v:['Pedido','#16A34A'], n:['No compró','#7C3AED'], c:['Cobro'
 function trzDatos(d, vid){ return ((DB.trazas||{})[d]||{})[vid] || []; }
 function trzKm(L){ let k = 0; for (let i=1;i<L.length;i++){ const a = {lat:L[i-1][1],lng:L[i-1][2]}, b = {lat:L[i][1],lng:L[i][2]}, x = distKm(a,b); if (x < 5) k += x; } return k; }
 function vRecorrido(){
-  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || DB.actual || (DB.vendedores.find(v=>v.rol!=='admin')||{}).id) : DB.actual;
+  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || trzYo()) : trzYo();
   const L = trzDatos(d, vid), ev = L.filter(p=>p[4]), km = trzKm(L);
   const hh = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const dias = Object.keys(DB.trazas||{}).filter(k=>trzDatos(k,vid).length).sort().reverse().slice(0,14);
-  const vends = DB.vendedores.filter(v=>v.activo!==false && v.rol!=='admin');
+  const vends = DB.vendedores.filter(v=>v.activo!==false && (v.rol!=='admin' || v.ruta || v.id===trzYo())).sort((a,b)=>(b.id===trzYo())-(a.id===trzYo()) || String(a.ruta||'').localeCompare(String(b.ruta||'')));
   const urlG = ev.length ? (()=>{ const P = ev.slice(-10); const pt = p=>p[1]+','+p[2]; return 'https://www.google.com/maps/dir/?api=1&origin='+pt(P[0])+'&destination='+pt(P[P.length-1])+(P.length>2?'&waypoints='+P.slice(1,-1).map(pt).join('%7C'):'')+'&travelmode=driving'; })() : '';
-  const estado = !navigator.geolocation ? 'Este teléfono no permite usar el GPS.' : window.isSecureContext===false ? 'El GPS está bloqueado porque la app está abierta como archivo. Ábrela desde su dirección web o la APK.' : DB.trazaOn===false ? 'El registro del recorrido está desactivado.' : !jornadaAbierta() ? 'Se registra con la jornada abierta. Abre la jornada al salir a ruta.' : trzWatch!==null ? 'Registrando ahora (mientras la app esté abierta en pantalla).' : 'Esperando señal de GPS…';
+  const estado = !navigator.geolocation ? 'Este teléfono no permite usar el GPS.' : window.isSecureContext===false ? 'El GPS está bloqueado porque la app está abierta como archivo. Ábrela desde su dirección web o la APK.' : DB.trazaOn===false ? 'El registro del recorrido está desactivado.' : !DB.jornadas.some(j=>!j.fin && j.vendedorId===trzYo()) ? 'Se registra con tu jornada abierta. Abre la jornada al salir a ruta.' : trzWatch!==null ? 'Registrando ahora (mientras la app esté abierta en pantalla).' : 'Esperando señal de GPS…';
   return `<h1>Recorrido GPS</h1>
   <section class="card"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
     <div class="field" style="flex:1 1 150px"><label for="trz-dia">Día</label><input class="input" type="date" id="trz-dia" value="${esc(d)}" max="${hoy()}"></div>
-    ${esAdmin() && vends.length ? `<div class="field" style="flex:1 1 150px"><label for="trz-vend">Vendedor</label><select class="input" id="trz-vend">${vends.map(v=>`<option value="${esc(v.id)}" ${v.id===vid?'selected':''}>${esc((v.ruta?v.ruta+' · ':'')+v.nombre)}</option>`).join('')}</select></div>` : ''}
+    ${esAdmin() && vends.length ? `<div class="field" style="flex:1 1 150px"><label for="trz-vend">Vendedor</label><select class="input" id="trz-vend">${vends.map(v=>`<option value="${esc(v.id)}" ${v.id===vid?'selected':''}>${esc((v.ruta?v.ruta+' · ':'')+v.nombre+(v.id===trzYo()?' (tú)':''))}</option>`).join('')}</select></div>` : ''}
   </div>
   ${dias.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${dias.slice(0,7).map(k=>`<button type="button" class="chip" data-a="trz-ir" data-k="${k}" aria-pressed="${k===d}">${k===hoy()?'Hoy':fechaDMA(k).slice(0,5)}</button>`).join('')}</div>` : ''}
-  ${d===hoy() && vid===DB.actual ? `<p class="small ${trzWatch!==null?'':'muted'}" style="margin:8px 0 0">● ${esc(estado)}</p>` : ''}</section>
+  ${d===hoy() && vid===trzYo() ? `<p class="small ${trzWatch!==null?'':'muted'}" style="margin:8px 0 0">● ${esc(estado)}</p>` : ''}</section>
   <section class="grid-kpi" aria-label="Resumen del recorrido">
     <div class="kpi"><span class="lbl">Recorrido</span><b class="num">${numTxt(km,1)} km</b></div>
     <div class="kpi"><span class="lbl">Visitas registradas</span><b class="num">${ev.filter(p=>p[4]!=='c').length}</b></div>
@@ -3727,7 +3729,7 @@ function vRecorrido(){
 }
 async function trzPintarMapa(){
   const el = document.getElementById('trz-mapa'); if (!el) return;
-  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || DB.actual || (DB.vendedores.find(v=>v.rol!=='admin')||{}).id) : DB.actual, L = trzDatos(d, vid);
+  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || trzYo()) : trzYo(), L = trzDatos(d, vid);
   if (!L.length) return;
   try {
     if (!document.getElementById('leaf-css')){ const l = document.createElement('link'); l.id = 'leaf-css'; l.rel = 'stylesheet'; l.href = CSS_LEAF; document.head.appendChild(l); }
