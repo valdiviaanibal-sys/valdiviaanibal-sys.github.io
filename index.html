@@ -958,7 +958,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.72.1';
+const VERSION = '2.72.2';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1092,6 +1092,7 @@ function vLogin(){
         <button class="btn block" type="submit">Cambiar contraseña y entrar</button>
       </form></section>`:''}
     <p class="xs muted">Si no tienes tu usuario o contraseña, pídeselos al administrador. La sesión dura hasta el final del día.</p>
+    ${DB.ejemplo || !DB.pedidos.length ? `<div class="notice small" style="display:grid;gap:8px"><span><b>¿Vienes de otro teléfono o de la versión anterior?</b> Trae tus usuarios, clientes y ventas con tu archivo de respaldo.</span><label class="btn sm" for="respaldo-subir" style="justify-self:start">Restaurar respaldo</label><input type="file" id="respaldo-subir" accept=".json,application/json" hidden></div>` : ''}
   </div></div></div>`;
 }
 function vSetup(){
@@ -6891,7 +6892,7 @@ document.addEventListener('change', e=>{
   if (t.name==='politica'){ imp.politica=t.value; render(); }
   if (t.id==='respaldo-subir' && t.files[0]){
     const fr = new FileReader();
-    fr.onload = ev => { try { const nuevo = migrar(JSON.parse(ev.target.result)); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin()){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); toast('Respaldo restaurado.'); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
+    fr.onload = ev => { try { const nuevo = migrar(JSON.parse(ev.target.result)); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); toast('Respaldo restaurado.'); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
     fr.readAsText(t.files[0]); t.value='';
   }
 });
