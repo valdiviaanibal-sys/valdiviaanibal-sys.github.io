@@ -959,7 +959,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.73.1';
+const VERSION = '2.74.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3643,6 +3643,16 @@ function gps(){
     catch(_){ clearTimeout(t); gpsErr = 'inseguro'; res(null); } });
   return pedir(true, 12000).then(g => g || gpsErr==='permiso' || gpsErr==='inseguro' ? g : pedir(false, 15000));
 }
+/* 2.74: al vender o marcar «No compró» en un cliente sin ubicación, se guarda sola (estás en el local). No interrumpe: si no hay señal, no hace nada. */
+let geoEnCurso = {};
+function geoAuto(cid){
+  const c = cli(cid); if (!c || c.geo || DB.geoAuto===false || geoEnCurso[cid]) return;
+  geoEnCurso[cid] = true;
+  gps().then(g=>{ delete geoEnCurso[cid]; const c2 = cli(cid); if (!g || !c2 || c2.geo || g.acc>150) return;
+    c2.geo = {lat:g.lat, lng:g.lng, acc:g.acc, fecha:new Date().toISOString(), auto:true}; guardar();
+    if (['clientes','inicio'].includes(vistaActual())) render();
+    setTimeout(()=>toast('📍 Ubicación de '+c2.nombre+' guardada (±'+g.acc+' m).', 4000), 4500); }).catch(()=>{ delete geoEnCurso[cid]; });
+}
 const gpsMsg = () => ({
   inseguro: 'El teléfono bloquea el GPS porque Ruta App está abierta como archivo descargado. Para usar la ubicación hay que abrirla desde su dirección web o desde la APK.',
   permiso: 'La ubicación está bloqueada. 1) En Chrome toca el ícono a la izquierda de la dirección → Permisos → Ubicación → Permitir. 2) Si sigue igual: Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación → Permitir mientras se usa la app (con ubicación precisa). Detalle en Ayuda → Preguntas frecuentes.',
@@ -5275,6 +5285,7 @@ function vDocumento(p){
 function vPerfil(){
   const u = yo();
   return `<div><h1>Perfil y respaldo</h1><p class="muted small">Ruta App ${VERSION}</p></div>
+  <section class="card"><div class="row between"><h2>Ubicación automática</h2><button class="btn sm ${DB.geoAuto!==false?'primary':''}" type="button" data-a="geo-auto" aria-pressed="${DB.geoAuto!==false}">${DB.geoAuto!==false?'Activada':'Activar'}</button></div><p class="small muted">Al tomar un pedido o marcar «No compró» en un cliente <b>sin ubicación</b>, la app guarda dónde estás como ubicación del local. Desactívala si a veces vendes por teléfono o desde otro lugar.</p></section>
   <section class="card"><div class="row between"><h2>Botones grandes</h2><button class="btn sm ${DB.uiGrande?'primary':''}" type="button" data-a="ui-grande" aria-pressed="${!!DB.uiGrande}">${DB.uiGrande?'Activado':'Activar'}</button></div><p class="small muted">Modo una mano: botones y selectores más grandes, más fáciles de tocar con el pulgar o con guantes.</p></section>
   <section class="card"><h2>Usando como</h2>
     ${u?`<div class="total-line"><span class="muted">Vendedor</span><b>${esc(u.nombre)}</b></div><div class="total-line"><span class="muted">Ruta</span><b>${esc(u.ruta)}</b></div><div class="total-line"><span class="muted">Meta diaria</span><b class="num">${clp(u.meta)}</b></div>
@@ -6070,6 +6081,7 @@ const AYUDA = [
     AY_LISTA('<b>Tomar pedido</b>: abre el pedido para ese cliente.',
       '<b>No compró</b>: elige el motivo (por ejemplo «Tiene stock», «Local cerrado» o «Debe factura»). El cliente queda en <b>morado con candado</b> 🔒 para que se note que ya lo visitaste.',
       '<b>Ir con Waze</b>: te lleva a la dirección del cliente.',
+      '<b>Ubicación</b>: al tomar un pedido o marcar «No compró» en un cliente sin ubicación, la app la guarda sola. También puedes usar <b>⋯ → Guardar ubicación</b>. Con eso funciona <b>Ver ruta en Google Maps</b> y el orden por cercanía.',
       'El botón <b>Cuenta</b> (o <b>Abonar</b> si debe) abre su estado de cuenta.')+
     AY_TIP('un cliente marcado «Debe factura» aparece en riesgo hasta que regularice.')],
   ['pedido', 'Tomar un pedido', 'pedido', false,
@@ -6419,7 +6431,7 @@ document.addEventListener('click', async e=>{
     case 'ay-ir': ayQ = ''; ayAbrir = el.dataset.k; render(); { const d = document.getElementById('ay-'+el.dataset.k); if (d){ d.open = true; d.scrollIntoView({block:'start', behavior:'smooth'}); } } break;
     case 'nocompra': motivoPara = motivoPara===id ? null : id; render(); break;
     case 'motivo': { const deb = el.dataset.m==='Debe factura' ? deudaCliente(id) : 0;
-      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render();
+      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render(); geoAuto(id);
       toast('Visita registrada: '+el.dataset.m+(deb>0?' ('+clp(deb)+' pendiente)':'')+'.'); break; }
     case 'deshacer-visita': delete visitasHoy()[id]; guardar(); render(); break;
     case 'cli-menu': menuCli = menuCli===id ? null : id; render(); { const b=document.querySelector('.cmenu [role=menuitem]'); if (b) b.focus(); } break;
@@ -6611,13 +6623,14 @@ document.addEventListener('click', async e=>{
       DB.pedidos.push({id:pid,nro:DB.seq,fecha:ahora,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
-      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid};
+      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid}; geoAuto(carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
       if (BLE.dev) imprimir(pid); break; }
     /* abastecimiento */
     case 'cam-abrir': camAbrir(); break;
     case 'cam-cerrar': camCerrar(); break;
     case 'scan': escanear(el.dataset.d); break;
+    case 'geo-auto': DB.geoAuto = DB.geoAuto===false; guardar(); render(); toast(DB.geoAuto!==false?'Ubicación automática activada.':'Ubicación automática desactivada.'); break;
     case 'ui-grande': DB.uiGrande = !DB.uiGrande; guardar(); render(); toast(DB.uiGrande?'Botones grandes activados.':'Botones normales.'); break;
     case 'prod-env-masivo': { const e2 = $('#env-masivo').value, v2 = $('#venta-masivo').value; if (!e2 && !v2){ toast('Elige cómo viene o cómo se vende.'); break; }
       const L = listaCatalogo(); confirmar('Cambiar '+plural(L.length,'producto'), [e2?'Viene en: '+ENV_OPS.find(x=>x[0]===e2)[1]:'', v2?'Se vende: '+VENTA_OPS.find(x=>x[0]===v2)[1]:''].filter(Boolean).join(' · ')+'.', ()=>{ L.forEach(p=>setComoViene(p, e2, v2)); guardar(); render(); toast(plural(L.length,'producto')+' actualizado'+(L.length===1?'':'s')+'.'); }, 'Aplicar'); break; }
