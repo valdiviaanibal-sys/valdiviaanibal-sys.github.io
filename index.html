@@ -379,6 +379,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 .pd-resumen{margin:4px 2px 8px}
 .pd-agregar{width:100%;margin-top:10px;min-height:48px;border-style:dashed}
 .pd-cambio{display:inline-block;margin:3px 0 1px}
+.foto-dos{display:flex;flex-wrap:wrap;gap:8px}.foto-dos .btn{flex:1 1 140px;gap:8px;min-height:48px}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -958,7 +959,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.73.0';
+const VERSION = '2.73.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1253,8 +1254,8 @@ function formPago(st, total, ctx, conCredito){
   if (MEDIOS_COMP.includes(st.pago)) extra = `<div class="field"><label for="${ctx}-numero">${numLabel(st.pago)}</label><input class="input" id="${ctx}-numero" data-numero="${ctx}" autocomplete="off" value="${esc(st.numero)}" placeholder="${st.pago==='transferencia'?'Ej: 000123456789':'Ej: 482913'}"></div>${st.pago==='transferencia'?camposTransf(st,ctx):''}
     <div class="field"><span class="lbl">Foto del comprobante${st.pago==='transferencia'?'':' (voucher)'}</span>
     ${st.foto?`<div class="row" style="align-items:flex-start"><img src="${esc(st.foto)}" alt="Comprobante cargado" style="width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><div style="display:flex;flex-direction:column;gap:8px"><span class="pill ok">Foto cargada</span><label class="btn sm" for="${ctx}-foto">Cambiar foto</label><button class="btn sm danger" type="button" data-a="quitar-foto" data-ctx="${ctx}">Quitar</button></div></div>`
-    :`<label class="drop" for="${ctx}-foto" style="padding:16px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent)"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Tomar o subir foto</b><span class="small muted">${st.pago==='transferencia'?'Foto o captura del comprobante de transferencia':'Foto del voucher de la máquina'}</span></label>`}
-    <input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
+    :`<div class="foto-dos"><label class="btn primary" for="${ctx}-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="${ctx}-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">${st.pago==='transferencia'?'Foto o captura del comprobante de transferencia':'Foto del voucher de la máquina'}</span>`}
+    <input type="file" id="${ctx}-foto-cam" data-foto="${ctx}" accept="image/*" capture="environment" hidden><input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
   if (st.pago==='credito') extra = '<p class="small muted">Queda como deuda del cliente. La cobras después desde Inicio o Clientes.</p>';
   return `<div class="field"><span class="lbl">Forma de pago</span><div class="chips">${medios.map(k=>`<button class="chip" type="button" data-a="pago" data-ctx="${ctx}" data-k="${k}" aria-pressed="${st.pago===k}">${MEDIOS[k]}</button>`).join('')}</div></div>${extra}`;
 }
@@ -1367,8 +1368,8 @@ function etiquetaCaja(m){
 function campoFoto(ctx, foto, ayuda){
   return `<div class="field"><span class="lbl">Foto del comprobante</span>
     ${foto?`<div class="row" style="align-items:flex-start"><img src="${esc(foto)}" alt="Comprobante cargado" style="width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><div style="display:flex;flex-direction:column;gap:8px"><span class="pill ok">Foto cargada</span><label class="btn sm" for="${ctx}-foto">Cambiar foto</label><button class="btn sm danger" type="button" data-a="quitar-foto" data-ctx="${ctx}">Quitar</button></div></div>`
-    :`<label class="drop" for="${ctx}-foto" style="padding:16px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent)"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Tomar o subir foto</b><span class="small muted">${esc(ayuda)}</span></label>`}
-    <input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
+    :`<div class="foto-dos"><label class="btn primary" for="${ctx}-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="${ctx}-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">${esc(ayuda)}</span>`}
+    <input type="file" id="${ctx}-foto-cam" data-foto="${ctx}" accept="image/*" capture="environment" hidden><input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
 }
 async function guardarCupon(){
   const st = cajSt; const m = parsePrecio(st.monto);
@@ -5262,8 +5263,8 @@ function vDocumento(p){
     </div>
     <div class="field"><span class="lbl">Foto del documento original (papel o PDF del SII)</span>
     ${p.docFotoId?`<div class="row"><span class="pill ok">Foto guardada</span><button class="btn sm" type="button" data-a="ver-comp" data-f="${esc(p.docFotoId)}" data-t="${esc(docEtiqueta(p)+' · '+(c.nombre||'')+' · '+clp(p.total))}">Ver</button><label class="btn sm" for="doc-foto">Cambiar</label><button class="btn sm danger" type="button" data-a="doc-foto-quitar" data-id="${esc(p.id)}">Quitar</button></div>`
-    :`<label class="drop" for="doc-foto" style="padding:16px"><b>Tomar o subir foto</b><span class="small muted">Boleta o factura en papel, o captura del PDF</span></label>`}
-    <input type="file" id="doc-foto" data-docfoto="${esc(p.id)}" accept="image/*" hidden></div>
+    :`<div class="foto-dos"><label class="btn primary" for="doc-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="doc-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">Boleta o factura en papel, o captura del PDF</span>`}
+    <input type="file" id="doc-foto-cam" data-docfoto="${esc(p.id)}" accept="image/*" capture="environment" hidden><input type="file" id="doc-foto" data-docfoto="${esc(p.id)}" accept="image/*" hidden></div>
   </section>
   <section class="card"><h2>Vista previa (${DB.impresora.ancho} mm)</h2>
     <pre style="white-space:pre;overflow-x:auto;background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;font-family:var(--f-mono);line-height:1.35;width:max-content;max-width:100%;font-size:min(13px, calc((100vw - 96px) / ${DB.impresora.ancho===58?19.6:29.2}))">${esc(textoTicket(p))}</pre>
