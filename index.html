@@ -380,6 +380,8 @@ h1{font-weight:650;letter-spacing:-.025em}
 .pd-agregar{width:100%;margin-top:10px;min-height:48px;border-style:dashed}
 .pd-cambio{display:inline-block;margin:3px 0 1px}
 .foto-dos{display:flex;flex-wrap:wrap;gap:8px}.foto-dos .btn{flex:1 1 140px;gap:8px;min-height:48px}
+.trz-lista{margin:0;padding:0;list-style:none;display:grid;gap:8px}.trz-lista li{display:flex;align-items:center;gap:8px}.trz-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.leaflet-container{font:inherit}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -959,7 +961,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.74.0';
+const VERSION = '2.75.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1974,7 +1976,7 @@ const ICONS = {
 const ico = (k,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const VISTAS = [
   ['dashboard','Dashboard','dash','Día'],['inicio','Inicio','inicio','Día'],['jornada','Jornada','jornada','Día'],['clientes','Clientes del día','clientes','Día'],['pedido','Nuevo pedido','pedido','Día'],
-  ['abastecimiento','Abastecimiento','abast','Día'],['stock','Mi stock','stock','Día'],['merma','Merma y conteo','stock','Día'],['caja','Movimientos de caja','caja','Día'],['cobranza','Cobranza','cobranza','Día'],['perdidas','Venta perdida','stock','Día'],['competencia','Exhibición y competencia','catalogo','Día'],['catalogo','Catálogo para clientes','catalogo','Día'],['traspasos','Traspasos de stock','traspaso','Día'],['cierre','Cierre de jornada','cierre','Día'],['documentos','Documentos emitidos','doc','Día'],['checklist','Check List Flota','check','Día'],
+  ['abastecimiento','Abastecimiento','abast','Día'],['stock','Mi stock','stock','Día'],['merma','Merma y conteo','stock','Día'],['caja','Movimientos de caja','caja','Día'],['cobranza','Cobranza','cobranza','Día'],['perdidas','Venta perdida','stock','Día'],['competencia','Exhibición y competencia','catalogo','Día'],['catalogo','Catálogo para clientes','catalogo','Día'],['traspasos','Traspasos de stock','traspaso','Día'],['cierre','Cierre de jornada','cierre','Día'],['recorrido','Recorrido GPS','jornada','Día'],['documentos','Documentos emitidos','doc','Día'],['checklist','Check List Flota','check','Día'],
   ['productos','Productos y precios','productos','Administración'],['vendedores','Vendedores','equipo','Administración'],['perfil','Perfil y respaldo','perfil','Administración'],['ayuda','Ayuda y manual','ayuda','Ayuda']
 ];
 function pendientes(){
@@ -1993,7 +1995,7 @@ function navs(actual){
   });
   $('#side').innerHTML = html;
   const abajo = [['inicio','Inicio','inicio'],['clientes','Clientes','clientes'],['pedido','Pedido','pedido'],['abastecimiento','Abastec.','abast'],['mas','Más','mas']];
-  const enMas = ['mas','ayuda','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil'].includes(actual);
+  const enMas = ['mas','ayuda','recorrido','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil'].includes(actual);
   $('#bottom').innerHTML = abajo.map(([k,t,i])=>{
     const cur = k===actual || (k==='mas' && enMas) || (k==='inicio' && actual==='dashboard');
     const dot = (k==='abastecimiento' && pen.abastecimiento) || (k==='mas' && (pen.jornada||pen.checklist));
@@ -3653,6 +3655,98 @@ function geoAuto(cid){
     if (['clientes','inicio'].includes(vistaActual())) render();
     setTimeout(()=>toast('📍 Ubicación de '+c2.nombre+' guardada (±'+g.acc+' m).', 4000), 4500); }).catch(()=>{ delete geoEnCurso[cid]; });
 }
+/* ===== 2.75: Recorrido GPS (historial de la ruta) =====
+   Se registra solo con la jornada abierta y con la app abierta en pantalla (el navegador no permite seguir al teléfono con la app cerrada).
+   Además, cada pedido, «No compró» y cobro guarda el punto donde se hizo, aunque la app haya estado cerrada entre medio.
+   Datos: DB.trazas[fecha][vendedorId] = [[ms, lat, lng, precisión, tipo, clienteId]]; tipo: '' recorrido, 'v' venta, 'n' no compró, 'c' cobro. */
+const TRZ_MAX = 2000, TRZ_DIAS = 60;
+let trzWatch = null, trzUlt = null;
+function trzPush(pt){
+  const vid = DB.actual; if (!vid) return;
+  DB.trazas = DB.trazas || {}; const d = hoy(); const dia = DB.trazas[d] || (DB.trazas[d] = {}); const L = dia[vid] || (dia[vid] = []);
+  if (L.length >= TRZ_MAX) L.splice(0, 1);
+  L.push(pt);
+}
+function trzPodar(){ if (!DB.trazas) return; const lim = new Date(Date.now()-TRZ_DIAS*864e5).toISOString().slice(0,10); Object.keys(DB.trazas).forEach(k=>{ if (k < lim) delete DB.trazas[k]; }); }
+function trzActivo(){ return !!(DB.actual && DB.trazaOn!==false && jornadaAbierta() && navigator.geolocation && window.isSecureContext!==false); }
+function trzIniciar(){
+  if (trzWatch!==null || !trzActivo() || document.hidden) return;
+  try { trzWatch = navigator.geolocation.watchPosition(p=>{
+      const c = p.coords; if (c.accuracy > 100) return; const g = {lat:+c.latitude.toFixed(6), lng:+c.longitude.toFixed(6)}, t = Date.now();
+      if (trzUlt && distKm(trzUlt, g) < 0.04 && t - trzUlt.t < 5*60000) return;   /* cada 40 m o cada 5 min */
+      trzUlt = {...g, t}; trzPush([t, g.lat, g.lng, Math.round(c.accuracy), '', '']); guardar();
+    }, ()=>{}, {enableHighAccuracy:true, maximumAge:30000, timeout:60000}); } catch(_){ trzWatch = null; }
+}
+function trzParar(){ if (trzWatch!==null){ try { navigator.geolocation.clearWatch(trzWatch); } catch(_){} trzWatch = null; } }
+function trzRevisar(){ if (trzActivo() && !document.hidden) trzIniciar(); else trzParar(); }
+document.addEventListener('visibilitychange', trzRevisar);
+/* evento de visita: guarda el punto en el recorrido y, si el cliente no tiene ubicación, la guarda (ubicación automática) */
+function evento(tipo, cid){
+  if (!navigator.geolocation) return;
+  gps().then(g=>{ if (!g) return;
+    if (DB.trazaOn!==false) { trzPush([Date.now(), g.lat, g.lng, g.acc, tipo, cid||'']); }
+    const c = cid && cli(cid);
+    if (c && !c.geo && DB.geoAuto!==false && g.acc<=150){ c.geo = {lat:g.lat, lng:g.lng, acc:g.acc, fecha:new Date().toISOString(), auto:true}; setTimeout(()=>toast('📍 Ubicación de '+c.nombre+' guardada (±'+g.acc+' m).', 4000), 4500); }
+    guardar(); if (['clientes','recorrido'].includes(vistaActual())) render();
+  }).catch(()=>{});
+}
+/* ---------- vista ---------- */
+let trzDia = null, trzVend = null, trzMapa = null;
+const CDN_LEAF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', CSS_LEAF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';
+const TRZ_TIPO = {v:['Pedido','#16A34A'], n:['No compró','#7C3AED'], c:['Cobro','#CA8A04'], '':['Recorrido','#2563EB']};
+function trzDatos(d, vid){ return ((DB.trazas||{})[d]||{})[vid] || []; }
+function trzKm(L){ let k = 0; for (let i=1;i<L.length;i++){ const a = {lat:L[i-1][1],lng:L[i-1][2]}, b = {lat:L[i][1],lng:L[i][2]}, x = distKm(a,b); if (x < 5) k += x; } return k; }
+function vRecorrido(){
+  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || DB.actual || (DB.vendedores.find(v=>v.rol!=='admin')||{}).id) : DB.actual;
+  const L = trzDatos(d, vid), ev = L.filter(p=>p[4]), km = trzKm(L);
+  const hh = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const dias = Object.keys(DB.trazas||{}).filter(k=>trzDatos(k,vid).length).sort().reverse().slice(0,14);
+  const vends = DB.vendedores.filter(v=>v.activo!==false && v.rol!=='admin');
+  const urlG = ev.length ? (()=>{ const P = ev.slice(-10); const pt = p=>p[1]+','+p[2]; return 'https://www.google.com/maps/dir/?api=1&origin='+pt(P[0])+'&destination='+pt(P[P.length-1])+(P.length>2?'&waypoints='+P.slice(1,-1).map(pt).join('%7C'):'')+'&travelmode=driving'; })() : '';
+  const estado = !navigator.geolocation ? 'Este teléfono no permite usar el GPS.' : window.isSecureContext===false ? 'El GPS está bloqueado porque la app está abierta como archivo. Ábrela desde su dirección web o la APK.' : DB.trazaOn===false ? 'El registro del recorrido está desactivado.' : !jornadaAbierta() ? 'Se registra con la jornada abierta. Abre la jornada al salir a ruta.' : trzWatch!==null ? 'Registrando ahora (mientras la app esté abierta en pantalla).' : 'Esperando señal de GPS…';
+  return `<h1>Recorrido GPS</h1>
+  <section class="card"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="flex:1 1 150px"><label for="trz-dia">Día</label><input class="input" type="date" id="trz-dia" value="${esc(d)}" max="${hoy()}"></div>
+    ${esAdmin() && vends.length ? `<div class="field" style="flex:1 1 150px"><label for="trz-vend">Vendedor</label><select class="input" id="trz-vend">${vends.map(v=>`<option value="${esc(v.id)}" ${v.id===vid?'selected':''}>${esc((v.ruta?v.ruta+' · ':'')+v.nombre)}</option>`).join('')}</select></div>` : ''}
+  </div>
+  ${dias.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${dias.slice(0,7).map(k=>`<button type="button" class="chip" data-a="trz-ir" data-k="${k}" aria-pressed="${k===d}">${k===hoy()?'Hoy':fechaDMA(k).slice(0,5)}</button>`).join('')}</div>` : ''}
+  ${d===hoy() && vid===DB.actual ? `<p class="small ${trzWatch!==null?'':'muted'}" style="margin:8px 0 0">● ${esc(estado)}</p>` : ''}</section>
+  <section class="grid-kpi" aria-label="Resumen del recorrido">
+    <div class="kpi"><span class="lbl">Recorrido</span><b class="num">${numTxt(km,1)} km</b></div>
+    <div class="kpi"><span class="lbl">Visitas registradas</span><b class="num">${ev.filter(p=>p[4]!=='c').length}</b></div>
+    <div class="kpi"><span class="lbl">Horario</span><b class="num">${L.length?hh(L[0][0])+' – '+hh(L[L.length-1][0]):'—'}</b></div>
+    <div class="kpi"><span class="lbl">Cobros</span><b class="num">${ev.filter(p=>p[4]==='c').length}</b></div>
+  </section>
+  ${L.length ? `<section class="card" style="padding:0;overflow:hidden"><div id="trz-mapa" style="height:340px;background:var(--surface-2,#e9edf3)"><p class="small muted" style="padding:16px">Cargando mapa… (necesita internet)</p></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap;padding:10px 14px" aria-label="Leyenda">${['v','n','c',''].map(k=>`<span class="xs"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TRZ_TIPO[k][1]};margin-right:5px"></span>${TRZ_TIPO[k][0]}</span>`).join('')}</div></section>
+    ${urlG?`<a class="btn" href="${urlG}" target="_blank" rel="noopener">Abrir visitas en Google Maps${ev.length>10?' (últimas 10)':''}</a>`:''}
+    <section class="card"><h2>Detalle del día</h2>${ev.length ? `<ol class="trz-lista">${ev.map(p=>{ const c = p[5] && cli(p[5]); return `<li><span class="trz-dot" style="background:${TRZ_TIPO[p[4]][1]}"></span><b class="num">${hh(p[0])}</b> ${TRZ_TIPO[p[4]][0]}${c?' · '+esc(c.nombre):''}</li>`; }).join('')}</ol>` : '<p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p>'}</section>`
+  : `<div class="card"><div class="empty"><h3>Sin recorrido para este día</h3><p>${d===hoy()?esc(estado):'No hay puntos GPS guardados ese día.'}</p></div></div>`}
+  <section class="card"><div class="row between"><h2>Registrar recorrido</h2><button class="btn sm ${DB.trazaOn!==false?'primary':''}" type="button" data-a="trz-on" aria-pressed="${DB.trazaOn!==false}">${DB.trazaOn!==false?'Activado':'Activar'}</button></div>
+    <p class="small muted">Con la jornada abierta, la app guarda tu posición cada 40 metros o cada 5 minutos <b>mientras está abierta en pantalla</b>. Si la cierras o apagas la pantalla, se pausa; los pedidos, «No compró» y cobros igual guardan dónde se hicieron. El historial se guarda ${TRZ_DIAS} días en este teléfono.</p></section>`;
+}
+async function trzPintarMapa(){
+  const el = document.getElementById('trz-mapa'); if (!el) return;
+  const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || DB.actual || (DB.vendedores.find(v=>v.rol!=='admin')||{}).id) : DB.actual, L = trzDatos(d, vid);
+  if (!L.length) return;
+  try {
+    if (!document.getElementById('leaf-css')){ const l = document.createElement('link'); l.id = 'leaf-css'; l.rel = 'stylesheet'; l.href = CSS_LEAF; document.head.appendChild(l); }
+    if (!window.L) await cargarScript(CDN_LEAF);
+    if (!document.getElementById('trz-mapa')) return;
+    if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
+    el.innerHTML = '';
+    const map = trzMapa = window.L.map(el, {zoomControl:true, attributionControl:true});
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    const ll = L.map(p=>[p[1],p[2]]);
+    window.L.polyline(ll, {color:'#2563EB', weight:4, opacity:.75}).addTo(map);
+    const hh = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    L.forEach((p,i)=>{ if (!p[4] && i!==0 && i!==L.length-1) return; const c = p[5] && cli(p[5]); const col = TRZ_TIPO[p[4]][1];
+      window.L.circleMarker([p[1],p[2]], {radius:p[4]?8:6, color:'#fff', weight:2, fillColor:i===0&&!p[4]?'#0F172A':col, fillOpacity:1}).addTo(map)
+        .bindPopup('<b>'+hh(p[0])+'</b> · '+(i===0&&!p[4]?'Inicio':i===L.length-1&&!p[4]?'Último punto':TRZ_TIPO[p[4]][0])+(c?'<br>'+esc(c.nombre):'')); });
+    map.fitBounds(window.L.latLngBounds(ll).pad(0.15), {maxZoom:16});
+  } catch(e){ el.innerHTML = '<p class="small muted" style="padding:16px">No se pudo cargar el mapa (sin internet). El detalle del día está abajo.</p>'; }
+}
+
 const gpsMsg = () => ({
   inseguro: 'El teléfono bloquea el GPS porque Ruta App está abierta como archivo descargado. Para usar la ubicación hay que abrirla desde su dirección web o desde la APK.',
   permiso: 'La ubicación está bloqueada. 1) En Chrome toca el ícono a la izquierda de la dirección → Permisos → Ubicación → Permitir. 2) Si sigue igual: Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación → Permitir mientras se usa la app (con ubicación precisa). Detalle en Ayuda → Preguntas frecuentes.',
@@ -3860,7 +3954,7 @@ function vClientes(){
     <div class="cl-bar"><h2 id="cl-tit">${titulo}</h2>${lista.length?`<span class="cl-count">${esHoy?`<b>${hechos}</b>/${lista.length} visitados`:plural(lista.length,'cliente')}</span>`:''}</div>
     ${esHoy&&lista.length?`<div class="cl-prog" role="progressbar" aria-label="Clientes visitados" aria-valuemin="0" aria-valuemax="${lista.length}" aria-valuenow="${hechos}"><i style="width:${Math.round(hechos/lista.length*100)}%"></i></div>`:''}
     <div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="q-cli">Buscar cliente</label><input id="q-cli" type="search" value="${esc(qCli)}" placeholder="Cliente, RUT, comuna o teléfono" autocomplete="off"></div>
-    ${typeof diaSel==='number'&&lista.length>1&&!q?`<div class="row" style="margin:6px 0">${ordenMode?`<button class="btn sm primary" type="button" data-a="ord-cerca">Ordenar por cercanía (desde donde estoy)</button><button class="btn sm" type="button" data-a="ord-modo">Listo</button>`:`<button class="btn sm" type="button" data-a="ord-modo">Ordenar visitas</button>${tramos.length===1?`<a class="btn sm ghost" href="${urlRuta}" target="_blank" rel="noopener">Ver ruta en Google Maps</a>`:tramos.map((T,k)=>`<a class="btn sm ghost" href="${urlTramo(T, k?tramos[k-1][tramos[k-1].length-1]:null)}" target="_blank" rel="noopener">Ruta tramo ${k+1} (${k*10+1}-${k*10+T.length})</a>`).join('')}`}</div>
+    ${typeof diaSel==='number'&&lista.length>1&&!q?`<div class="row" style="margin:6px 0">${ordenMode?`<button class="btn sm primary" type="button" data-a="ord-cerca">Ordenar por cercanía (desde donde estoy)</button><button class="btn sm" type="button" data-a="ord-modo">Listo</button>`:`<button class="btn sm" type="button" data-a="ord-modo">Ordenar visitas</button><a class="btn sm ghost" href="#recorrido">Mi recorrido</a>${tramos.length===1?`<a class="btn sm ghost" href="${urlRuta}" target="_blank" rel="noopener">Ver ruta en Google Maps</a>`:tramos.map((T,k)=>`<a class="btn sm ghost" href="${urlTramo(T, k?tramos[k-1][tramos[k-1].length-1]:null)}" target="_blank" rel="noopener">Ruta tramo ${k+1} (${k*10+1}-${k*10+T.length})</a>`).join('')}`}</div>
     ${!ordenMode&&conGeo.length>1?`<p class="cl-hint">${plural(conGeo.length,'visita pendiente','visitas pendientes')} con ubicación · recorrido aprox. ${numTxt(kmRuta,1)} km en línea recta${sinGeo?' · '+plural(sinGeo,'cliente')+' sin ubicación (guárdala desde el menú ⋯ cuando estés en el local)':''}.</p>`:''}
     ${esHoy&&sigC&&!ordenMode?`<div class="sig-bar"><div><span class="xs">Siguiente visita</span><b>${esc(sigC.nombre)}</b><span class="xs">${esc([sigC.dir,sigC.comuna].filter(Boolean).join(', '))}</span></div><div class="row" style="gap:6px">${sigC.geo?`<a class="btn sm" href="https://waze.com/ul?ll=${sigC.geo.lat},${sigC.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${sigC.geo.lat},${sigC.geo.lng}" target="_blank" rel="noopener">Maps</a>`:`<button class="btn sm" type="button" data-a="cli-geo" data-id="${esc(sigC.id)}">Guardar ubicación</button>`}</div></div>`:''}${ordenMode?`<p class="xs muted">Usa Subir/Bajar o el orden por cercanía. Para ordenar por cercanía, primero guarda la ubicación de cada cliente (menú ⋯ → Guardar ubicación, estando en el local). ${plural(lista.filter(c=>c.geo).length,'cliente')} de ${lista.length} con ubicación.</p>`:''}`:''}
     ${diaSel==='riesgo'?`<p class="cl-hint">Clientes que pasaron su frecuencia habitual de compra o con 2 o más visitas seguidas sin compra.</p>`:''}
@@ -5750,6 +5844,7 @@ function vMas(){
       ['jornada','Jornada', ja?'Abierta desde las '+hora(ja.inicio):'Sin abrir', 'jornada','#2563EB', pen.jornada?'Abrir':''],
       ['bono','Mi bono del mes', 'Efectividad, corte de factura y comisión según el anexo', 'bono','#CA8A04', ''],
       ['cierre','Cierre de jornada', ja?'Cuadre de caja, visitas y pendientes':'Resumen del día', 'cierre','#7C3AED', ''],
+      ['recorrido','Recorrido GPS', 'Historial de la ruta por día, en el mapa', 'jornada','#0891B2', ''],
       ['checklist','Check List Flota', checklistSemana()?'Hecho esta semana':'Pendiente esta semana', 'check','#0D9488', pen.checklist?'Pendiente':''],
     ]],
     ['Ventas y cobranza', [
@@ -6147,6 +6242,10 @@ const AYUDA = [
   ['perdidas', 'Venta perdida, exhibición y competencia', 'perdidas', false,
     AY_LISTA('<b>Venta perdida</b>: lo que el cliente pidió y no tenías. Sirve para pedir mejor a la central.',
       '<b>Exhibición y competencia</b>: registra cómo está tu producto en el local y los precios de la competencia.')],
+  ['recorrido', 'Recorrido GPS (historial de la ruta)', 'recorrido', false,
+    '<p>En <b>Más → Recorrido GPS</b> ves en el mapa por dónde anduviste cada día, con los pedidos (verde), «No compró» (morado) y cobros (amarillo), los kilómetros y el horario.</p>'+
+    AY_LISTA('Se registra solo con la <b>jornada abierta</b>.', 'Guarda tu posición cada 40 metros o 5 minutos <b>mientras la app está abierta en pantalla</b>. Si la cierras, se pausa; los pedidos y visitas igual guardan dónde se hicieron.', 'El administrador puede elegir el vendedor y el día.', 'El historial queda 60 días en el teléfono y va en el respaldo.')+
+    AY_TIP('para un recorrido más completo, deja la app abierta entre clientes y el teléfono cargando en el auto.')],
   ['caja', 'Caja y cierre de jornada', 'cierre', false,
     AY_LISTA('<b>Movimientos de caja</b>: efectivo en tu poder, depósitos y gastos.',
       '<b>Cierre de jornada</b>: resumen de ventas por documento y medio de pago, cobros, visitas, clientes sin compra, entregas pendientes y pendientes de facturar.',
@@ -6184,7 +6283,7 @@ const AYUDA = [
     '<p><b>El GPS dice «ubicación bloqueada».</b> Revisa dos permisos: (1) en Chrome, el ícono a la izquierda de la dirección → <b>Permisos → Ubicación → Permitir</b>; (2) en <b>Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación</b>: «Permitir solo mientras se usa la app» y <b>Usar ubicación precisa</b> activado.</p>'+
     '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>']
 ];
-const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
+const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', recorrido:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
 function vAyuda(){
@@ -6205,7 +6304,7 @@ function vAyuda(){
 document.addEventListener('input', e=>{ if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
 function abrirAyuda(k){ ayQ = ''; ayAbrir = k || ''; irA('ayuda'); setTimeout(()=>{ const d = k && document.getElementById('ay-'+k); if (d){ d.open = true; d.scrollIntoView({block:'start'}); } }, 30); }
 
-const RENDER = {ayuda:vAyuda, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
+const RENDER = {ayuda:vAyuda, recorrido:vRecorrido, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
 function render(){
@@ -6224,6 +6323,7 @@ function render(){
   $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : RENDER[v]();
   if (v!==vistaPrev){ window.scrollTo(0,0); vistaPrev = v; }
   medirTop(); medirPd();
+  trzRevisar(); if (v==='recorrido') setTimeout(trzPintarMapa, 0); else if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
 }
 function medirPd(){ const t = document.querySelector('.pd-top'), r = t && t.querySelector('.pd-srow'); if (!t || !r) return; document.documentElement.style.setProperty('--pd-off', Math.max(0, r.offsetTop - 4)+'px'); }
 function medirTop(){ const t = document.querySelector('.top'); if (t && !t.hidden) document.documentElement.style.setProperty('--top-h', t.offsetHeight+'px'); }
@@ -6431,7 +6531,7 @@ document.addEventListener('click', async e=>{
     case 'ay-ir': ayQ = ''; ayAbrir = el.dataset.k; render(); { const d = document.getElementById('ay-'+el.dataset.k); if (d){ d.open = true; d.scrollIntoView({block:'start', behavior:'smooth'}); } } break;
     case 'nocompra': motivoPara = motivoPara===id ? null : id; render(); break;
     case 'motivo': { const deb = el.dataset.m==='Debe factura' ? deudaCliente(id) : 0;
-      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render(); geoAuto(id);
+      visitasHoy()[id] = {estado:'nocompra',motivo:el.dataset.m,hora:new Date().toISOString(), ...(deb>0?{debe:deb}:{})}; motivoPara=null; guardar(); render(); evento('n', id);
       toast('Visita registrada: '+el.dataset.m+(deb>0?' ('+clp(deb)+' pendiente)':'')+'.'); break; }
     case 'deshacer-visita': delete visitasHoy()[id]; guardar(); render(); break;
     case 'cli-menu': menuCli = menuCli===id ? null : id; render(); { const b=document.querySelector('.cmenu [role=menuitem]'); if (b) b.focus(); } break;
@@ -6532,7 +6632,7 @@ document.addEventListener('click', async e=>{
         if (p.abonos?.length) p.cobro = {fecha:ab.fecha, pago:ab.pago, numero:ab.numero, rut:ab.rut, banco:ab.banco, fotoId:ab.fotoId, vendedorId:ab.vendedorId, porAbonos:true};
         else p.cobro = {fecha:ab.fecha, pago:ab.pago, numero:ab.numero, rut:ab.rut, banco:ab.banco, fotoId, vendedorId:ab.vendedorId};
       }
-      const medio = MEDIOS[cobroSt.pago]; guardar(); $('#panel').hidden = true; cobroSt = null; render();
+      const medio = MEDIOS[cobroSt.pago]; guardar(); $('#panel').hidden = true; cobroSt = null; render(); evento('c', p.clienteId);
       toast(completo ? (p.abonos?.length ? 'Último abono registrado: '+clp(m)+'. Pedido pagado completo.' : 'Cobro registrado: '+clp(m)+' con '+medio.toLowerCase()+'.') : 'Abono registrado: '+clp(m)+' con '+medio.toLowerCase()+'. Saldo: '+clp(sal-m)+'.'); break; }
     case 'ver-comp': {
       const f = await FOTOS.get(el.dataset.f);
@@ -6623,13 +6723,15 @@ document.addEventListener('click', async e=>{
       DB.pedidos.push({id:pid,nro:DB.seq,fecha:ahora,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
-      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid}; geoAuto(carro.clienteId);
+      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid}; evento('v', carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
       if (BLE.dev) imprimir(pid); break; }
     /* abastecimiento */
     case 'cam-abrir': camAbrir(); break;
     case 'cam-cerrar': camCerrar(); break;
     case 'scan': escanear(el.dataset.d); break;
+    case 'trz-ir': trzDia = el.dataset.k; render(); break;
+    case 'trz-on': DB.trazaOn = DB.trazaOn===false; guardar(); render(); toast(DB.trazaOn!==false?'Registro del recorrido activado.':'Registro del recorrido desactivado.'); break;
     case 'geo-auto': DB.geoAuto = DB.geoAuto===false; guardar(); render(); toast(DB.geoAuto!==false?'Ubicación automática activada.':'Ubicación automática desactivada.'); break;
     case 'ui-grande': DB.uiGrande = !DB.uiGrande; guardar(); render(); toast(DB.uiGrande?'Botones grandes activados.':'Botones normales.'); break;
     case 'prod-env-masivo': { const e2 = $('#env-masivo').value, v2 = $('#venta-masivo').value; if (!e2 && !v2){ toast('Elige cómo viene o cómo se vende.'); break; }
@@ -6833,6 +6935,8 @@ document.addEventListener('input', e=>{
 document.addEventListener('focusin', e=>{ if (e.target.classList && e.target.classList.contains('qty')) setTimeout(()=>{ try{ e.target.select(); }catch(_){ } },0); });
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.id==='pp-in'){ e.preventDefault(); document.querySelector('[data-a=pp-ok]')?.click(); return; } if (e.key==='Escape' && pdPrecio){ document.querySelector('[data-a=pp-cerrar]')?.click(); return; } if (e.key==='Enter' && e.target.classList && e.target.classList.contains('qty')){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener('change', e=>{
+  if (e.target.id==='trz-dia'){ trzDia = e.target.value || hoy(); render(); return; }
+  if (e.target.id==='trz-vend'){ trzVend = e.target.value; render(); return; }
   { const t = e.target;
     if (t.dataset && (t.dataset.penv || t.dataset.pventa || t.dataset.pdisp)){
       const p = prod(t.dataset.penv || t.dataset.pventa || t.dataset.pdisp);
@@ -7320,6 +7424,7 @@ $('#tema').dataset.ico = $('#tema').innerHTML; temaIcono();
 
 cargar(); leerSes(); restaurarBorrador(); render(); programarCopia(); setTimeout(()=>{ enviarCorreos().then(n=>{ if (n) toast(plural(n,"correo de cierre enviado","correos de cierre enviados")+"."); }); }, 3000);
 cargarFotosProd().then(n=>{ if (n) render(); });
+try { trzPodar(); } catch(_){}
 /* 2.71: modo app instalada (APK / pantalla de inicio): funciona sin internet y se actualiza sola al abrir con señal */
 if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost') && !enMarco){
   navigator.serviceWorker.register('sw.js').then(r=>{ r.addEventListener('updatefound', ()=>{ const w = r.installing; w && w.addEventListener('statechange', ()=>{ if (w.state==='installed' && navigator.serviceWorker.controller) toast('Hay una versión nueva de Ruta App. Cierra y vuelve a abrir la app para usarla.', 8000); }); }); }).catch(()=>{});
