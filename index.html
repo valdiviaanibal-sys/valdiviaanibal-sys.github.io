@@ -958,7 +958,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.72.3';
+const VERSION = '2.73.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2344,7 +2344,10 @@ function vInicio(){
 }
 
 /* ================= Respaldo ================= */
-function respaldoBlob(){ return new Blob([JSON.stringify(DB)],{type:'application/json'}); }
+/* 2.73: el respaldo lleva también las fotos de productos (miniaturas), para no perderlas al cambiar de teléfono */
+function respaldoBlob(){ const n = Object.keys(FP).length; return new Blob([n ? JSON.stringify(Object.assign({}, DB, {_fotos:FP})) : JSON.stringify(DB)],{type:'application/json'}); }
+async function restaurarFotos(fotos){ let n = 0; if (!fotos || typeof fotos!=='object') return 0; for (const [sku,d] of Object.entries(fotos)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await fpGuardar(sku, d); n++; } catch(_){} } } return n; }
+function fotosZip(){ return cargarScript(CDN_ZIP).then(()=>{ const z = new JSZip(); Object.entries(FP).forEach(([sku,d])=>{ z.file(String(sku).replace(/[^\w.-]/g,'_')+'.jpg', d.split(',')[1], {base64:true}); }); return z.generateAsync({type:'blob'}); }); }
 const nombreRespaldo = () => 'respaldo_ruta_app_'+(yo()?.ruta||'ruta')+'_'+hoy()+'.json';
 function marcarRespaldo(){ DB.ultRespaldo = new Date().toISOString(); guardar(); }
 async function hacerRespaldo(){
@@ -5004,7 +5007,8 @@ function vFotosCarga(){
     ${FOTOS_OK?'':'<p class="notice" role="alert"><b>Ojo:</b> este visor no permite guardar fotos de forma permanente. Se ven ahora, pero al cerrar la app se pierden. Abre la app desde su archivo o desde su página para que queden guardadas.</p>'}
     ${st&&st.fin?`<div class="notice ${st.sin.length||st.fallo.length?'':'ok'}" role="status"><b>${st.ok} de ${st.total} fotos cargadas.</b>${st.sin.length?`<br>${st.sin.length} no coinciden con ningún SKU (el teléfono suele cambiarles el nombre a números). Asígnalas abajo, una por una.`:''}${st.fallo.length?`<br>${st.fallo.length} no se pudieron leer: ${esc(st.fallo.slice(0,4).join(', '))}.`:''}<br><button class="btn sm ghost" type="button" data-a="fp-ok">Entendido</button></div>`:''}
     ${st&&st.pend&&st.pend.length?`<div class="fp-pend"><p class="eyebrow">Fotos por asignar · ${st.pend.length}</p>${st.pend.map((x,i)=>`<div class="fp-fila"><img src="${x.d}" alt="" width="64" height="64"><div style="min-width:0;flex:1"><div class="xs muted" style="overflow-wrap:anywhere">${esc(x.n)}</div><select class="input" data-fpasoc="${i}" aria-label="Producto de la foto ${i+1}"><option value="">¿De qué producto es?</option>${DB.productos.filter(p=>!FP[p.sku]).sort((a,b)=>a.desc.localeCompare(b.desc,'es')).map(p=>`<option value="${esc(p.sku)}">${esc(p.desc)} · ${esc(p.sku)}</option>`).join('')}</select><button class="btn sm ghost" type="button" data-a="fp-descartar" data-i="${i}">Descartar foto</button></div></div>`).join('')}</div>`:''}
-    <div class="row"><button class="btn primary" type="button" data-a="fp-elegir">Cargar fotos o ZIP</button><button class="btn" type="button" data-a="fp-carpeta">Elegir carpeta</button>${n?'<button class="btn ghost danger-t" type="button" data-a="fp-todas-quitar">Quitar todas</button>':''}</div>
+    <div class="row"><button class="btn primary" type="button" data-a="fp-elegir">Cargar fotos o ZIP</button><button class="btn" type="button" data-a="fp-carpeta">Elegir carpeta</button>${n?'<button class="btn" type="button" data-a="fp-zip">Descargar fotos (ZIP)</button><button class="btn ghost danger-t" type="button" data-a="fp-todas-quitar">Quitar todas</button>':''}</div>
+    ${n?'<p class="xs muted">Las fotos también van dentro del respaldo. El ZIP sirve para cargarlas en otro teléfono con «Cargar fotos o ZIP».</p>':''}
     <input type="file" id="fp-archivos" accept="image/*,.zip,application/zip" multiple hidden><input type="file" id="fp-carpeta" webkitdirectory multiple hidden></section>`;
 }
 function filasCatalogo(lista){
@@ -6317,6 +6321,7 @@ document.addEventListener('click', async e=>{
     case 'correo-respaldo': { const c = correoCfg(); if (!correoListo()){ toast('Primero activa el correo.'); break; } const D = datosCierre(), u = D.u||{}; (DB.colaCorreo ||= []).push(Object.assign({id:uid(), asunto:'Respaldo del día · '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:'')+' · '+fechaDMA(hoy())+' · '+clp(D.total), cuerpo:textoCorreoCierre(D, null), para:c.para, creado:new Date().toISOString()}, adjuntoRespaldo(D))); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Respaldo PDF enviado a '+c.para+'.' : 'Sin internet: el respaldo quedó en cola.', 5000); break; }
     case 'correo-reintentar': { const n = await enviarCorreos(); render(); toast(n ? plural(n,'correo')+' enviado'+(n>1?'s':'')+'.' : 'No se pudo enviar. Revisa la conexión.', 5000); break; }
     case 'copia-restaurar': await restaurarCopia(el.dataset.k); break;
+    case 'fp-zip': try { toast('Preparando ZIP…'); const b = await fotosZip(); bajar(b, 'fotos-productos-'+hoy()+'.zip'); toast(plural(Object.keys(FP).length,'foto')+' en el ZIP.'); } catch(e){ toast('No se pudo armar el ZIP. Revisa la conexión e inténtalo otra vez.'); } break;
     case 'respaldo-hacer': await hacerRespaldo(); if (['perfil','cierre'].includes(vistaActual())) render(); break;
     case 'cierre-copiar': copiar(textoCierre(datosCierre()), el); break;
     case 'cierre-confirmar': await confirmarCierre(); break;
@@ -6893,7 +6898,7 @@ document.addEventListener('change', e=>{
   if (t.name==='politica'){ imp.politica=t.value; render(); }
   if (t.id==='respaldo-subir' && t.files[0]){
     const fr = new FileReader();
-    fr.onload = ev => { try { const nuevo = migrar(JSON.parse(ev.target.result)); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); toast('Respaldo restaurado.'); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
+    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos; delete crudo._fotos; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(n=>{ render(); toast('Respaldo restaurado'+(n?' con '+plural(n,'foto')+' de productos':'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
     fr.readAsText(t.files[0]); t.value='';
   }
 });
