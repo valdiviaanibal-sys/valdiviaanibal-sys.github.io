@@ -961,7 +961,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.75.0';
+const VERSION = '2.76.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1119,8 +1119,8 @@ function entrar(u){
 }
 
 /* ================= Medios de pago y comprobantes ================= */
-const MEDIOS = {efectivo:'Efectivo', debito:'Débito', tarjeta:'Tarjeta de crédito', transferencia:'Transferencia', credito:'Venta a crédito'};
-const MEDIOS_COMP = ['debito','tarjeta','transferencia'];
+const MEDIOS = {efectivo:'Efectivo', debito:'Débito', tarjeta:'Tarjeta de crédito', transferencia:'Transferencia', cajavecina:'Caja Vecina', credito:'Venta a crédito'};
+const MEDIOS_COMP = ['debito','tarjeta','transferencia','cajavecina'];
 /* 2.58: transferencia → RUT de quien transfiere y banco de origen */
 const BANCOS_CL = ['Banco de Chile','BancoEstado','Cuenta RUT','Santander','BCI','Itaú','Scotiabank','Banco Falabella','Banco Ripley','Banco Security','Banco Consorcio','Banco Internacional','BICE','Coopeuch','Mercado Pago','Tenpo','Mach','Otro'];
 function rutValido(s){ const t = normRut(s); if (t.length<7 || t.length>9) return false; const cu = t.slice(0,-1), dv = t.slice(-1); let suma = 0, m = 2; for (let i = cu.length-1; i >= 0; i--){ suma += (+cu[i])*m; m = m===7 ? 2 : m+1; } const r = 11 - (suma % 11), esp = r===11 ? '0' : r===10 ? 'K' : String(r); return dv===esp; }
@@ -1132,7 +1132,7 @@ function camposTransf(st, ctx){
   return `<div class="field"><label for="${ctx}-rut">RUT de quien transfiere</label><input class="input" id="${ctx}-rut" data-rut="${ctx}" inputmode="text" autocomplete="off" value="${esc(r)}" placeholder="Ej: 12.345.678-5" aria-invalid="${mal}">${mal?'<span class="small" style="color:var(--warn-strong)">El RUT no es válido. Revisa el dígito verificador.</span>':'<span class="small muted">Por defecto, el RUT del cliente. Cámbialo si transfiere otra persona o empresa.</span>'}</div>
     <div class="field"><label for="${ctx}-banco">Banco de origen <span class="muted xs">(opcional)</span></label><select class="input" id="${ctx}-banco" data-banco="${ctx}"><option value="">Elegir banco…</option>${BANCOS_CL.map(b=>`<option ${st.banco===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>`;
 }
-const numLabel = m => m==='transferencia' ? 'N° de transferencia' : 'Código de autorización o N° de operación';
+const numLabel = m => m==='transferencia' ? 'N° de transferencia' : m==='cajavecina' ? 'N° de operación Caja Vecina' : 'Código de autorización o N° de operación';
 const txtVuelto = v => v==null ? '' : v<0 ? 'Faltan '+clp(-v) : 'Vuelto: '+clp(v);
 // Las fotos se guardan aparte (IndexedDB) para no llenar el almacenamiento principal
 /* Ver / ocultar contraseña: se agrega un ojo a todos los campos de contraseña, también a los que aparecen después */
@@ -1254,9 +1254,9 @@ function formPago(st, total, ctx, conCredito){
   let extra = '';
   if (st.pago==='efectivo') extra = `<div class="field"><label for="${ctx}-recibido">Monto recibido</label><input class="input num" id="${ctx}-recibido" data-recibido="${ctx}" inputmode="numeric" value="${esc(st.recibido)}" placeholder="${clp(total)}"><span class="small" id="${ctx}-vuelto" style="color:${vuelto!=null&&vuelto<0?'var(--warn-strong)':'var(--ok-fg)'}">${txtVuelto(vuelto)}</span></div>`;
   if (MEDIOS_COMP.includes(st.pago)) extra = `<div class="field"><label for="${ctx}-numero">${numLabel(st.pago)}</label><input class="input" id="${ctx}-numero" data-numero="${ctx}" autocomplete="off" value="${esc(st.numero)}" placeholder="${st.pago==='transferencia'?'Ej: 000123456789':'Ej: 482913'}"></div>${st.pago==='transferencia'?camposTransf(st,ctx):''}
-    <div class="field"><span class="lbl">Foto del comprobante${st.pago==='transferencia'?'':' (voucher)'}</span>
+    <div class="field"><span class="lbl">Foto del comprobante${['transferencia','cajavecina'].includes(st.pago)?'':' (voucher)'}</span>
     ${st.foto?`<div class="row" style="align-items:flex-start"><img src="${esc(st.foto)}" alt="Comprobante cargado" style="width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><div style="display:flex;flex-direction:column;gap:8px"><span class="pill ok">Foto cargada</span><label class="btn sm" for="${ctx}-foto">Cambiar foto</label><button class="btn sm danger" type="button" data-a="quitar-foto" data-ctx="${ctx}">Quitar</button></div></div>`
-    :`<div class="foto-dos"><label class="btn primary" for="${ctx}-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="${ctx}-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">${st.pago==='transferencia'?'Foto o captura del comprobante de transferencia':'Foto del voucher de la máquina'}</span>`}
+    :`<div class="foto-dos"><label class="btn primary" for="${ctx}-foto-cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</label><label class="btn" for="${ctx}-foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Desde la galería</label></div><span class="xs muted">${st.pago==='transferencia'?'Foto o captura del comprobante de transferencia':st.pago==='cajavecina'?'Foto del comprobante que entrega Caja Vecina':'Foto del voucher de la máquina'}</span>`}
     <input type="file" id="${ctx}-foto-cam" data-foto="${ctx}" accept="image/*" capture="environment" hidden><input type="file" id="${ctx}-foto" data-foto="${ctx}" accept="image/*" hidden></div>`;
   if (st.pago==='credito') extra = '<p class="small muted">Queda como deuda del cliente. La cobras después desde Inicio o Clientes.</p>';
   return `<div class="field"><span class="lbl">Forma de pago</span><div class="chips">${medios.map(k=>`<button class="chip" type="button" data-a="pago" data-ctx="${ctx}" data-k="${k}" aria-pressed="${st.pago===k}">${MEDIOS[k]}</button>`).join('')}</div></div>${extra}`;
@@ -1267,7 +1267,7 @@ function celdaPago(p){
   return `<span class="pill ok">${esc(MEDIOS[m]||'Pagado')}</span>${info.numero?`<div class="xs muted">N° ${esc(info.numero)}</div>`:''}${txtPagador(info)?`<div class="xs muted">${esc(txtPagador(info))}</div>`:''}${info.fotoId?`<button class="btn sm" type="button" style="margin-top:4px" data-a="ver-comp" data-f="${esc(info.fotoId)}" data-t="${esc((cli(p.clienteId)?.nombre||'')+' · '+(MEDIOS[m]||'')+(info.numero?' · N° '+info.numero:'')+' · '+clp(p.total))}">Ver comprobante</button>`:''}`;
 }
 function cobrosHoy(vid){
-  const r = {efectivo:0,debito:0,tarjeta:0,transferencia:0};
+  const r = {efectivo:0,debito:0,tarjeta:0,transferencia:0,cajavecina:0};
   DB.pedidos.filter(vigente).forEach(p=>{
     if (p.abonos?.length){ p.abonos.forEach(a=>{ if (!a.previo && a.vendedorId===vid && fechaLocal(a.fecha)===hoy() && r[a.pago]!=null) r[a.pago]+=a.monto; }); return; }
     if (p.pagado && !p.cobro && p.vendedorId===vid && fechaLocal(p.fecha)===hoy() && r[p.pago]!=null) r[p.pago]+=p.total;
@@ -2323,7 +2323,7 @@ function vInicio(){
   ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.efect,1)+'% · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}
   ${(()=>{ const r = cobrosHoy(DB.actual); const tot = Object.values(r).reduce((a,b)=>a+b,0);
     return plegable('cobros', 'Tus cobros de hoy', 'Total cobrado '+clp(tot)+' · para cuadrar la caja', `<section class="card"><div class="row between"><h2>Tus cobros de hoy</h2><span class="small muted">Para cuadrar la caja</span></div>
-    ${['efectivo','debito','tarjeta','transferencia'].map(k=>`<div class="total-line"><span>${MEDIOS[k]}</span><span class="num">${clp(r[k])}</span></div>`).join('')}
+    ${['efectivo','debito','tarjeta','transferencia','cajavecina'].filter(k=>k!=='cajavecina'||r[k]).map(k=>`<div class="total-line"><span>${MEDIOS[k]}</span><span class="num">${clp(r[k])}</span></div>`).join('')}
     <hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%"><div class="total-line"><b>Total cobrado</b><b class="num">${clp(tot)}</b></div></section>`); })()}
   ${(()=>{ const M2 = cardMes(DB.actual); if (!M2) return ''; const mk = mesClave(new Date()), vm = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===DB.actual && mesClave(new Date(p.fecha))===mk).reduce((a,p)=>a+p.total,0); return plegable('mes', 'Mi mes', 'Vendido '+clp(vm)+' en el mes', M2); })()}`:sinVendedor()}
   <section class="atajos" aria-label="Acciones rápidas">
@@ -2626,7 +2626,7 @@ function pdfTexto(texto, titulo){
 const pdfBase64 = pdf => btoa(pdf);
 /* Texto del respaldo del día: cierre + detalle de cada venta + stock */
 /* ===== 2.52: cierre con formato de rendición (texto/PDF) y correo HTML ===== */
-const PAGO_COD = {efectivo:'E', debito:'D', tarjeta:'TC', transferencia:'T', credito:'C'};
+const PAGO_COD = {efectivo:'E', debito:'D', tarjeta:'TC', transferencia:'T', cajavecina:'CV', credito:'C'};
 function datosRendicion(D, j){
   const f = new Date(), d = hoy(), u = D.u || {}, vid = u.id;
   const ant = (DB.jornadas||[]).filter(x=>x.vendedorId===vid && x.fin && fechaLocal(x.inicio)<d).sort((a,b)=>b.fin.localeCompare(a.fin))[0];
@@ -2643,7 +2643,7 @@ function datosRendicion(D, j){
   const efec = D.cajaDia.ventas, nEfec = D.ventas.filter(p=>p.pago==='efectivo').length + D.cobros.filter(x=>x.pago==='efectivo').length;
   const totDep = sum(deps), totGas = sum(gastos);
   const g = (m)=>({n:D.ventas.filter(p=>p.pago===m).length, v:D.ventas.filter(p=>p.pago===m).reduce((s,p)=>s+p.total,0)});
-  resumen.push(['Efectivo', nEfec, efec], ['Cheque al día',0,0], ['Cheque a fecha',0,0], ['Tarjeta débito', g('debito').n, g('debito').v], ['Tarjeta crédito', g('tarjeta').n, g('tarjeta').v], ['Transferencia', g('transferencia').n, g('transferencia').v], ['GNET',0,0], ['Depósito', deps.length, totDep], ['E - D', null, efec-totDep], ['Gastos', gastos.length, totGas], ['E - D - G', null, efec-totDep-totGas], ['Crédito', D.credito.length, D.credito.reduce((s,p)=>s+saldoPed(p),0)]);
+  resumen.push(['Efectivo', nEfec, efec], ['Cheque al día',0,0], ['Cheque a fecha',0,0], ['Tarjeta débito', g('debito').n, g('debito').v], ['Tarjeta crédito', g('tarjeta').n, g('tarjeta').v], ['Transferencia', g('transferencia').n, g('transferencia').v], ['Caja Vecina', g('cajavecina').n, g('cajavecina').v], ['GNET',0,0], ['Depósito', deps.length, totDep], ['E - D', null, efec-totDep], ['Gastos', gastos.length, totGas], ['E - D - G', null, efec-totDep-totGas], ['Crédito', D.credito.length, D.credito.reduce((s,p)=>s+saldoPed(p),0)]);
   const ruta = u.ruta||'', aVisitar = clientesDelDia(hoyDia(), ruta), idsDia = new Set(aVisitar.map(c=>c.id));
   const vis = visitasHoy(), idsVis = Object.keys(vis).filter(id=>cli(id));
   const fuera = idsVis.filter(id=>!idsDia.has(id)).length;
@@ -5701,7 +5701,7 @@ function graficoVentas(R, ps){
     ${xs}${hit}
   </svg>`;
 }
-const MEDIO_COL = {efectivo:'var(--c1)', transferencia:'var(--c2)', debito:'var(--c3)', tarjeta:'var(--c4)', credito:'var(--c5)'};
+const MEDIO_COL = {efectivo:'var(--c1)', transferencia:'var(--c2)', debito:'var(--c3)', tarjeta:'var(--c4)', credito:'var(--c5)', cajavecina:'#DB2777'};
 function donaPagos(ps){
   const tot = ps.reduce((a,p)=>a+p.total,0);
   const filas = Object.keys(MEDIOS).map(k=>{ const x = ps.filter(p=>(p.pago||'efectivo')===k); return {k, t:MEDIOS[k], v:x.reduce((a,p)=>a+p.total,0), n:x.length}; }).filter(f=>f.n).sort((a,b)=>b.v-a.v);
