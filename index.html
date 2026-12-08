@@ -398,7 +398,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 .ch{width:100%;height:auto;display:block;overflow:visible}
 .ch-ax{font-size:10px;fill:var(--muted)}.ch-ax2{font-size:9px;fill:var(--muted)}.ch-v{font-size:10.5px;font-weight:700;fill:var(--fg)}
 .ch-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}.ch-ley i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
-.chb{display:grid;gap:10px}.chb-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.chb-t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dgrid>*{min-width:0}.chb{display:grid;gap:10px;min-width:0}.chb-f{min-width:0}.chb-t b{flex:none}.riesgo-f .row{flex-wrap:wrap}.riesgo-f .btn{flex:1 1 auto;min-width:0}.chb-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.chb-t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb-b{height:10px;border-radius:6px;background:var(--surface-2,rgba(127,127,127,.14));overflow:hidden;margin-top:4px}.chb-b i{display:block;height:100%;border-radius:6px}
 .ch-stack{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:12px}.ch-stack i{display:block}
 .riesgo-f{padding-bottom:10px;border-bottom:1px solid var(--line)}.riesgo-f:last-child{border-bottom:0}
@@ -996,7 +996,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.81.0';
+const VERSION = '2.81.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
