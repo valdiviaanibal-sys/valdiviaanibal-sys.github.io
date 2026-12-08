@@ -382,6 +382,8 @@ h1{font-weight:650;letter-spacing:-.025em}
 .foto-dos{display:flex;flex-wrap:wrap;gap:8px}.foto-dos .btn{flex:1 1 140px;gap:8px;min-height:48px}
 .trz-lista{margin:0;padding:0;list-style:none;display:grid;gap:8px}.trz-lista li{display:flex;align-items:center;gap:8px}.trz-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .leaflet-container{font:inherit}
+.bono-bar u.fin{opacity:.45}
+.ok-t{color:var(--ok-ink,#15803d)}.bad-t{color:#c2410c}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -961,7 +963,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.76.1';
+const VERSION = '2.77.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2091,14 +2093,22 @@ function bonoAuto(vid, mes){
   const peds = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===vid && fechaLocal(p.fecha).slice(0,7)===mes);
   const cls = DB.clientes.filter(c=>c.ruta===ruta && (c.dias||[]).length);
   const compraDia = {}; peds.forEach(p=>{ const f = fechaLocal(p.fecha); (compraDia[f] ||= new Set()).add(p.clienteId); });
-  const dias = []; let prog = 0, conC = 0, progMes = 0, habiles = 0, trans = 0;
+  const dias = []; let prog = 0, conC = 0, progMes = 0, habiles = 0, trans = 0; const atMes = {}, atHoy = {}, comp = {};
   for (let d = new Date(y, m-1, 1); d.getMonth()===m-1; d.setDate(d.getDate()+1)){
     const k = fKey(d), ds = d.getDay()||7; if (ds===7 || fer.has(k)) continue;
-    habiles++; const L = cls.filter(c=>c.dias.includes(ds)); progMes += L.length;
+    habiles++; const L = cls.filter(c=>c.dias.includes(ds)); progMes += L.length; L.forEach(c=>{ atMes[c.id] = (atMes[c.id]||0)+1; });
     if (k > hoyK) continue; trans++;
     const cc = L.filter(c=>compraDia[k]?.has(c.id)).length; prog += L.length; conC += cc;
-    dias.push({k, ds, prog:L.length, con:cc, fuera:[...(compraDia[k]||[])].filter(id=>!L.some(c=>c.id===id)).length});
+    L.forEach(c=>{ atHoy[c.id] = (atHoy[c.id]||0)+1; if (compraDia[k]?.has(c.id)) comp[c.id] = (comp[c.id]||0)+1; });
+    dias.push({k, ds, prog:L.length, con:cc, fuera:[...(compraDia[k]||[])].filter(id=>!L.some(c=>c.id===id)).length, compSnap:{...comp}, atSnap:{...atHoy}});
   }
+  /* 2.77: efectividad como la calcula ICB: cada cliente vale lo mismo (1 ÷ clientes de la ruta) y cada atención con compra suma su parte
+     (1 ÷ atenciones del cliente en el mes). Se acumula durante el mes hasta llegar a la meta. */
+  const ids = Object.keys(atMes), nC = ids.length;
+  const acum = (cp) => nC ? ids.reduce((a,id)=>a+Math.min(cp[id]||0, atMes[id])/atMes[id],0)/nC*100 : 0;
+  const esper = (at) => nC ? ids.reduce((a,id)=>a+(at[id]||0)/atMes[id],0)/nC*100 : 0;
+  dias.forEach(d=>{ d.acum = acum(d.compSnap); d.metaAcum = esper(d.atSnap)*BONO.meta/100; delete d.compSnap; delete d.atSnap; });
+  const efAcum = acum(comp), avance = esper(atHoy), metaHoy = avance*BONO.meta/100;
   /* facturas válidas */
   const cDia = {}; peds.forEach(p=>{ const f = fechaLocal(p.fecha); cDia[p.clienteId+'|'+f] ||= {c:p.clienteId, f}; });
   const porSem = {}; let validas = 0, fuera = 0, tope = 0; const vDia = {};
@@ -2113,7 +2123,7 @@ function bonoAuto(vid, mes){
   const sal = new Set(peds.map(p=>fechaLocal(p.fecha)));
   (DB.jornadas||[]).forEach(j=>{ if (j.vendedorId===vid && fechaLocal(j.inicio).slice(0,7)===mes) sal.add(fechaLocal(j.inicio)); });
   const venta = Math.round(peds.reduce((a,p)=>a+(p.neto!=null ? p.neto : p.total/(1+IVA)),0));
-  return {ruta, venta, prog, conC, progMes, efect: prog ? conC/prog*100 : 0, facturas:validas, fuera, tope, salidas:sal.size, habiles, trans, quedan:habiles-trans, dias};
+  return {ruta, venta, prog, conC, progMes, nC, efAcum, avance, metaHoy, efProy: prog ? conC/prog*100 : 0, efect: prog ? conC/prog*100 : 0, facturas:validas, fuera, tope, salidas:sal.size, habiles, trans, quedan:habiles-trans, dias};
 }
 function bonoCalc(vid, mes){
   const A = bonoAuto(vid, mes), aj = (DB.bonoAj||{})[vid+'|'+mes] || {}, val = k => aj[k]!=null && aj[k]!=='' ? +aj[k] : null;
@@ -2142,15 +2152,16 @@ const bonoVidAct = () => esAdmin() ? (bonoVid && vend(bonoVid) ? bonoVid : (dash
 /* Tarjeta para Inicio y Dashboard: efectividad y corte de factura del mes */
 function cardBono(vid, opt={}){
   const v = vend(vid); if (!v || !v.ruta) return '';
-  const r = bonoCalc(vid, mesClave(new Date())), A = r.A, ef = r.efect, okEf = ef >= BONO.meta;
+  const r = bonoCalc(vid, mesClave(new Date())), A = r.A, ef = r.auto.efect ? A.efAcum : r.efect, okEf = ef >= A.metaHoy - 0.05, proy = r.auto.efect ? A.efProy : r.efect;
   const efW = Math.min(100, ef), cp = r.corte, maxP = 23;
   return `<section class="card bono-c${opt.wide?' dg-wide':''}" aria-labelledby="bono-h-${esc(vid)}">
     <div class="row between"><h2 id="bono-h-${esc(vid)}">Efectividad y corte · ${esc(mesTxt(r.mes).split(' ')[0])}${opt.nombre?` <span class="muted small">· ${esc(v.nombre)} (${esc(v.ruta)})</span>`:''}</h2>
     <a class="bono-ir" href="#bono" data-a="bono-ver" data-id="${esc(vid)}" aria-label="Ver detalle del bono">${ico('bono',18)}<span>Mi bono</span></a></div>
     <div class="bono-g">
-      <div class="bono-t ${okEf?'ok':'bajo'}"><small>Efectividad del mes${r.auto.efect?'':' · dato oficial'}</small><b class="tnum">${numTxt(ef,1)}%</b>
-        <div class="bono-bar" role="img" aria-label="Efectividad ${numTxt(ef,1)}%, meta ${BONO.meta}%"><i style="width:${efW}%"></i><u style="left:${BONO.meta}%"></u></div>
-        <span>${A.conC} de ${A.prog} visitas programadas con compra · meta ${BONO.meta}%</span>
+      <div class="bono-t ${okEf?'ok':'bajo'}"><small>Efectividad acumulada · como ICB${r.auto.efect?'':' · dato oficial'}</small><b class="tnum">${numTxt(ef,1)}%</b>
+        <div class="bono-bar" role="img" aria-label="Efectividad acumulada ${numTxt(ef,1)}%, a la fecha deberías llevar ${numTxt(A.metaHoy,1)}%, meta del mes ${BONO.meta}%"><i style="width:${efW}%"></i><u style="left:${Math.min(100,A.metaHoy)}%" title="Meta a la fecha"></u><u class="fin" style="left:${BONO.meta}%" title="Meta del mes"></u></div>
+        <span>${okEf?'✓ Al día':'Atrasado'}: a la fecha deberías llevar <b>${numTxt(A.metaHoy,1)}%</b> para cerrar en ${BONO.meta}%.</span>
+        <span>Ritmo: ${A.conC} de ${A.prog} visitas programadas con compra (${numTxt(proy,1)}%). Si sigues así, cierras el mes cerca de <b>${numTxt(proy,1)}%</b>.</span>
         <span class="bono-tip">${okEf?(r.faltanEf?`Para cerrar sobre ${BONO.meta}%: ${plural(r.faltanEf,'venta')} a clientes programados en las ${r.progRest} visitas que quedan.`:`Vas sobre la meta. Mantén ${BONO.meta}% hasta fin de mes.`):(r.faltanEf<=r.progRest?`Te faltan ${plural(r.faltanEf,'venta')} a clientes programados (quedan ${r.progRest} visitas) para llegar a ${BONO.meta}%.`:`Este mes ya no alcanza el ${BONO.meta}% con las visitas que quedan.`)}</span></div>
       <div class="bono-t ${cp.monto?'ok':'bajo'}"><small>Corte de factura promedio${r.auto.facturas&&r.auto.salidas?'':' · dato oficial'}</small><b class="tnum">${numTxt(cp.prom,2)}</b>
         <div class="bono-bar" role="img" aria-label="Promedio ${numTxt(cp.prom,2)} por salida"><i style="width:${Math.min(100,cp.prom/maxP*100)}%"></i><u style="left:${4/maxP*100}%"></u></div>
@@ -2170,8 +2181,8 @@ function cardBonoRutas(){
   const vs = DB.vendedores.filter(v=>v.activo!==false && v.ruta); if (!vs.length) return '';
   const filas = vs.map(v=>({v, r:bonoCalc(v.id, mesClave(new Date()))}));
   return `<section class="card dg-wide bono-c"><div class="row between"><h2>Efectividad y corte por ruta · ${esc(mesTxt(mesClave(new Date())).split(' ')[0])}</h2><span class="xs muted">Meta efectividad ${BONO.meta}%</span></div>
-    <div class="table-wrap"><table class="bono-tbl"><thead><tr><th>Ruta</th><th class="r">Efectividad</th><th class="r">Corte</th><th class="r">Bono est.</th></tr></thead><tbody>
-    ${filas.map(({v,r})=>`<tr><td><a href="#bono" data-a="bono-ver" data-id="${esc(v.id)}"><b>${esc(v.ruta)}</b> <span class="muted xs">${esc(v.nombre)}</span></a></td><td class="r tnum"><span class="pill ${r.efect>=BONO.meta?'ok':'warn'}">${numTxt(r.efect,1)}%</span></td><td class="r tnum">${numTxt(r.corte.prom,2)}<div class="xs muted">${clp(r.corte.monto)}</div></td><td class="r tnum"><b>${clp(r.total)}</b></td></tr>`).join('')}
+    <div class="table-wrap"><table class="bono-tbl"><thead><tr><th>Ruta</th><th class="r">Efectividad (ICB)</th><th class="r">Corte</th><th class="r">Bono est.</th></tr></thead><tbody>
+    ${filas.map(({v,r})=>`<tr><td><a href="#bono" data-a="bono-ver" data-id="${esc(v.id)}"><b>${esc(v.ruta)}</b> <span class="muted xs">${esc(v.nombre)}</span></a></td><td class="r tnum"><span class="pill ${(r.auto.efect?r.A.efAcum>=r.A.metaHoy-0.05:r.efect>=BONO.meta)?'ok':'warn'}" title="Acumulado como ICB · ritmo ${numTxt(r.A.efProy,1)}%">${numTxt(r.auto.efect?r.A.efAcum:r.efect,1)}%</span></td><td class="r tnum">${numTxt(r.corte.prom,2)}<div class="xs muted">${clp(r.corte.monto)}</div></td><td class="r tnum"><b>${clp(r.total)}</b></td></tr>`).join('')}
     </tbody></table></div></section>`;
 }
 /* Ventana de detalle: Mi bono del mes */
@@ -2195,7 +2206,7 @@ function vBono(){
     <span>Comisión ${clp(r.com.monto)} + corte ${clp(r.corte.monto)}${r.inventario?' − inventario '+clp(r.inventario):''}${r.saldoInv?' · saldo de inventario para el mes siguiente: '+clp(r.saldoInv):''}</span>
     <span class="xs" style="opacity:.8">Días hábiles: ${A.trans} de ${A.habiles} transcurridos · semana corrida estimada aparte: ${clp(r.sc.monto)}</span></section>
   ${r.modo==='ruta'?`<section class="card"><div class="row between"><h2>1 · Comisión por efectividad</h2><span class="xs muted">Tabla N°1</span></div>
-    <div class="bono-2">${campo('venta','Venta neta del mes',r.venta,r.auto.venta,'$',0,'Sin IVA. Automático: ventas de la app.')}${campo('efect','Efectividad (%)',r.efect,r.auto.efect,'',2,`${A.conC} de ${A.prog} visitas programadas con compra`)}</div>
+    <div class="bono-2">${campo('venta','Venta neta del mes',r.venta,r.auto.venta,'$',0,'Sin IVA. Automático: ventas de la app.')}${campo('efect','Efectividad para el bono (%)',r.efect,r.auto.efect,'',2,`Acumulado como ICB hoy: ${numTxt(A.efAcum,1)}% (meta a la fecha ${numTxt(A.metaHoy,1)}%). Para estimar el cierre se usa el ritmo: ${A.conC} de ${A.prog} visitas con compra. Si tienes el % oficial de cierre de mes, escríbelo aquí.`)}</div>
     ${res(`${clp(r.venta)} × <b>${bPct(r.com.pct)}</b> (${r.com.alta?BONO.meta+'% o más':'bajo '+BONO.meta+'%'})`, clp(r.com.monto), true)}
     ${!r.com.alta && r.com.montoAlta>r.com.monto?`<p class="notice info">Con <b>${BONO.meta}% de efectividad</b> la comisión sería <b>${clp(r.com.montoAlta)}</b> (+${clp(r.com.montoAlta-r.com.monto)}).</p>`:''}
     ${r.com.falta?`<p class="small muted">Te faltan <b>${clp(r.com.falta)}</b> de venta neta para el siguiente tramo (${bPct(r.com.pctSig)} → ${clp(r.com.montoSig)}).</p>`:''}
@@ -2215,7 +2226,7 @@ function vBono(){
     ${res(`${clp(r.com.monto)} ÷ ${r.sc.trab} días hábiles × ${r.sc.dom+r.sc.fes} (${r.sc.dom} domingos${r.sc.fes?' + '+r.sc.fes+' festivos':''})`, clp(r.sc.monto), true)}
     <p class="xs muted">La calcula y paga la empresa junto al sueldo. Aquí se estima solo sobre la comisión por venta.</p></section>
   <details class="card" ${bonoVer.tablas?'open':''} data-bono-det="tablas"><summary><b>Tablas del anexo</b></summary><h3 class="small">Tabla N°1 · % sobre la venta neta</h3>${T1}<h3 class="small" style="margin-top:12px">Tabla N°2 · Corte de factura promedio</h3>${T2}</details>
-  ${r.modo==='ruta'?`<details class="card" ${bonoVer.dias?'open':''} data-bono-det="dias"><summary><b>Detalle por día</b></summary><div class="table-wrap"><table class="bono-tbl"><thead><tr><th>Día</th><th class="r">Programados</th><th class="r">Con compra</th><th class="r">Válidas</th><th class="r">Fuera de ruta</th></tr></thead><tbody>${A.dias.length?A.dias.map(d=>`<tr><td>${DIAS_C[d.ds]} ${d.k.slice(8)}</td><td class="r tnum">${d.prog}</td><td class="r tnum">${d.con}</td><td class="r tnum">${d.val}</td><td class="r tnum">${d.fuera}</td></tr>`).join(''):'<tr><td colspan="5">Sin días hábiles transcurridos.</td></tr>'}</tbody></table></div></details>`:''}
+  ${r.modo==='ruta'?`<details class="card" ${bonoVer.dias?'open':''} data-bono-det="dias"><summary><b>Avance día a día</b> <span class="xs muted">· efectividad acumulada como ICB</span></summary><p class="xs muted" style="margin:8px 0">«Acumulado» es lo que debería mostrar el informe de ICB ese día. «Meta» es lo que deberías llevar para cerrar el mes en ${BONO.meta}%.</p><div class="table-wrap"><table class="bono-tbl"><thead><tr><th>Día</th><th class="r">Programados</th><th class="r">Con compra</th><th class="r">Del día</th><th class="r">Acumulado</th><th class="r">Meta</th><th class="r">Válidas</th><th class="r">Fuera de ruta</th></tr></thead><tbody>${A.dias.length?A.dias.map(d=>`<tr><td>${DIAS_C[d.ds]} ${d.k.slice(8)}</td><td class="r tnum">${d.prog}</td><td class="r tnum">${d.con}</td><td class="r tnum">${d.prog?numTxt(d.con/d.prog*100,0)+'%':'—'}</td><td class="r tnum ${d.acum>=d.metaAcum-0.05?'ok-t':'bad-t'}"><b>${numTxt(d.acum,1)}%</b></td><td class="r tnum muted">${numTxt(d.metaAcum,1)}%</td><td class="r tnum">${d.val}</td><td class="r tnum">${d.fuera}</td></tr>`).join(''):'<tr><td colspan="8">Sin días hábiles transcurridos.</td></tr>'}</tbody></table></div></details>`:''}
   ${adm?`<details class="card" data-bono-det="fer" ${bonoVer.fer?'open':''}><summary><b>Feriados</b> <span class="xs muted">(restan días hábiles)</span></summary><p class="xs muted">Incluidos: feriados nacionales de Chile 2026 y 2027. Agrega otros (por ejemplo, elecciones o feriado regional) en formato dd-mm-aaaa, separados por coma.</p><div class="row"><input class="input" id="bono-fer" value="${esc((DB.feriadosExtra||[]).map(fechaDMA).join(', '))}" placeholder="18-12-2026"><button class="btn sm" type="button" data-a="bono-fer">Guardar</button></div></details>`:''}
   <p class="xs muted">Estimación con los datos de la app. Si tienes el dato oficial de SAP, escríbelo en la casilla (queda marcado; ↺ vuelve al automático). El monto oficial lo calcula la empresa.</p>`;
 }
@@ -2320,7 +2331,7 @@ function vInicio(){
     return `<section class="in-tareas" aria-labelledby="in-pend"><h2 id="in-pend" class="eyebrow">${urg.length?'Requiere atención · '+urg.length:'Pendientes · '+inf.length}</h2>${urg.map(fila).join('')}
     ${inf.length?(urg.length?`<details class="in-info" data-pl="avisos" ${plegAbierto('avisos')?'open':''}><summary>${plural(inf.length,'aviso informativo','avisos informativos')} ›</summary>${inf.map(fila).join('')}</details>`:inf.map(fila).join('')):''}</section>`; })():''}
   ${u?`
-  ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.efect,1)+'% · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}
+  ${(()=>{ const B = cardBono(DB.actual); if (!B) return ''; const r = bonoCalc(DB.actual, mesClave(new Date())); return plegable('bono', 'Efectividad y bono del mes', 'Efectividad '+numTxt(r.auto.efect?r.A.efAcum:r.efect,1)+'% (como ICB) · corte '+numTxt(r.corte.prom||0,2)+' · bono estimado '+clp(r.total), B); })()}
   ${(()=>{ const r = cobrosHoy(DB.actual); const tot = Object.values(r).reduce((a,b)=>a+b,0);
     return plegable('cobros', 'Tus cobros de hoy', 'Total cobrado '+clp(tot)+' · para cuadrar la caja', `<section class="card"><div class="row between"><h2>Tus cobros de hoy</h2><span class="small muted">Para cuadrar la caja</span></div>
     ${['efectivo','debito','tarjeta','transferencia','cajavecina'].filter(k=>k!=='cajavecina'||r[k]).map(k=>`<div class="total-line"><span>${MEDIOS[k]}</span><span class="num">${clp(r[k])}</span></div>`).join('')}
