@@ -402,6 +402,21 @@ h1{font-weight:650;letter-spacing:-.025em}
 .chb-b{height:10px;border-radius:6px;background:var(--surface-2,rgba(127,127,127,.14));overflow:hidden;margin-top:4px}.chb-b i{display:block;height:100%;border-radius:6px}
 .ch-stack{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:12px}.ch-stack i{display:block}
 .riesgo-f{padding-bottom:10px;border-bottom:1px solid var(--line)}.riesgo-f:last-child{border-bottom:0}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-items:center}
+.an{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;--an-bg:color-mix(in srgb,currentColor 12%,transparent)}
+.an svg{display:block}.an-arco{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}
+.an-c{position:absolute;top:0;left:0;width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center}
+.an-c b{font-size:17px;font-weight:800}.an-c b em{font-style:normal;font-size:12px;font-weight:600;opacity:.6}.an-c span{font-size:10px;opacity:.7;margin-top:2px}
+.an small{font-size:12px;font-weight:600;opacity:.8}
+.mes-st{display:grid;gap:12px}.mes-st .xs,.mes-f .row{font-size:13px;line-height:1.35}.mes-f .row{flex-wrap:nowrap;gap:10px}.mes-f .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mes-f .row b{white-space:nowrap}
+.mes-b{position:relative;height:9px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);margin-top:5px}.mes-b i{display:block;height:100%;border-radius:6px}
+.mes-b u{position:absolute;top:-3px;bottom:-3px;width:2px;background:currentColor;opacity:.55;border-radius:2px}
+.sig-card{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px -14px rgba(15,27,61,.35);border-left:5px solid var(--accent)}
+.sig-card.done{align-items:center;justify-content:space-between;border-left-color:var(--ok-dot)}.sig-card.done>div{display:flex;flex-direction:column;gap:2px}
+.sig-n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:18px}
+.sig-b{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.sig-b small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
+.sig-b b{font-size:19px;line-height:1.2}.sig-acc{gap:8px;flex-wrap:wrap;margin-top:10px}.sig-acc .btn{flex:1 1 auto}
+@media (max-width:380px){.an svg{width:76px;height:76px}.an-c{width:76px;height:76px}.an-c b{font-size:15px}}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -981,7 +996,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.80.0';
+const VERSION = '2.81.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2323,6 +2338,50 @@ function deltaTxt(hoyV, antV, etq){
   const d = Math.round((hoyV/antV-1)*100);
   return d===0 ? `<span class="kd neu">= igual que el ${etq}</span>` : `<span class="kd ${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${Math.abs(d)}% vs ${etq}</span>`;
 }
+/* ===== 2.81: Inicio rediseñado: anillos de avance del día, franja del mes y siguiente visita destacada ===== */
+function anillo(pct, col, centro, sub, label, aria){
+  const r = 34, C = 2*Math.PI*r, p = Math.max(0, Math.min(100, pct||0));
+  return `<div class="an" role="img" aria-label="${esc(aria)}"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--an-bg)" stroke-width="9"/>
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)" class="an-arco"/></svg>
+    <div class="an-c"><b class="tnum">${centro}</b>${sub?`<span>${sub}</span>`:''}</div><small>${label}</small></div>`;
+}
+function heroAnillos(u, mios, ventaYo, delDia, vis, visitados, porCobrar){
+  const compras = delDia.filter(c=>vis[c.id] && vis[c.id].estado==='venta').length, n = delDia.length;
+  const ef = n ? compras/n*100 : 0, okEf = ef >= BONO.meta;
+  const metaD = u.meta || 0, pv = metaD ? ventaYo/metaD*100 : 0;
+  const M = mesVendedor(DB.actual), A = u.ruta ? bonoAuto(DB.actual, mesClave(new Date())) : null;
+  const venc = DB.pedidos.filter(p=>vigente(p) && !p.pagado && venceDe(p) < new Date().setHours(0,0,0,0) && (esAdmin() || p.vendedorId===DB.actual)).reduce((a,p)=>a+saldoPed(p),0);
+  const tHoy = mios.length ? Math.round(ventaYo/mios.length) : 0;
+  const barra = (t, pc, marca, col, txt) => `<div class="mes-f"><div class="row between xs"><span>${t}</span><b class="tnum">${txt}</b></div><div class="mes-b"><i style="width:${Math.min(100,Math.max(0,pc)).toFixed(1)}%;background:${col}"></i>${marca!=null?`<u style="left:${Math.min(100,marca).toFixed(1)}%"></u>`:''}</div></div>`;
+  const esp = M.tot ? M.trans/M.tot*100 : 0;
+  return `<div class="ans">
+      ${anillo(n?visitados/n*100:0, 'var(--c1)', `${visitados}<em>/${n}</em>`, '', 'Visitas', `${visitados} de ${n} clientes visitados`)}
+      ${anillo(ef/BONO.meta*100, okEf?'var(--c3)':'var(--c4)', Math.round(ef)+'%', compras+' compras', 'Efectividad', `Efectividad del día ${Math.round(ef)} por ciento, meta ${BONO.meta}`)}
+      ${anillo(pv, pv>=100?'var(--c3)':'var(--c2)', clpK(ventaYo), metaD?Math.round(pv)+'% meta':'', 'Venta hoy', `Venta de hoy ${clp(ventaYo)}`+(metaD?`, ${Math.round(pv)} por ciento de la meta del día`:''))}
+    </div>
+    <div class="mes-st">
+      ${M.metaMes ? barra('Venta del mes · '+esc(M.mes), M.venta/M.metaMes*100, esp, M.venta/M.metaMes*100 >= esp ? 'var(--c3)' : 'var(--c4)', clp(M.venta)+' · '+Math.round(M.venta/M.metaMes*100)+'%') : barra('Venta del mes · '+esc(M.mes), 0, null, 'var(--c1)', clp(M.venta))}
+      ${A && A.nC ? barra('Efectividad ICB', A.efAcum/BONO.meta*100, A.metaHoy/BONO.meta*100, A.efAcum>=A.metaHoy-0.05?'var(--c3)':'var(--c4)', numTxt(A.efAcum,1)+'% · '+(A.efAcum>=A.metaHoy-0.05?'al día':'meta '+numTxt(A.metaHoy,1)+'%')) : ''}
+      <div class="row xs muted" style="gap:14px;flex-wrap:wrap"><span>Ticket promedio <b class="tnum">${tHoy?clp(tHoy):'—'}</b></span><span>Por cobrar <b class="tnum">${clp(porCobrar)}</b>${venc?` · <b class="bad-t">${clp(venc)} vencido</b>`:''}</span><a href="#panel">Ver avance →</a></div>
+    </div>`;
+}
+function cardSiguiente(delDia, vis){
+  const pend = delDia.filter(c=>!vis[c.id] && !(typeof fueraDeDia==='function' && fueraDeDia(c)));
+  const c = (cliSig && pend.find(x=>x.id===cliSig)) || pend[0];
+  if (!delDia.length) return '';
+  if (!c) return `<section class="sig-card done"><div><small>Ruta de hoy</small><b>¡Todas las visitas hechas! ✓</b><span class="small">Revisa el cierre de jornada cuando termines.</span></div><a class="btn" href="#cierre">Cierre de jornada</a></section>`;
+  const di = deudaInfo(c.id), pos = delDia.filter(x=>vis[x.id]).length + 1;
+  const ult = DB.pedidos.filter(p=>vigente(p) && p.clienteId===c.id).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+  const hace = ult ? Math.round((Date.now()-new Date(ult.fecha).getTime())/DIA_MS) : null;
+  return `<section class="sig-card" aria-label="Siguiente visita"><div class="sig-n">${pos}</div><div class="sig-b">
+      <small>Siguiente visita · ${pos} de ${delDia.length}</small><b>${esc(c.nombre)}</b>
+      <span class="small muted">${esc([c.dir,c.comuna].filter(Boolean).join(', ')||'Sin dirección')}</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${di?`<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(di.total)}</span>`:''}${ult?`<span class="tag">Último pedido ${clp(ult.total)} · ${hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días'}</span>`:'<span class="tag">Sin compras aún</span>'}</div>
+      <div class="row sig-acc">${'<button class="btn primary" type="button" data-a="vender" data-id="'+esc(c.id)+'">Tomar pedido</button>'}
+        ${c.geo?`<a class="btn" href="https://waze.com/ul?ll=${c.geo.lat},${c.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:''}
+        <a class="btn ghost" href="#clientes">Ver ruta</a></div></div></section>`;
+}
+
 function heroKpis(u, mios, ventaYo, delDia, vis, visitados, porCobrar){
   const ref = new Date(); ref.setDate(ref.getDate()-7); const fRef = fechaLocal(ref.toISOString()); const lim = ref.getTime();
   const pas = DB.pedidos.filter(p=>vigente(p) && !p.anterior && p.vendedorId===DB.actual && fechaLocal(p.fecha)===fRef && new Date(p.fecha).getTime()<=lim);
@@ -2397,13 +2456,14 @@ function vInicio(){
   <section class="band">
     <div class="hero-top"><div>${estadoDatos()}<h1>${saludo}${u?', '+esc(u.nombre.split(' ')[0]):''}</h1><p class="muted small" style="margin-top:4px">${esc(fecha)}${u&&u.ruta?' · Ruta '+esc(u.ruta):''}</p><p style="margin-top:10px">${ja?'<span class="pill ok">Jornada abierta desde '+hora(ja.inicio)+'</span>':'<span class="pill neutral">Jornada cerrada</span>'}</p></div>
     <a class="btn primary" href="#pedido">${ico('pedido',18)}Nuevo pedido</a></div>
-    ${u?`${heroKpis(u, mios, ventaYo, delDia, vis, visitados, porCobrar)}
+    ${u?`${heroAnillos(u, mios, ventaYo, delDia, vis, visitados, porCobrar)}
     <div style="display:flex;flex-direction:column;gap:10px">
       <div class="row between small"><span class="muted">Ruta de hoy · ${DIAS[hoyDia()]}</span><a href="#clientes">Ver clientes →</a></div>
       ${delDia.length?`<div class="camino" role="img" aria-label="${visitados} de ${delDia.length} clientes visitados">${(()=>{ const sig = delDia.findIndex(c=>!vis[c.id]); return delDia.map((c,i)=>`<span class="${vis[c.id]?(vis[c.id].estado==='venta'?'venta':'nov'):(i===sig?'sig':'')}" title="${esc(c.nombre)}"></span>`).join(''); })()}</div>
       <div class="row xs muted" style="gap:14px"><span class="row" style="gap:6px"><span class="camino"><span class="venta"></span></span>Con venta</span><span class="row" style="gap:6px"><span class="camino"><span class="nov"></span></span>No compró</span><span class="row" style="gap:6px"><span class="camino"><span class="sig"></span></span>Siguiente</span><span class="row" style="gap:6px"><span class="camino"><span></span></span>Pendiente</span></div>`:`<p class="small muted">No hay clientes asignados al ${DIAS[hoyDia()].toLowerCase()} en tu ruta. <a href="#clientes">Cargar clientes</a></p>`}
     </div>`:''}
   </section>
+  ${u && ja ? cardSiguiente(delDia, vis) : ''}
   ${ckFalta&&!ja?`<div class="alerta" role="alert"><b>Ruta bloqueada</b><span>${esc(msgCk())}</span><a class="btn primary" href="#checklist" style="align-self:flex-start">Hacer Check List Flota</a></div>`:''}
   ${tareas.length?(()=>{ const fila = t=>`<div class="tarea ${t[0]}"><span>${esc(t[1])}</span><a href="${t[2]}" ${t[4]?`data-a="${t[4]}"`:''}>${esc(t[3])} →</a></div>`;
     const urg = tareas.filter(t=>!t[0]), inf = tareas.filter(t=>t[0]);
