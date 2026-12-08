@@ -395,6 +395,13 @@ h1{font-weight:650;letter-spacing:-.025em}
 .mapa-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
 .mapa-ficha{border-left:4px solid var(--accent)}
 .leaflet-container{font:inherit}
+.ch{width:100%;height:auto;display:block;overflow:visible}
+.ch-ax{font-size:10px;fill:var(--muted)}.ch-ax2{font-size:9px;fill:var(--muted)}.ch-v{font-size:10.5px;font-weight:700;fill:var(--fg)}
+.ch-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}.ch-ley i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.chb{display:grid;gap:10px}.chb-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.chb-t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb-b{height:10px;border-radius:6px;background:var(--surface-2,rgba(127,127,127,.14));overflow:hidden;margin-top:4px}.chb-b i{display:block;height:100%;border-radius:6px}
+.ch-stack{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:12px}.ch-stack i{display:block}
+.riesgo-f{padding-bottom:10px;border-bottom:1px solid var(--line)}.riesgo-f:last-child{border-bottom:0}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -974,7 +981,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.79.0';
+const VERSION = '2.80.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2049,7 +2056,7 @@ const ICONS = {
 };
 const ico = (k,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const VISTAS = [
-  ['dashboard','Dashboard','dash','Día'],['inicio','Inicio','inicio','Día'],['jornada','Jornada','jornada','Día'],['clientes','Clientes del día','clientes','Día'],['pedido','Nuevo pedido','pedido','Día'],
+  ['dashboard','Dashboard','dash','Día'],['panel','Avance del mes','dash','Día'],['inicio','Inicio','inicio','Día'],['jornada','Jornada','jornada','Día'],['clientes','Clientes del día','clientes','Día'],['pedido','Nuevo pedido','pedido','Día'],
   ['abastecimiento','Abastecimiento','abast','Día'],['stock','Mi stock','stock','Día'],['merma','Merma y conteo','stock','Día'],['caja','Movimientos de caja','caja','Día'],['cobranza','Cobranza','cobranza','Día'],['perdidas','Venta perdida','stock','Día'],['competencia','Exhibición y competencia','catalogo','Día'],['catalogo','Catálogo para clientes','catalogo','Día'],['traspasos','Traspasos de stock','traspaso','Día'],['cierre','Cierre de jornada','cierre','Día'],['recorrido','Recorrido GPS','jornada','Día'],['mapa','Mapa de la ruta','jornada','Día'],['documentos','Documentos emitidos','doc','Día'],['checklist','Check List Flota','check','Día'],
   ['productos','Productos y precios','productos','Administración'],['vendedores','Vendedores','equipo','Administración'],['perfil','Perfil y respaldo','perfil','Administración'],['ayuda','Ayuda y manual','ayuda','Ayuda']
 ];
@@ -2071,7 +2078,7 @@ function navs(actual){
   const abajo = [['inicio','Inicio','inicio'],['clientes','Clientes','clientes'],['pedido','Pedido','pedido'],['abastecimiento','Abastec.','abast'],['mas','Más','mas']];
   const enMas = ['mas','ayuda','recorrido','mapa','bono','stock','merma','caja','jornada','documentos','checklist','productos','vendedores','perfil'].includes(actual);
   $('#bottom').innerHTML = abajo.map(([k,t,i])=>{
-    const cur = k===actual || (k==='mas' && enMas) || (k==='inicio' && actual==='dashboard');
+    const cur = k===actual || (k==='mas' && enMas) || (k==='inicio' && (actual==='dashboard' || actual==='panel'));
     const dot = (k==='abastecimiento' && pen.abastecimiento) || (k==='mas' && (pen.jornada||pen.checklist));
     if (k==='pedido') return `<a href="#${k}" class="fab" ${cur?'aria-current="page"':''}><span class="fab-i">${ico(i,24)}</span>${t}</a>`;
     return `<a href="#${k}" ${cur?'aria-current="page"':''}>${ico(i,22)}${t}${dot?'<span class="dotbadge" aria-label="Hay pendientes"></span>':''}</a>`;
@@ -2385,7 +2392,7 @@ function vInicio(){
   const ult = DB.pedidos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
 
   return `
-  <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="true">Mi día</a><a href="#dashboard" role="tab" aria-selected="false">Dashboard</a></div>
+  <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="true">Mi día</a><a href="#dashboard" role="tab" aria-selected="false">Dashboard</a><a href="#panel" role="tab" aria-selected="false">Avance</a></div>
   ${DB.ejemplo?`<div class="notice info row between"><span>Estás viendo datos de ejemplo. Cuando cargues tus productos, clientes y vendedores, bórralos.</span><button class="btn sm" data-a="borrar-ejemplo" type="button">Borrar datos de ejemplo</button></div>`:''}
   <section class="band">
     <div class="hero-top"><div>${estadoDatos()}<h1>${saludo}${u?', '+esc(u.nombre.split(' ')[0]):''}</h1><p class="muted small" style="margin-top:4px">${esc(fecha)}${u&&u.ruta?' · Ruta '+esc(u.ruta):''}</p><p style="margin-top:10px">${ja?'<span class="pill ok">Jornada abierta desde '+hora(ja.inicio)+'</span>':'<span class="pill neutral">Jornada cerrada</span>'}</p></div>
@@ -5957,6 +5964,117 @@ function cardCobertura(){
     ${rutas.length>1?`<ul class="rank" style="margin-top:8px">${rutas.map(X=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span class="rk-t"><b>Ruta ${esc(X.r)}</b><small>${clp(X.venta)} en ventas</small></span><span class="rk-v tnum"><b>${X.ok}/${X.n}</b><small>${X.pct}% ${X.cumple?'· ✓':''}</small></span><span style="grid-column:1/-1">${barra(X,false)}</span></li>`).join('')}</ul>`:''}
   </section>`;
 }
+/* ===== 2.80: Panel de avance del mes (gráficos en SVG, funcionan sin internet) =====
+   1) Venta acumulada contra la meta, con proyección.  2) Efectividad acumulada (como ICB) contra la meta a la fecha.
+   3) Efectividad por día de visita.  4) Venta por categoría.  5) Cobranza por antigüedad.  6) Clientes que dejaron de comprar. */
+const PC = {a:'var(--c1)', b:'var(--c3)', c:'var(--c4)', m:'var(--muted)', r:'#DC2626', g:'var(--line)'};
+function svgLinea(o){
+  /* o: {n (puntos totales del eje x), etiquetas:[{i,t}], series:[{v:[...], col, dash, w, area, nombre}], max, fmt} */
+  const W = 340, H = 190, L = 44, R = 10, T = 12, B = 26, w = W-L-R, h = H-T-B;
+  const max = Math.max(1, o.max || Math.max(...o.series.flatMap(s=>s.v.filter(x=>x!=null)))) * 1.05;
+  const X = i => L + (o.n<=1 ? 0 : i/(o.n-1)*w), Y = v => T + h - v/max*h;
+  const grid = [0, .25, .5, .75, 1].map(f=>{ const v = max/1.05*f, y = Y(v); return `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${PC.g}" stroke-width="1"/><text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" class="ch-ax">${o.fmt(v)}</text>`; }).join('');
+  const xs = (o.etiquetas||[]).map(e=>`<text x="${X(e.i).toFixed(1)}" y="${H-8}" text-anchor="middle" class="ch-ax">${esc(e.t)}</text>`).join('');
+  const path = v => { let d = '', on = false; v.forEach((y,i)=>{ if (y==null){ on = false; return; } d += (on?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)+' '; on = true; }); return d; };
+  const ser = o.series.map(s=>{ const d = path(s.v); if (!d) return '';
+    const last = s.v.reduce((a,y,i)=>y!=null?i:a, -1), first = s.v.findIndex(y=>y!=null);
+    const area = s.area ? `<path d="${d} L${X(last).toFixed(1)} ${Y(0).toFixed(1)} L${X(first).toFixed(1)} ${Y(0).toFixed(1)} Z" fill="${s.col}" opacity=".12"/>` : '';
+    const pt = s.punto && last>=0 ? `<circle cx="${X(last).toFixed(1)}" cy="${Y(s.v[last]).toFixed(1)}" r="4.5" fill="${s.col}" stroke="var(--surface)" stroke-width="2"/>` : '';
+    return area + `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w||2.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>` + pt; }).join('');
+  const hoyL = o.hoy!=null ? `<line x1="${X(o.hoy).toFixed(1)}" x2="${X(o.hoy).toFixed(1)}" y1="${T}" y2="${T+h}" stroke="${PC.m}" stroke-dasharray="2 3" opacity=".6"/><text x="${X(o.hoy).toFixed(1)}" y="${T+8}" text-anchor="${o.hoy>o.n*.8?'end':'start'}" dx="${o.hoy>o.n*.8?-4:4}" class="ch-ax">hoy</text>` : '';
+  const ley = `<div class="ch-ley">${o.series.filter(s=>s.nombre).map(s=>`<span><i style="background:${s.col};${s.dash?'background:repeating-linear-gradient(90deg,'+s.col+' 0 4px,transparent 4px 7px)':''}"></i>${esc(s.nombre)}</span>`).join('')}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="${esc(o.aria||'Gráfico')}">${grid}${hoyL}${ser}${xs}</svg>${ley}`;
+}
+function svgBarrasH(items, fmt, col){
+  /* items: [{t, v, s(subtítulo), col}] */
+  if (!items.length) return '<p class="small muted">Sin datos aún.</p>';
+  const max = Math.max(1, ...items.map(x=>x.v));
+  return `<div class="chb">${items.map(x=>`<div class="chb-f"><div class="chb-t"><span>${esc(x.t)}</span><b class="tnum">${fmt(x.v)}</b></div><div class="chb-b"><i style="width:${Math.max(2, x.v/max*100).toFixed(1)}%;background:${x.col||col||PC.a}"></i></div>${x.s?`<span class="xs muted">${esc(x.s)}</span>`:''}</div>`).join('')}</div>`;
+}
+function svgColumnas(items, fmt, meta){
+  /* items: [{t, v, n(texto), col}]  meta: línea horizontal (opcional) */
+  const W = 340, H = 170, L = 8, R = 8, T = 16, B = 30, w = W-L-R, h = H-T-B, n = items.length || 1, bw = Math.min(42, w/n*0.62);
+  const max = Math.max(1, meta||0, ...items.map(x=>x.v)) * 1.08, Y = v => T + h - v/max*h;
+  const bars = items.map((x,i)=>{ const cx = L + (i+.5)*w/n, y = Y(x.v);
+    return `<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+h-y).toFixed(1)}" rx="5" fill="${x.col||PC.a}"/><text x="${cx.toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" class="ch-v">${fmt(x.v)}</text><text x="${cx.toFixed(1)}" y="${H-14}" text-anchor="middle" class="ch-ax">${esc(x.t)}</text>${x.n?`<text x="${cx.toFixed(1)}" y="${H-3}" text-anchor="middle" class="ch-ax2">${esc(x.n)}</text>`:''}`; }).join('');
+  const m = meta ? `<line x1="${L}" x2="${W-R}" y1="${Y(meta).toFixed(1)}" y2="${Y(meta).toFixed(1)}" stroke="${PC.r}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-R}" y="${(Y(meta)-4).toFixed(1)}" text-anchor="end" class="ch-ax" fill="${PC.r}">meta ${fmt(meta)}</text>` : '';
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Gráfico de columnas"><line x1="${L}" x2="${W-R}" y1="${T+h}" y2="${T+h}" stroke="${PC.g}"/>${bars}${m}</svg>`;
+}
+const clpK = v => v>=1e6 ? '$'+numTxt(v/1e6, v>=1e7?0:1)+'M' : v>=1e3 ? '$'+Math.round(v/1e3)+'k' : '$'+Math.round(v);
+function panelVend(){ return esAdmin() ? (dashVend==='todos' ? null : dashVend) : DB.actual; }
+function vPanel(){
+  const vid = panelVend(), now = new Date(), y = now.getFullYear(), m = now.getMonth(), mk = mesClave(now), dHoy = now.getDate(), nDias = new Date(y, m+1, 0).getDate();
+  const vs = vid ? [vend(vid)].filter(Boolean) : DB.vendedores.filter(v=>v.activo!==false && v.ruta);
+  const ids = new Set(vs.map(v=>v.id)), rutas = new Set(vs.map(v=>v.ruta).filter(Boolean));
+  const ps = DB.pedidos.filter(p=>vigente(p) && !p.anterior && ids.has(p.vendedorId) && mesClave(new Date(p.fecha))===mk);
+  /* 1) venta acumulada vs meta */
+  const porDia = Array(nDias).fill(0); ps.forEach(p=>{ porDia[new Date(p.fecha).getDate()-1] += p.total; });
+  const acum = []; let s = 0; for (let i=0;i<nDias;i++){ s += porDia[i]; acum.push(i<dHoy ? s : null); }
+  const M = vs.map(v=>mesVendedor(v.id)), metaMes = M.reduce((a,x)=>a+x.metaMes,0), venta = s;
+  const hab = []; let hc = 0; for (let i=1;i<=nDias;i++){ if (new Date(y,m,i).getDay()!==0) hc++; hab.push(hc); }
+  const metaL = metaMes ? hab.map(k=>metaMes*k/hc) : null;
+  const habHoy = hab[dHoy-1] || 1, proyF = Math.round(venta/habHoy*hc);
+  const proyL = Array(nDias).fill(null); if (venta>0){ proyL[dHoy-1] = venta; for (let i=dHoy;i<nDias;i++) proyL[i] = venta/habHoy*hab[i]; }
+  const et = [0, 6, 13, 20, nDias-1].map(i=>({i, t:String(i+1)}));
+  const g1 = svgLinea({n:nDias, hoy:dHoy-1, etiquetas:et, fmt:clpK, aria:'Venta acumulada del mes contra la meta', series:[
+    metaL && {v:metaL, col:PC.m, dash:'5 5', w:1.8, nombre:'Meta '+clpK(metaMes)},
+    {v:proyL, col:PC.a, dash:'2 5', w:2, nombre:'Proyección '+clpK(proyF)},
+    {v:acum, col:PC.a, area:true, punto:true, w:3, nombre:'Venta '+clpK(venta)}].filter(Boolean)});
+  /* 2) efectividad acumulada (como ICB) vs meta a la fecha, una línea por ruta */
+  const efs = vs.map(v=>({v, A:bonoAuto(v.id, mk)})).filter(x=>x.A.nC);
+  const colR = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+  let g2 = '<p class="small muted">Carga los clientes de la ruta con sus días de visita para ver la efectividad.</p>', resEf = '';
+  if (efs.length){
+    const idx = d => new Date(d.k+'T12:00:00').getDate()-1;
+    const serie = x => { const v = Array(nDias).fill(null); x.A.dias.forEach(d=>{ v[idx(d)] = d.acum; }); return v; };
+    const metaS = (()=>{ const v = Array(nDias).fill(null); efs[0].A.dias.forEach(d=>{ v[idx(d)] = d.metaAcum; }); return v; })();
+    g2 = svgLinea({n:nDias, hoy:dHoy-1, etiquetas:et, max:Math.max(BONO.meta, ...efs.map(x=>x.A.efAcum)), fmt:v=>Math.round(v)+'%', aria:'Efectividad acumulada contra la meta a la fecha', series:[
+      {v:metaS, col:PC.r, dash:'5 4', w:1.8, nombre:'Meta a la fecha'},
+      ...efs.map((x,i)=>({v:serie(x), col:efs.length>1?colR[i%5]:PC.b, punto:true, area:efs.length===1, w:3, nombre:(efs.length>1?x.v.ruta+' ':'Acumulado ')+numTxt(x.A.efAcum,1)+'%'}))]});
+    if (efs.length===1){ const A = efs[0].A, dif = A.efAcum - A.metaHoy; resEf = `<p class="small ${dif>=-0.05?'ok-t':'bad-t'}" style="margin:0"><b>${dif>=-0.05?'Vas al día':'Vas '+numTxt(-dif,1)+' puntos atrasado'}</b> · ritmo ${numTxt(A.efProy,1)}% de tus visitas con compra.</p>`; }
+  }
+  /* 3) efectividad por día de visita */
+  const porDs = {}; efs.forEach(x=>x.A.dias.forEach(d=>{ const o = porDs[d.ds] ||= {p:0,c:0}; o.p += d.prog; o.c += d.con; }));
+  const colsDs = [1,2,3,4,5,6].filter(k=>porDs[k] && porDs[k].p).map(k=>{ const o = porDs[k], pc = o.c/o.p*100; return {t:DIAS_C[k], v:pc, n:o.c+'/'+o.p, col: pc>=BONO.meta ? 'var(--c3)' : pc>=BONO.meta*.75 ? 'var(--c4)' : PC.r}; });
+  const peor = colsDs.slice().sort((a,b)=>a.v-b.v)[0];
+  /* 4) venta por categoría */
+  const cat = {}; ps.forEach(p=>p.items.forEach(l=>{ const pr = prod(l.sku), k = pr ? catDe(pr) : 'Otros'; cat[k] = (cat[k]||0) + lineaSubtotal(l); }));
+  const totCat = Object.values(cat).reduce((a,b)=>a+b,0);
+  const cats = Object.entries(cat).sort((a,b)=>b[1]-a[1]); const catItems = cats.slice(0,7).map(([t,v],i)=>({t, v, s:Math.round(v/totCat*100)+'% de la venta', col:colR[i%5]}));
+  if (cats.length>7) catItems.push({t:'Otras '+(cats.length-7), v:cats.slice(7).reduce((a,x)=>a+x[1],0), col:PC.m});
+  /* 5) cobranza por antigüedad */
+  const h0 = new Date(); h0.setHours(0,0,0,0); const T0 = h0.getTime();
+  const tramos = [['Al día',0],['1–7 días',0],['8–15 días',0],['16–30 días',0],['Más de 30',0]], nT = [0,0,0,0,0];
+  DB.pedidos.filter(p=>vigente(p) && !p.pagado && ids.has(p.vendedorId)).forEach(p=>{ const at = Math.floor((T0 - venceDe(p))/DIA_MS), sal = saldoPed(p); if (sal<=0) return;
+    const i = at<=0 ? 0 : at<=7 ? 1 : at<=15 ? 2 : at<=30 ? 3 : 4; tramos[i][1] += sal; nT[i]++; });
+  const colT = ['var(--c3)','var(--c4)','#F97316','#EF4444','#991B1B'];
+  const totDeu = tramos.reduce((a,x)=>a+x[1],0);
+  /* 6) clientes que dejaron de comprar (compraron el mes pasado, este mes no, y ya pasó su día de visita) */
+  const prev = new Date(y, m-1, 15), mkp = mesClave(prev);
+  const vPrev = {}; DB.pedidos.forEach(p=>{ if (vigente(p) && ids.has(p.vendedorId) && mesClave(new Date(p.fecha))===mkp) vPrev[p.clienteId] = (vPrev[p.clienteId]||0)+p.total; });
+  const compro = new Set(ps.map(p=>p.clienteId));
+  const yaPaso = c => (c.dias||[]).some(ds=>{ for (let i=1;i<=dHoy;i++) if ((new Date(y,m,i).getDay()||7)===ds) return true; return false; });
+  const riesgo = Object.entries(vPrev).map(([id,v])=>({c:cli(id), v})).filter(x=>x.c && (!rutas.size || rutas.has(x.c.ruta)) && !compro.has(x.c.id) && yaPaso(x.c)).sort((a,b)=>b.v-a.v).slice(0,6);
+  const sel = esAdmin() ? `<select class="input" id="dash-vend" aria-label="Ruta o vendedor" style="max-width:220px"><option value="todos">Todas las rutas</option>${DB.vendedores.filter(v=>v.activo!==false && v.ruta).map(v=>`<option value="${esc(v.id)}" ${dashVend===v.id?'selected':''}>${esc(v.ruta+' · '+v.nombre)}</option>`).join('')}</select>` : '';
+  return `<div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="false">Mi día</a><a href="#dashboard" role="tab" aria-selected="false">Dashboard</a><a href="#panel" role="tab" aria-selected="true">Avance</a></div>
+  <header class="dash-h"><div><p class="eyebrow">${esc(vid ? (vend(vid)?.ruta?'Ruta '+vend(vid).ruta+' · ':'')+(vend(vid)?.nombre||'') : 'Todas las rutas')} · ${esc(mesTxt(mk))}</p><h1>Avance del mes</h1><p class="muted small">Día ${dHoy} de ${nDias} · ${hab[dHoy-1]} de ${hc} días hábiles</p></div>${sel}</header>
+  <div class="dgrid">
+    <section class="card dg-wide"><div class="row between"><h2>Venta acumulada</h2><span class="small muted tnum">${metaMes?Math.round(venta/metaMes*100)+'% de la meta':''}</span></div>${g1}
+      <p class="small muted" style="margin:0">${metaMes ? (proyF>=metaMes ? `<b class="ok-t">Al ritmo actual superas la meta</b> y cierras cerca de ${clp(proyF)}.` : `Al ritmo actual cierras en ${clp(proyF)}. Para la meta te faltan <b>${clp(Math.max(0,metaMes-venta))}</b>: ${clp(Math.ceil(Math.max(0,metaMes-venta)/Math.max(1,hc-hab[dHoy-1])))} por día hábil.`) : 'Define la meta mensual del vendedor (Más → Vendedores) para ver la línea de meta.'}</p></section>
+    <section class="card dg-wide"><div class="row between"><h2>Efectividad acumulada · como ICB</h2><span class="small muted">meta ${BONO.meta}%</span></div>${g2}${resEf}</section>
+  </div>
+  <div class="dgrid">
+    <section class="card"><h2>Efectividad por día de visita</h2>${colsDs.length ? svgColumnas(colsDs, v=>Math.round(v)+'%', BONO.meta) + (peor && peor.v<BONO.meta ? `<p class="small" style="margin:0">El día más bajo es el <b>${esc(peor.t.toLowerCase())}</b> (${Math.round(peor.v)}%). Revisa esos clientes: horario de visita, stock o precio.</p>` : '') : '<p class="small muted">Aún sin visitas programadas este mes.</p>'}</section>
+    <section class="card"><div class="row between"><h2>Venta por categoría</h2><span class="small muted tnum">${clp(totCat)}</span></div>${svgBarrasH(catItems, clpK)}</section>
+  </div>
+  <div class="dgrid">
+    <section class="card"><div class="row between"><h2>Cobranza por antigüedad</h2><span class="small muted tnum">${clp(totDeu)}</span></div>
+      ${totDeu ? `<div class="ch-stack" role="img" aria-label="Deuda por antigüedad">${tramos.map((x,i)=>x[1]?`<i style="flex:${x[1]};background:${colT[i]}" title="${esc(x[0])}"></i>`:'').join('')}</div>${svgBarrasH(tramos.map((x,i)=>({t:x[0], v:x[1], s:nT[i]?plural(nT[i],'documento'):'', col:colT[i]})), clp)}` : '<p class="small muted">Sin deudas pendientes. 👏</p>'}</section>
+    <section class="card"><div class="row between"><h2>Dejaron de comprar</h2><span class="xs muted">compraron el mes pasado, este mes no</span></div>
+      ${riesgo.length ? `<div class="chb">${riesgo.map(x=>`<div class="chb-f riesgo-f"><div class="chb-t"><span>${esc(x.c.nombre)}</span><b class="tnum">${clp(x.v)}</b></div><span class="xs muted">${esc((x.c.ruta?x.c.ruta+' · ':'')+(x.c.dias||[]).map(d=>DIAS_C[d]).join(', '))} · el mes pasado</span><div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" type="button" data-a="vender" data-id="${esc(x.c.id)}">Tomar pedido</button>${x.c.fono?`<a class="btn sm ghost" href="https://wa.me/${fonoDig(x.c.fono)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></div>`).join('')}</div>` : '<p class="small muted">Todos los clientes del mes pasado ya compraron o aún no les toca visita. 👍</p>'}</section>
+  </div>`;
+}
+
 function vDashboard(){
   const R = dashRango(dashPer);
   const ps = dashPeds(R.desde, R.hasta), pp = dashPeds(R.pDesde, R.pHasta);
@@ -5976,7 +6094,7 @@ function vDashboard(){
   const kpi = (ico_, cls, t, v, d) => `<div class="dk"><span class="dk-i ${cls}">${ico_}</span><div class="dk-b"><span class="dk-t">${t}</span><b class="dk-v tnum">${v}</b>${d}</div></div>`;
   const ahora = new Date();
   return `
-  <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="false">Mi día</a><a href="#dashboard" role="tab" aria-selected="true">Dashboard</a></div>
+  <div class="dsw seg" role="tablist" aria-label="Vista de inicio"><a href="#inicio" role="tab" aria-selected="false">Mi día</a><a href="#dashboard" role="tab" aria-selected="true">Dashboard</a><a href="#panel" role="tab" aria-selected="false">Avance</a></div>
   <header class="dash-h"><div><p class="eyebrow">${esc(ambito)}</p><h1>Dashboard</h1><p class="muted small">Ventas ${R.comp}${pp.length?'':' (ese período no tiene ventas: los % aparecen cuando haya con qué comparar)'}. Actualizado a las ${ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}</p></div>
     <div class="dash-f">${esAdmin()?`<select class="input" id="dash-vend" aria-label="Ruta o vendedor"><option value="todos">Todas las rutas</option>${DB.vendedores.filter(v=>v.activo!==false).map(v=>`<option value="${esc(v.id)}" ${dashVend===v.id?'selected':''}>${esc(v.nombre)}${v.ruta?' · '+esc(v.ruta):''}</option>`).join('')}</select>`:''}
       <div class="seg" role="group" aria-label="Período">${DASH_PER.map(([k,t])=>`<button type="button" data-a="dash-per" data-k="${k}" aria-pressed="${dashPer===k}">${t}</button>`).join('')}</div></div></header>
@@ -6487,7 +6605,7 @@ const AYUDA = [
     '<p><b>Algo falló o la app se comporta raro.</b> Tus datos quedan guardados y hay copias automáticas. En <b>Más → Perfil y respaldo → Estado del teléfono</b> toca <b>Copiar reporte de errores</b> y envíalo a quien mantiene la app.</p>'+
     '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>']
 ];
-const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
+const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
 function vAyuda(){
@@ -6508,7 +6626,7 @@ function vAyuda(){
 document.addEventListener('input', e=>{ if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
 function abrirAyuda(k){ ayQ = ''; ayAbrir = k || ''; irA('ayuda'); setTimeout(()=>{ const d = k && document.getElementById('ay-'+k); if (d){ d.open = true; d.scrollIntoView({block:'start'}); } }, 30); }
 
-const RENDER = {ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
+const RENDER = {panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
 function render(){
