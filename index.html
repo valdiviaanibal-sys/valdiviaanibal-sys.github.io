@@ -996,7 +996,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.81.1';
+const VERSION = '2.82.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1183,10 +1183,12 @@ function ojoClaves(){
 }
 let _ojoPend = false;
 new MutationObserver(()=>{ if (_ojoPend) return; _ojoPend = true; requestAnimationFrame(()=>{ _ojoPend = false; ojoClaves(); }); }).observe(document.body, {childList:true, subtree:true});
+let _fotoFalloT = 0;
+function fotoFallo(k, err){ try { regError('Foto no guardada en el teléfono ('+(err||'?')+')', String(k).slice(0,40)); } catch(_){} if (Date.now()-_fotoFalloT > 20000){ _fotoFalloT = Date.now(); setTimeout(()=>{ try { toast('Una foto no se pudo guardar en el teléfono (memoria llena o bloqueada). Libera espacio y vuelve a cargarla.', 8000); } catch(_){} }, 0); } }
 const FOTOS = (()=>{
   let dbp = null; const mem = {};
   function abrir(){ if (dbp) return dbp; dbp = new Promise(res=>{ try { const r = indexedDB.open('rutaapp_fotos',1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } }); return dbp; }
-  async function put(k,v){ const db = await abrir(); if (!db){ mem[k]=v; return; } await new Promise(res=>{ try { const tx = db.transaction('f','readwrite'); tx.objectStore('f').put(v,k); tx.oncomplete = () => res(); tx.onerror = () => { mem[k]=v; res(); }; } catch(e){ mem[k]=v; res(); } }); }
+  async function put(k,v){ const db = await abrir(); if (!db){ mem[k]=v; fotoFallo(k,'sin base'); return; } await new Promise(res=>{ try { const tx = db.transaction('f','readwrite'); tx.objectStore('f').put(v,k); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => { mem[k]=v; fotoFallo(k, tx.error && tx.error.name); res(); }; } catch(e){ mem[k]=v; res(); } }); }
   async function get(k){ if (mem[k]) return mem[k]; const db = await abrir(); if (!db) return null; return new Promise(res=>{ try { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result||null); r.onerror = () => res(null); } catch(e){ res(null); } }); }
   return {put, get, lista:abrir};
 })();
@@ -1845,10 +1847,14 @@ function cardSalud(){
     ${fila('Espacio usado por la app', ALM.cuota ? mb(ALM.uso)+' de '+mb(ALM.cuota) : mb(tamLocal()))}
     ${fila('Datos principales', mb(tamLocal())+' de ~5 MB', tamLocal() < 4e6)}
     ${fila('Copia automática', cop ? 'hace '+tiempoDesde(cop.fecha) : 'Aún no', !!cop)}
+    ${fila('Fotos de productos guardadas', String(Object.keys(FP).length), Object.keys(FP).length>0 || null)}
+    ${fila('Días con recorrido GPS', String(Object.keys(DB.trazas||{}).length))}
+    ${fila('Abierta como', modoApertura())}
     ${fila('Errores registrados', E.length ? String(E.length) : 'Ninguno', !E.length)}
     ${E.length ? `<div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" type="button" data-a="err-copiar">Copiar reporte de errores</button><button class="btn sm ghost" type="button" data-a="err-borrar">Borrar registro</button></div><p class="xs muted">El reporte no incluye datos de clientes ni montos. Envíalo a quien mantiene la app.</p>` : ''}
   </section>`;
 }
+function modoApertura(){ try { if (document.referrer.startsWith('android-app://')) return 'APK (app instalada)'; if (matchMedia('(display-mode: standalone)').matches) return 'App instalada desde Chrome'; if (location.protocol==='file:') return 'Archivo descargado'; return 'Página en el navegador'; } catch(_){ return '—'; } }
 function tiempoDesde(f){ const s = Math.max(0, (Date.now()-new Date(f).getTime())/1000); return s<90 ? 'un momento' : s<3600 ? Math.round(s/60)+' min' : s<86400 ? Math.round(s/3600)+' h' : Math.round(s/86400)+' días'; }
 
 function guardar(){
@@ -2524,8 +2530,23 @@ const COPIAS = (()=>{
 const COPIAS_MAX = 7;
 let copiasLista = null, _copiaT = 0, _copiaUlt = 0;
 const resumenDatos = d => ({cli:(d.clientes||[]).length, prod:(d.productos||[]).length, ped:(d.pedidos||[]).filter(p=>!p.anulado).length});
+/* une dos historiales de recorrido sin perder puntos (por día, vendedor y hora) */
+function unirTrazas(a, b){ const out = JSON.parse(JSON.stringify(a||{})); let n = 0;
+  Object.entries(b||{}).forEach(([d, porV])=>{ const D = out[d] || (out[d] = {}); Object.entries(porV||{}).forEach(([vid, L])=>{ const cur = D[vid] || (D[vid] = []); const ya = new Set(cur.map(p=>p[0]+'|'+p[4]));
+    (L||[]).forEach(p=>{ if (Array.isArray(p) && !ya.has(p[0]+'|'+p[4])){ cur.push(p); ya.add(p[0]+'|'+p[4]); n++; } }); cur.sort((x,y)=>x[0]-y[0]); }); });
+  return {t:out, n}; }
+async function recuperarTrazasDeCopias(aviso){
+  try { const ks = (await COPIAS.keys()) || []; let tot = 0;
+    for (const k of ks){ const c = await COPIAS.get(k); if (!c || !c.datos || c.datos.indexOf('"trazas"')<0) continue; let d; try { d = JSON.parse(c.datos); } catch(_){ continue; } if (!d.trazas) continue;
+      const r = unirTrazas(DB.trazas, d.trazas); if (r.n){ DB.trazas = r.t; tot += r.n; } }
+    if (tot){ trzPodar(); guardar(); if (['recorrido','mapa'].includes(vistaActual())) render(); }
+    if (aviso) toast(tot ? 'Recuperé '+plural(tot,'punto')+' de recorrido desde las copias automáticas.' : 'No encontré recorridos que falten en las copias automáticas.', 5000);
+    return tot; } catch(_){ if (aviso) toast('No pude revisar las copias automáticas.'); return 0; }
+}
 async function copiaAutomatica(){
   _copiaUlt = Date.now();
+  /* antes de pisar la copia más reciente, recupera recorridos que estén en ella y no en los datos actuales */
+  try { const prev = await COPIAS.get('ultima'); if (prev && prev.datos && prev.datos.indexOf('"trazas"')>=0){ const d = JSON.parse(prev.datos); const r = unirTrazas(DB.trazas, d.trazas); if (r.n){ DB.trazas = r.t; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(_){} } } } catch(_){}
   const c = {fecha:new Date().toISOString(), datos:JSON.stringify(DB), n:resumenDatos(DB), ver:VERSION};
   const ks0 = (await COPIAS.keys()) || [];
   if (!ks0.includes(hoy())) await COPIAS.put(hoy(), c);   // copia del inicio del día: no se pisa durante el día
@@ -2564,6 +2585,7 @@ async function restaurarCopia(k){
   const quien = DB.actual;
   confirmar(k==='deshacer'?'Deshacer la restauración':'Volver a la copia', 'Se reemplazan los datos actuales por los de '+(k==='deshacer'?'antes de restaurar':k==='ultima'?'la copia más reciente':k===hoy()?'la copia del inicio de hoy':'la copia del inicio del '+fechaDMA(k))+' ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.pedidos.filter(p=>!p.anulado).length,'pedido')+'). Los datos actuales quedan guardados por si quieres deshacerlo.', async ()=>{
     if (k!=='deshacer') await COPIAS.put('deshacer', {fecha:new Date().toISOString(), datos:JSON.stringify(DB), n:resumenDatos(DB), ver:VERSION});
+    nuevo.trazas = unirTrazas(nuevo.trazas, DB.trazas).t;
     DB = nuevo; if (DB.vendedores.some(v=>v.id===quien)) DB.actual = quien;
     localStorage.setItem(KEY, JSON.stringify(DB)); copiasLista = null; render(); toast('Listo: datos restaurados.');
   }, 'Restaurar');
@@ -3876,6 +3898,7 @@ function vRecorrido(){
     <section class="card"><h2>Detalle del día</h2>${ev.length ? `<ol class="trz-lista">${ev.map(p=>{ const c = p[5] && cli(p[5]); return `<li><span class="trz-dot" style="background:${TRZ_TIPO[p[4]][1]}"></span><b class="num">${hh(p[0])}</b> ${TRZ_TIPO[p[4]][0]}${c?' · '+esc(c.nombre):''}</li>`; }).join('')}</ol>` : '<p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p>'}</section>`
   : `<div class="card"><div class="empty"><h3>Sin recorrido para este día</h3><p>${d===hoy()?esc(estado):'No hay puntos GPS guardados ese día.'}</p></div></div>`}
   <section class="card"><div class="row between"><h2>Registrar recorrido</h2><button class="btn sm ${DB.trazaOn!==false?'primary':''}" type="button" data-a="trz-on" aria-pressed="${DB.trazaOn!==false}">${DB.trazaOn!==false?'Activado':'Activar'}</button></div>
+    <button class="btn sm" type="button" data-a="trz-recuperar" style="justify-self:start">Buscar recorridos en las copias automáticas</button>
     <p class="small muted">Con la jornada abierta, la app guarda tu posición cada 40 metros o cada 5 minutos <b>mientras está abierta en pantalla</b>. Si la cierras o apagas la pantalla, se pausa; los pedidos, «No compró» y cobros igual guardan dónde se hicieron. El historial se guarda ${TRZ_DIAS} días en este teléfono.</p></section>`;
 }
 async function trzPintarMapa(){
@@ -7123,6 +7146,7 @@ document.addEventListener('click', async e=>{
     case 'mapa-fondo': { const c = mapaCfg(); c.fondo = el.dataset.k; mapaGuardarCfg(c); render(); break; }
     case 'mapa-cerrar': mapaSel = null; { const s2 = document.getElementById('mapa-sel'); if (s2) s2.innerHTML = ''; } break;
     case 'mapa-centrar': if (mapaYo && mapaObj){ mapaObj.setView([mapaYo.lat,mapaYo.lng], 16); } else { toast('Buscando tu ubicación…'); const g = await gps(); if (g){ mapaYo = {lat:g.lat, lng:g.lng, acc:g.acc}; mapaPintar().then(()=>mapaObj && mapaObj.setView([g.lat,g.lng],16)); } else toast(gpsMsg(), 8000); } break;
+    case 'trz-recuperar': toast('Revisando copias automáticas…'); await recuperarTrazasDeCopias(true); break;
     case 'trz-ir': trzDia = el.dataset.k; render(); break;
     case 'trz-on': DB.trazaOn = DB.trazaOn===false; guardar(); render(); toast(DB.trazaOn!==false?'Registro del recorrido activado.':'Registro del recorrido desactivado.'); break;
     case 'geo-auto': DB.geoAuto = DB.geoAuto===false; guardar(); render(); toast(DB.geoAuto!==false?'Ubicación automática activada.':'Ubicación automática desactivada.'); break;
@@ -7412,7 +7436,7 @@ document.addEventListener('change', e=>{
   if (t.name==='politica'){ imp.politica=t.value; render(); }
   if (t.id==='respaldo-subir' && t.files[0]){
     const fr = new FileReader();
-    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos, comp = crudo._comp; delete crudo._fotos; delete crudo._comp; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(async n=>{ let k = 0; if (comp && typeof comp==='object') for (const [id,d] of Object.entries(comp)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await FOTOS.put(id, d); k++; } catch(_){} } } render(); toast('Respaldo restaurado'+(n||k?' con '+[n?plural(n,'foto')+' de productos':'', k?plural(k,'comprobante')+' con foto':''].filter(Boolean).join(' y '):'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
+    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos, comp = crudo._comp; delete crudo._fotos; delete crudo._comp; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ nuevo.trazas = unirTrazas(nuevo.trazas, DB.trazas).t; DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(async n=>{ let k = 0; if (comp && typeof comp==='object') for (const [id,d] of Object.entries(comp)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await FOTOS.put(id, d); k++; } catch(_){} } } render(); toast('Respaldo restaurado'+(n||k?' con '+[n?plural(n,'foto')+' de productos':'', k?plural(k,'comprobante')+' con foto':''].filter(Boolean).join(' y '):'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
     fr.readAsText(t.files[0]); t.value='';
   }
 });
@@ -7821,6 +7845,7 @@ $('#tema').dataset.ico = $('#tema').innerHTML; temaIcono();
 cargar(); leerSes(); restaurarBorrador(); render(); programarCopia(); setTimeout(()=>{ enviarCorreos().then(n=>{ if (n) toast(plural(n,"correo de cierre enviado","correos de cierre enviados")+"."); }); }, 3000);
 cargarFotosProd().then(n=>{ if (n) render(); });
 try { trzPodar(); } catch(_){}
+setTimeout(()=>{ recuperarTrazasDeCopias(false); }, 1500);
 /* 2.71: modo app instalada (APK / pantalla de inicio): funciona sin internet y se actualiza sola al abrir con señal */
 if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost') && !enMarco){
   navigator.serviceWorker.register('sw.js').then(r=>{ r.addEventListener('updatefound', ()=>{ const w = r.installing; w && w.addEventListener('statechange', ()=>{ if (w.state==='installed' && navigator.serviceWorker.controller) toast('Hay una versión nueva de Ruta App. Cierra y vuelve a abrir la app para usarla.', 8000); }); }); }).catch(()=>{});
