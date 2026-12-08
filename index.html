@@ -417,6 +417,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 .sig-b{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.sig-b small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
 .sig-b b{font-size:19px;line-height:1.2}.sig-acc{gap:8px;flex-wrap:wrap;margin-top:10px}.sig-acc .btn{flex:1 1 auto}
 @media (max-width:380px){.an svg{width:76px;height:76px}.an-c{width:76px;height:76px}.an-c b{font-size:15px}}
+.pd-cli-q{margin:4px 0 12px}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -996,7 +997,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.82.0';
+const VERSION = '2.82.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4854,12 +4855,12 @@ function vPedido(){
     const deHoy = clientesHoy(u.ruta);
     const resto = DB.clientes.filter(c=>!deHoy.includes(c));
     const item = c => { const d = deudaInfo(c.id);
-      return `<button type="button" class="pd-cli" data-a="elegir-cliente" data-id="${esc(c.id)}">
+      return `<button type="button" class="pd-cli" data-a="elegir-cliente" data-id="${esc(c.id)}" data-q="${esc(norm([c.nombre,c.codigo,c.rut,c.dir,c.comuna,c.fono,c.ruta].join(' ')))}">
         <span class="pd-cli-t"><b>${esc(c.nombre)}</b><span>${[c.dir?esc(c.dir):'', c.comuna?esc(c.comuna):''].filter(Boolean).join(', ')}</span><span>${[c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}</span></span>
         <span class="pd-cli-r">${d?`<span class="tag ${d.nVenc?'venc':''}">${d.nVenc?'Vencida':'Debe'} <b class="tnum">${clp(d.total)}</b></span>`:''}${vis[c.id]?'<span class="tag ok">Visitado</span>':''}<span class="chev" aria-hidden="true">›</span></span>
       </button>`; };
     const bor = Object.entries(BORR).filter(([k,c])=>carroConItems(c)&&cli(k)&&!pe);
-    cuerpo = `<section class="pd-sec" aria-labelledby="pd-t1">${bor.length?`<div class="pd-grupo"><p class="eyebrow">Pedidos a medias · ${bor.length}</p>${bor.map(([k,c])=>`<button type="button" class="pd-cli" data-a="retomar-ped" data-id="${esc(k)}"><span class="pd-cli-t"><b>${esc(cli(k).nombre)}</b><span>${plural(Object.values(c.items).filter(i=>i.cant>0).length,'producto')} sin confirmar</span></span><span class="pd-cli-r"><span class="tag ok">Continuar</span><span class="chev" aria-hidden="true">›</span></span></button>`).join('')}</div>`:''}<h2 id="pd-t1">¿A qué cliente le vendes?</h2>
+    cuerpo = `<section class="pd-sec" aria-labelledby="pd-t1">${DB.clientes.length>5?`<div class="cl-search pd-cli-q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="pd-q-cli">Buscar cliente</label><input id="pd-q-cli" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar cliente: nombre, código, RUT o dirección"></div><p class="small muted" id="pd-q-res" hidden></p>`:''}${bor.length?`<div class="pd-grupo"><p class="eyebrow">Pedidos a medias · ${bor.length}</p>${bor.map(([k,c])=>`<button type="button" class="pd-cli" data-a="retomar-ped" data-id="${esc(k)}"><span class="pd-cli-t"><b>${esc(cli(k).nombre)}</b><span>${plural(Object.values(c.items).filter(i=>i.cant>0).length,'producto')} sin confirmar</span></span><span class="pd-cli-r"><span class="tag ok">Continuar</span><span class="chev" aria-hidden="true">›</span></span></button>`).join('')}</div>`:''}<h2 id="pd-t1">¿A qué cliente le vendes?</h2>
       ${DB.clientes.length?`${deHoy.length?`<div class="pd-grupo"><p class="eyebrow">Clientes de hoy · ${DIAS[hoyDia()]}</p>${deHoy.map(item).join('')}</div>`:''}${resto.length?`<details class="pd-grupo" ${deHoy.length?'':'open'}><summary class="eyebrow">Otros clientes · ${resto.length}</summary>${resto.map(item).join('')}</details>`:''}`:'<div class="empty"><h3>No hay clientes</h3><p>Cárgalos para empezar a vender.</p><a class="btn sm" href="#clientes">Cargar clientes</a></div>'}
     </section>`;
   }
@@ -6691,6 +6692,13 @@ const AYUDA = [
 const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
+function filtrarClientesPedido(v){
+  const q = norm(v||'').trim(), ws = q ? String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).map(w=>w.replace(/[^a-z0-9]/g,'')).filter(Boolean) : [];
+  let n = 0; const vistos = new Set();
+  document.querySelectorAll('.pd-sec .pd-cli[data-q]').forEach(b=>{ const ok = !ws.length || ws.every(w=>b.dataset.q.includes(w)); const dup = ws.length && vistos.has(b.dataset.id); b.hidden = !ok || dup; if (ok && !dup){ n++; vistos.add(b.dataset.id); } });
+  document.querySelectorAll('.pd-sec .pd-grupo').forEach(g=>{ if (g.tagName==='DETAILS' && ws.length) g.open = true; const hay = g.querySelector('.pd-cli:not([hidden])'); g.hidden = ws.length ? !hay : false; });
+  const r = document.getElementById('pd-q-res'); if (r){ r.hidden = !ws.length; r.textContent = n ? plural(n,'cliente encontrado','clientes encontrados') : 'No encontré clientes con «'+v+'». Revisa cómo está escrito o búscalo por código o RUT.'; }
+}
 function vAyuda(){
   const temas = AYUDA.filter(t=>!t[3] || esAdmin());
   const n = norm(ayQ.trim());
@@ -6706,7 +6714,7 @@ function vAyuda(){
     : `<div class="card"><div class="empty"><h3>Sin resultados para «${esc(ayQ)}»</h3><p>Prueba con otra palabra, por ejemplo «pedido» o «cobro».</p></div></div>`}</div>
   <p class="xs muted" style="text-align:center;margin:14px 0">¿Algo no funciona como dice aquí? Avísale al administrador.</p>`;
 }
-document.addEventListener('input', e=>{ if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
+document.addEventListener('input', e=>{ if (e.target.id==='pd-q-cli'){ filtrarClientesPedido(e.target.value); return; } if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
 function abrirAyuda(k){ ayQ = ''; ayAbrir = k || ''; irA('ayuda'); setTimeout(()=>{ const d = k && document.getElementById('ay-'+k); if (d){ d.open = true; d.scrollIntoView({block:'start'}); } }, 30); }
 
 const RENDER = {panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
