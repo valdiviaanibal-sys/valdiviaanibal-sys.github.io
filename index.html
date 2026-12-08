@@ -963,7 +963,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.77.0';
+const VERSION = '2.78.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1763,7 +1763,68 @@ function cargar(){
   DB = migrar(ejemplo());
 }
 let ultGuardado = null;
-function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); ultGuardado = new Date(); } catch(e){} programarCopia(); }
+/* ===== 2.78: Confiabilidad =====
+   1) Si el teléfono no deja guardar (memoria llena), se libera espacio del historial GPS y se avisa con un aviso fijo; la copia automática sigue en otra memoria.
+   2) Los errores inesperados se registran (sin datos de clientes) y la pantalla no queda en blanco.
+   3) Se pide al teléfono no borrar los datos de la app (almacenamiento protegido).
+   4) El respaldo lleva también las fotos de comprobantes. */
+const KEY_ERR = 'rutaapp_err';
+let falloGuardado = false, _errUltToast = 0;
+function guardarSeguro(json){
+  try { localStorage.setItem(KEY, json); return true; } catch(e){ return false; }
+}
+function liberarEspacio(){
+  /* lo prescindible primero: puntos de recorrido de días antiguos (se mantienen las visitas) */
+  let n = 0; if (DB.trazas){ const lim = new Date(Date.now()-14*864e5).toISOString().slice(0,10);
+    Object.keys(DB.trazas).forEach(k=>{ if (k < lim){ delete DB.trazas[k]; n++; } else Object.values(DB.trazas[k]).forEach(L=>{ for (let i=L.length-1;i>=0;i--) if (!L[i][4] && i%3) { L.splice(i,1); } }); }); }
+  return n;
+}
+function regError(msg, extra){
+  try { const L = JSON.parse(localStorage.getItem(KEY_ERR)||'[]'); L.push({t:new Date().toISOString(), v:VERSION, vista:(location.hash||'').slice(0,30), msg:String(msg||'').slice(0,300), x:String(extra||'').slice(0,600)}); localStorage.setItem(KEY_ERR, JSON.stringify(L.slice(-30))); } catch(_){}
+}
+function errores(){ try { return JSON.parse(localStorage.getItem(KEY_ERR)||'[]'); } catch(_){ return []; } }
+window.addEventListener('error', e=>{
+  if (!e || (e.filename && !/ruta|github\.io|^file:|localhost/.test(e.filename))) return;   /* errores de extensiones del navegador: no son de la app */
+  regError(e.message, (e.error && e.error.stack) || (e.filename+':'+e.lineno));
+  if (Date.now()-_errUltToast > 30000){ _errUltToast = Date.now(); try { toast('Algo falló en esta pantalla. Tus datos están guardados. Si se repite, avísale al administrador.', 6000); } catch(_){} }
+});
+window.addEventListener('unhandledrejection', e=>{ const r = e && e.reason; regError(r && r.message || String(r), r && r.stack); });
+/* almacenamiento protegido: el teléfono no borra los datos aunque le falte espacio */
+let ALM = {persist:null, uso:0, cuota:0};
+async function revisarAlmacen(){
+  try { if (navigator.storage && navigator.storage.persist){ ALM.persist = await navigator.storage.persisted(); if (!ALM.persist) ALM.persist = await navigator.storage.persist(); } } catch(_){}
+  try { if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); ALM.uso = e.usage||0; ALM.cuota = e.quota||0; } } catch(_){}
+}
+revisarAlmacen();
+const mb = n => numTxt(n/1048576, n<10485760?1:0)+' MB';
+function tamLocal(){ try { return (localStorage.getItem(KEY)||'').length*2; } catch(_){ return 0; } }
+function idsFotosDB(){ const s = JSON.stringify(DB), out = new Set(); const re = /"\w*[fF]otoId":"([^"]+)"/g; let m; while ((m = re.exec(s))) out.add(m[1]); return [...out]; }
+async function fotosComprobantes(){ const o = {}; for (const id of idsFotosDB()){ try { const d = await FOTOS.get(id); if (typeof d==='string' && d.length < 3e6) o[id] = d; } catch(_){} } return o; }
+function avisoGuardado(){
+  return falloGuardado ? `<div class="alerta" role="alert"><b>El teléfono no tiene espacio para guardar</b><span>Lo último que registraste está en la copia automática, pero descarga un respaldo ahora y libera espacio en el teléfono (fotos o videos).</span><button class="btn primary" type="button" data-a="respaldo-bajar" style="align-self:flex-start">Descargar respaldo ahora</button></div>` : '';
+}
+function cardSalud(){
+  const E = errores(), cop = (copiasLista||[]).find(c=>c.k==='ultima');
+  const fila = (t, v, ok) => `<div class="total-line"><span>${t}</span><span class="${ok===false?'bad-t':ok?'ok-t':''}">${v}</span></div>`;
+  return `<section class="card" id="salud"><h2>Estado del teléfono</h2>
+    ${fila('Guardado de datos', falloGuardado ? 'Sin espacio' : 'Funcionando', !falloGuardado)}
+    ${fila('Datos protegidos contra borrado', ALM.persist===true ? 'Sí' : ALM.persist===false ? 'No (instala la app para protegerlos)' : 'Revisando…', ALM.persist)}
+    ${fila('Espacio usado por la app', ALM.cuota ? mb(ALM.uso)+' de '+mb(ALM.cuota) : mb(tamLocal()))}
+    ${fila('Datos principales', mb(tamLocal())+' de ~5 MB', tamLocal() < 4e6)}
+    ${fila('Copia automática', cop ? 'hace '+tiempoDesde(cop.fecha) : 'Aún no', !!cop)}
+    ${fila('Errores registrados', E.length ? String(E.length) : 'Ninguno', !E.length)}
+    ${E.length ? `<div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" type="button" data-a="err-copiar">Copiar reporte de errores</button><button class="btn sm ghost" type="button" data-a="err-borrar">Borrar registro</button></div><p class="xs muted">El reporte no incluye datos de clientes ni montos. Envíalo a quien mantiene la app.</p>` : ''}
+  </section>`;
+}
+function tiempoDesde(f){ const s = Math.max(0, (Date.now()-new Date(f).getTime())/1000); return s<90 ? 'un momento' : s<3600 ? Math.round(s/60)+' min' : s<86400 ? Math.round(s/3600)+' h' : Math.round(s/86400)+' días'; }
+
+function guardar(){
+  let ok = guardarSeguro(JSON.stringify(DB));
+  if (!ok){ liberarEspacio(); ok = guardarSeguro(JSON.stringify(DB)); }
+  if (ok){ ultGuardado = new Date(); if (falloGuardado){ falloGuardado = false; setTimeout(()=>{ try { render(); } catch(_){} }, 0); } }
+  else { if (!falloGuardado){ falloGuardado = true; regError('No se pudo guardar: memoria llena', JSON.stringify(DB).length); setTimeout(()=>{ try { render(); } catch(_){} }, 0); } try { copiaAutomatica(); } catch(_){} }
+  programarCopia();
+}
 
 // Ofertas: precio oferta por unidad (misma base que el precio: IVA incluido o neto), con fecha de término opcional
 const ofertaActiva = p => !!p && p.oferta>0 && p.oferta<p.precio && (!p.ofertaHasta || hoy()<=p.ofertaHasta);
@@ -2359,19 +2420,20 @@ function vInicio(){
 
 /* ================= Respaldo ================= */
 /* 2.73: el respaldo lleva también las fotos de productos (miniaturas), para no perderlas al cambiar de teléfono */
-function respaldoBlob(){ const n = Object.keys(FP).length; return new Blob([n ? JSON.stringify(Object.assign({}, DB, {_fotos:FP})) : JSON.stringify(DB)],{type:'application/json'}); }
+function respaldoBlob(comp){ const ex = {}; if (Object.keys(FP).length) ex._fotos = FP; if (comp && Object.keys(comp).length) ex._comp = comp; return new Blob([Object.keys(ex).length ? JSON.stringify(Object.assign({}, DB, ex)) : JSON.stringify(DB)],{type:'application/json'}); }
 async function restaurarFotos(fotos){ let n = 0; if (!fotos || typeof fotos!=='object') return 0; for (const [sku,d] of Object.entries(fotos)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await fpGuardar(sku, d); n++; } catch(_){} } } return n; }
 function fotosZip(){ return cargarScript(CDN_ZIP).then(()=>{ const z = new JSZip(); Object.entries(FP).forEach(([sku,d])=>{ z.file(String(sku).replace(/[^\w.-]/g,'_')+'.jpg', d.split(',')[1], {base64:true}); }); return z.generateAsync({type:'blob'}); }); }
 const nombreRespaldo = () => 'respaldo_ruta_app_'+(yo()?.ruta||'ruta')+'_'+hoy()+'.json';
 function marcarRespaldo(){ DB.ultRespaldo = new Date().toISOString(); guardar(); }
 async function hacerRespaldo(){
   if (enMarco) return toast('Desde este visor no se puede guardar. Abre la app desde su archivo o enlace.');
-  const nombre = nombreRespaldo(), f = new File([respaldoBlob()], nombre, {type:'application/json'});
+  const comp = await fotosComprobantes(), blob = respaldoBlob(comp);
+  const nombre = nombreRespaldo(), f = new File([blob], nombre, {type:'application/json'});
   if (navigator.canShare && navigator.canShare({files:[f]})){
     try { await navigator.share({files:[f], title:nombre, text:'Respaldo Ruta App '+hoy()}); marcarRespaldo(); toast('Respaldo listo. Guárdalo en Drive o envíalo a tu correo.', 5000); return true; }
     catch(err){ if (err && err.name==='AbortError') return false; }
   }
-  bajar(respaldoBlob(), nombre); marcarRespaldo(); toast('Respaldo descargado: '+nombre, 5000); return true;
+  bajar(blob, nombre); marcarRespaldo(); toast('Respaldo descargado: '+nombre, 5000); return true;
 }
 /* Copias automáticas: una por día, guardadas en este teléfono (últimas 7). Se actualizan solas mientras usas la app.
    Sirven si algo se borra o se daña por error. No reemplazan el respaldo fuera del teléfono (Drive o correo). */
@@ -5085,10 +5147,12 @@ function listaPedidoHtml(){
     return (l.length ? `<p class="pd-resumen small muted">${carro.editId?'Corrige las cantidades. Para quitar un producto, bájalo a 0.':'Revisa tu carro antes de cerrar.'}</p>`+l.map(filaProd).join('') : '')
       + `<button type="button" class="btn soft pd-agregar" data-a="ped-vista" data-k="todos">+ Agregar otro producto</button>`;
   }
-  const l = ordenCat(DB.productos.filter(p=>(!q||norm(textoBusq(p)).includes(q)) && (!carro.cat||okCat(p,carro.cat)) && (!carro.fam||famDe(p)===carro.fam))).slice(0,150);
+  const todos = ordenCat(DB.productos.filter(p=>(!q||norm(textoBusq(p)).includes(q)) && (!carro.cat||okCat(p,carro.cat)) && (!carro.fam||famDe(p)===carro.fam)));
+  const lim = carro.lim || 150, l = todos.slice(0, lim), mas = todos.length - l.length;
   const n = {}; l.forEach(p=>{ const c = catDe(p); n[c] = (n[c]||0)+1; });
   let ult = null, ultF = null;
-  return l.map(p=>{ const c = catDe(p), fm = famDe(p); let h = c!==ult ? cabeceraCat(c, n[c]) : ''; if (c!==ult || fm!==ultF){ if (fm) h += `<h4 class="fam-h">${esc(fm)}</h4>`; } ult = c; ultF = fm; return h + filaProd(p); }).join('');
+  return l.map(p=>{ const c = catDe(p), fm = famDe(p); let h = c!==ult ? cabeceraCat(c, n[c]) : ''; if (c!==ult || fm!==ultF){ if (fm) h += `<h4 class="fam-h">${esc(fm)}</h4>`; } ult = c; ultF = fm; return h + filaProd(p); }).join('')
+    + (mas>0 ? `<button type="button" class="btn soft pd-agregar" data-a="ped-mas">Ver ${plural(Math.min(mas,150),'producto')} más (quedan ${mas}) · o busca por nombre o SKU</button>` : '');
 }
 
 /* ================= Productos ================= */
@@ -5459,6 +5523,7 @@ function vPerfil(){
     <p class="xs muted">${plural(DB.productos.length,'producto')} · ${plural(DB.clientes.length,'cliente')} · ${plural(DB.vendedores.length,'vendedor','vendedores')} · ${plural(DB.pedidos.length,'pedido')} · ${plural(DB.abast.length,'pedido a la central','pedidos a la central')}</p>
     ${htmlCopias()}
   </section>
+  ${cardSalud()}
   ${esAdmin()?`<section class="card"><h2>Borrar datos</h2><p class="small muted">Elimina todo lo guardado en este teléfono. No se puede deshacer.</p><button class="btn danger" type="button" data-a="borrar-todo" style="align-self:flex-start">Borrar todos los datos</button></section>`:''}`;
 }
 let stkQ = '', stkAjuste = null, stkVista = 'con';
@@ -6294,6 +6359,7 @@ const AYUDA = [
     '<p><b>La impresora imprime símbolos raros.</b> Usa la última versión de la app y prueba el otro lenguaje (CPCL o ESC/POS).</p>'+
     '<p><b>El cliente pagó varias facturas juntas.</b> Usa <b>Abonar a la cuenta</b>: se reparte desde la más antigua.</p>'+
     '<p><b>El GPS dice «ubicación bloqueada».</b> Revisa dos permisos: (1) en Chrome, el ícono a la izquierda de la dirección → <b>Permisos → Ubicación → Permitir</b>; (2) en <b>Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación</b>: «Permitir solo mientras se usa la app» y <b>Usar ubicación precisa</b> activado.</p>'+
+    '<p><b>Algo falló o la app se comporta raro.</b> Tus datos quedan guardados y hay copias automáticas. En <b>Más → Perfil y respaldo → Estado del teléfono</b> toca <b>Copiar reporte de errores</b> y envíalo a quien mantiene la app.</p>'+
     '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>']
 ];
 const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', recorrido:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
@@ -6333,10 +6399,15 @@ function render(){
   docAbrir = false;
   if (imp && ((imp.kind==='productos' && v!=='productos') || (imp.kind==='clientes' && v!=='clientes') || (imp.kind==='stock' && v!=='stock'))) imp = null;
   navs(v); selUsuario(); $('#ver').textContent = 'v'+VERSION;
-  $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : RENDER[v]();
+  $('#view').innerHTML = (SOLO_ADMIN.includes(v) && !esAdmin()) ? '<div class="card"><div class="empty"><h3>Solo para administradores</h3><p>Pídele al administrador que haga este cambio.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>' : vistaSegura(v);
   if (v!==vistaPrev){ window.scrollTo(0,0); vistaPrev = v; }
   medirTop(); medirPd();
   trzRevisar(); if (v==='recorrido') setTimeout(trzPintarMapa, 0); else if (trzMapa){ try { trzMapa.remove(); } catch(_){} trzMapa = null; }
+}
+function vistaSegura(v){
+  try { return avisoGuardado() + RENDER[v](); }
+  catch(e){ regError('Pantalla '+v+': '+(e && e.message), e && e.stack); console.error(e);
+    return avisoGuardado()+`<div class="card"><div class="empty"><h3>Esta pantalla tuvo un problema</h3><p>Tus datos están guardados. Vuelve al inicio e inténtalo de nuevo. Si se repite, copia el reporte en Más → Perfil y respaldo → Estado del teléfono.</p><a class="btn primary" href="#inicio">Volver al inicio</a></div></div>`; }
 }
 function medirPd(){ const t = document.querySelector('.pd-top'), r = t && t.querySelector('.pd-srow'); if (!t || !r) return; document.documentElement.style.setProperty('--pd-off', Math.max(0, r.offsetTop - 4)+'px'); }
 function medirTop(){ const t = document.querySelector('.top'); if (t && !t.hidden) document.documentElement.style.setProperty('--top-h', t.offsetHeight+'px'); }
@@ -6516,6 +6587,7 @@ document.addEventListener('click', async e=>{
       pdPrecio = null; carro.paso = 2; if (carroConItems(carro)) toast('Retomé el pedido que tenías a medias con este cliente.');
       persistirBorrador(); irA('pedido'); break; }
     case 'retomar-ped': carro = BORR[id]; carro.soloPed = carroItems().length>0; carro.q = ''; pdPrecio = null; irPaso(2); break;
+    case 'ped-mas': carro.lim = (carro.lim||150)+150; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
     case 'ped-vista': carro.soloPed = el.dataset.k==='ped'; carro.q = ''; render(); { const b = $('#buscar'); if (b && !carro.soloPed) b.focus(); } break;
     case 'cat-toggle': carro.catOpen = !carro.catOpen; render(); if (carro.catOpen) setTimeout(()=>$('#cat-pegar')?.focus(), 50); break;
     case 'pk-imprimir': await imprimirPicking(id || null); break;
@@ -6902,7 +6974,9 @@ document.addEventListener('click', async e=>{
       $('#v-rutas').innerHTML = DB.rutas.map(x=>`<button type="button" class="chip" data-a="ruta-ven" data-r="${esc(x)}" aria-pressed="${x===r}">${esc(x)}</button>`).join('');
       inp.value=''; { const cr = $('#card-rutas'); if (cr) cr.outerHTML = cardRutas(); } toast('Ruta '+r+' creada.'); break; }
     /* perfil */
-    case 'respaldo-bajar': bajar(respaldoBlob(), nombreRespaldo()); marcarRespaldo(); break;
+    case 'respaldo-bajar': { toast('Preparando respaldo…'); const comp = await fotosComprobantes(); bajar(respaldoBlob(comp), nombreRespaldo()); marcarRespaldo(); toast('Respaldo descargado con '+plural(Object.keys(FP).length,'foto')+' de productos y '+plural(Object.keys(comp).length,'comprobante')+'.', 5000); break; }
+    case 'err-copiar': { const txt = 'Ruta App '+VERSION+' · errores\n'+errores().map(x=>x.t.slice(0,16)+' ['+x.v+'] '+x.vista+' '+x.msg+(x.x?'\n   '+x.x.split('\n').slice(0,3).join(' | '):'')).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Reporte copiado. Pégalo en WhatsApp o correo.'); } catch(_){ toast('No se pudo copiar.'); } break; }
+    case 'err-borrar': try { localStorage.removeItem(KEY_ERR); } catch(_){} render(); toast('Registro de errores borrado.'); break;
     case 'respaldo-copiar': copiar(JSON.stringify(DB), el); marcarRespaldo(); break;
     case 'borrar-todo': confirmar('Borrar todos los datos','Se elimina todo lo guardado en este teléfono: productos, clientes, vendedores, pedidos y registros.',()=>{DB=migrar({rutas:['C88','C89','C90'],ck:{config:DB.ck.config,historial:[],cola:[]}});SES=null;guardarSes();guardar();carro=null;render();toast('Datos borrados.');},'Borrar todo'); break;
   }
@@ -7029,7 +7103,7 @@ document.addEventListener('change', e=>{
   if (t.name==='politica'){ imp.politica=t.value; render(); }
   if (t.id==='respaldo-subir' && t.files[0]){
     const fr = new FileReader();
-    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos; delete crudo._fotos; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(n=>{ render(); toast('Respaldo restaurado'+(n?' con '+plural(n,'foto')+' de productos':'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
+    fr.onload = ev => { try { const crudo = JSON.parse(ev.target.result), fotos = crudo._fotos, comp = crudo._comp; delete crudo._fotos; delete crudo._comp; const nuevo = migrar(crudo); if (!nuevo.ck.config) nuevo.ck.config = DB.ck.config; if (!esAdmin() && !(modo()==='login' && (DB.ejemplo || !DB.pedidos.length))){ toast('Solo un administrador puede restaurar un respaldo.'); return; } confirmar('Restaurar respaldo', 'Se reemplazan los datos actuales por los del archivo ('+plural(nuevo.clientes.length,'cliente')+', '+plural(nuevo.productos.length,'producto')+').', ()=>{ DB=nuevo; guardar(); render(); restaurarFotos(fotos).then(async n=>{ let k = 0; if (comp && typeof comp==='object') for (const [id,d] of Object.entries(comp)){ if (typeof d==='string' && /^data:image\//.test(d)){ try { await FOTOS.put(id, d); k++; } catch(_){} } } render(); toast('Respaldo restaurado'+(n||k?' con '+[n?plural(n,'foto')+' de productos':'', k?plural(k,'comprobante')+' con foto':''].filter(Boolean).join(' y '):'')+'.', 5000); }); }, 'Restaurar'); } catch(err){ toast('El archivo no es un respaldo de Ruta App.'); } };
     fr.readAsText(t.files[0]); t.value='';
   }
 });
