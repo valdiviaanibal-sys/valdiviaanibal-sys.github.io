@@ -6038,12 +6038,12 @@ function pdfTraspaso(t){
   { const T = trTot(t); hay(120); const yR = y, wT = 210, xT = W-M-wT;
     const kp = [['PRODUCTOS',String(t.items.length)],['UNIDADES',uds.toLocaleString('es-CL')]], wk = (xT-M-12-6)/2;
     kp.forEach(([k,v],i)=>{ const x = M+i*(wk+6); rect(x,yR,wk,40,'#f3f6fc'); tx(k,x+8,yR+14,{s:6.5,b:1,c:'#6b7589',tc:0.4}); tx(v,x+8,yR+31,{s:12,b:1,c:'#0f1b3d'}); });
-    tx('Valores a precio de lista ('+lblIva()+'). Documento interno de traspaso, no es documento tributario.',M,yR+56,{s:7.5,c:'#6b7589'});
+    tx('Valores a precio de lista ('+lblIva()+').',M,yR+54,{s:7.5,c:'#6b7589'}); tx('Documento interno de traspaso, no es documento tributario.',M,yR+64,{s:7.5,c:'#6b7589'});
     let yt = yR; rect(xT,yt,wT,6+16*2+30,'#f3f6fc'); yt += 18;
     const fila = (k,v)=>{ tx(k,xT+12,yt,{s:9,c:'#4a5468'}); tx(v,W-M-12,yt,{s:9,al:'r'}); yt += 16; };
     fila('Neto',clp(T.neto)); fila('IVA 19%',clp(T.iva));
     rect(xT,yt-8,wT,28,'#0f1b3d'); tx('TOTAL',xT+12,yt+10,{s:10,b:1,c:'#ffffff'}); tx(clp(T.total),W-M-12,yt+11,{s:15,b:1,c:'#ffffff',al:'r'}); yt += 34;
-    y = Math.max(yR+64, yt) + 4; }
+    y = Math.max(yR+70, yt) + 4; }
   // firmas
   hay(90); y += 56; const fw = (CW-40)/2;
   hl(M,M+fw,y,'#1b2333',0.8); hl(W-M-fw,W-M,y,'#1b2333',0.8);
