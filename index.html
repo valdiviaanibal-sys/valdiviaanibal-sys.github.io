@@ -866,6 +866,18 @@ html,body{overflow-x:clip}
 .trx-c details .tr-its{margin-top:8px}
 .trx-meta{font-size:.78rem;color:var(--muted)}
 
+/* 2.90: valores en traspasos */
+.tr-its .tr-it-v{display:grid;justify-items:end;white-space:nowrap}
+.tr-its .tr-it-v span{font-size:.78rem;color:var(--muted)}
+.tr-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.tr-tot div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
+.tr-tot span{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tr-tot b{font-size:.95rem}
+.tr-tot .g{background:#0f1b3d}
+.tr-tot .g span{color:#9db2ff}.tr-tot .g b{color:#fff}
+.trx-val{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:6px}
+.trx-val span{font-size:.78rem;color:var(--muted)}.trx-val b{font-size:1.1rem}
+.trx-k small{display:block}
 /* 2.88: fotos en traspasos */
 .tr-pr{flex-wrap:nowrap;gap:10px;align-items:center}
 .tr-its{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
@@ -1046,7 +1058,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.89.0';
+const VERSION = '2.90.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3666,6 +3678,10 @@ function trMover(t, items, signo, nota){
     if (trLocal(t.origenId)) movStock(t.origenId, x.sku, signo>0?'traspaso-salida':'traspaso-edicion', -u, 0, t.id, nota);
     if (trLocal(t.destinoId)) movStock(t.destinoId, x.sku, signo>0?'traspaso-entrada':'traspaso-edicion', t.estado==='recibido'?u:0, t.estado==='recibido'?0:u, t.id, nota); });
 }
+/* 2.90: traspasos valorizados (precio de lista guardado al crear el traspaso) */
+const trPrecio = x => x.precio!=null ? x.precio : (prod(x.sku)?.precio || 0);
+const trSub = x => x.uds * trPrecio(x);
+const trTot = t => totales(t.items.map(x=>({cant:x.uds, modo:'unidad', precio:trPrecio(x)})));
 const TR_COLOR = {enviado:'#EF9F27', recibido:'#12a150', rechazado:'#9a988f', anulado:'#9a988f'};
 const TR_RUTA_FIJO = {C88:'#D85A30', C89:'#2563EB', C90:'#0F9F78'}, TR_RUTA_PAL = ['#D4537E','#B45309','#0891B2','#65A30D','#DC2626','#0E7490','#A16207','#BE185D'];
 function trColorRuta(r){ r = String(r||'').toUpperCase().trim(); if (TR_RUTA_FIJO[r]) return TR_RUTA_FIJO[r]; let h = 0; for (const c of r) h = (h*31 + c.charCodeAt(0))>>>0; return TR_RUTA_PAL[h % TR_RUTA_PAL.length]; }
@@ -3687,18 +3703,19 @@ function trLinea(t){
 function trResumen(){
   const L = trVisibles().filter(t=>t.estado!=='anulado' && t.estado!=='rechazado'), h = hoy(), m = h.slice(0,7);
   const hoyL = L.filter(t=>fechaLocal(t.fecha)===h), pend = trLista().filter(t=>t.estado==='enviado' && (t.destinoId===DB.actual || (esAdmin() && trLocal(t.destinoId)))).length;
-  const uds = hoyL.reduce((a,t)=>a+t.items.reduce((b,x)=>b+x.uds,0),0);
-  return `<div class="trx-k"><div><span>Por recibir</span><b class="${pend?'am':''}">${pend}</b></div><div><span>Hoy</span><b>${hoyL.length} <small>${uds.toLocaleString('es-CL')} un</small></b></div><div><span>Este mes</span><b>${L.filter(t=>fechaLocal(t.fecha).slice(0,7)===m).length}</b></div></div>`;
+  const uds = hoyL.reduce((a,t)=>a+t.items.reduce((b,x)=>b+x.uds,0),0), mesL = L.filter(t=>fechaLocal(t.fecha).slice(0,7)===m);
+  return `<div class="trx-k"><div><span>Por recibir</span><b class="${pend?'am':''}">${pend}</b></div><div><span>Hoy</span><b>${hoyL.length} <small>${uds.toLocaleString('es-CL')} un</small></b><small>${clp(hoyL.reduce((a,t)=>a+trTot(t).total,0))}</small></div><div><span>Este mes</span><b>${mesL.length}</b><small>${clp(mesL.reduce((a,t)=>a+trTot(t).total,0))}</small></div></div>`;
 }
 function trBorrador(){
   if (trEdTr()) return '';
   const sel = Object.entries(trSt.items).filter(([,x])=>x.cant>0); if (!sel.length) return '';
   const o = vend(trOri())||yo()||{}, d = trSt.destino==='__self' ? {ruta:o.ruta} : trSt.destino==='__ext' ? (trSt.ext||{}) : (vend(trSt.destino)||{});
   const uds = sel.reduce((a,[,x])=>a+x.cant,0);
-  return `<section class="trx-draft" aria-label="Traspaso en preparación"><div class="row between"><span class="trx-tag">EN PREPARACIÓN · AÚN NO CONFIRMADO</span><span class="small"><b>${plural(sel.length,'producto')} · ${uds.toLocaleString('es-CL')} un</b></span></div>
+  return `<section class="trx-draft" aria-label="Traspaso en preparación"><div class="row between"><span class="trx-tag">EN PREPARACIÓN · AÚN NO CONFIRMADO</span><span class="small"><b>${plural(sel.length,'producto')} · ${uds.toLocaleString('es-CL')} un · ${clp(trTot({items:sel.map(([sku,x])=>({sku, uds:x.cant, precio:Number(prod(sku)?.precio)||0}))}).total)}</b></span></div>
     ${trRutaHtml(o.ruta, d.ruta||'?')}
     <div class="row">${trSt.tab!=='nuevo'?`<button class="btn sm primary" type="button" data-a="tr-tab" data-v="nuevo">Continuar</button>`:''}<button class="btn sm ghost" type="button" data-a="tr-descartar">Descartar</button></div></section>`;
 }
+function trTotHtml(t){ const T = trTot(t); return `<div class="tr-tot"><div><span>Neto</span><b>${clp(T.neto)}</b></div><div><span>IVA 19%</span><b>${clp(T.iva)}</b></div><div class="g"><span>Total</span><b>${clp(T.total)}</b></div></div>`; }
 const trPend = () => trLista().filter(t=>t.estado==='enviado' && t.destinoId===DB.actual);
 const TR_EST = {enviado:['warn','Por recibir'], recibido:['ok','Recibido'], rechazado:['neutral','Rechazado'], anulado:['neutral','Anulado']};
 function codigoTraspaso(t){
@@ -3724,8 +3741,8 @@ function textoTraspaso(t){
   const rutD = t.destino.rut || vend(t.destinoId)?.rut; if (rutD) L.push('RUT: '+rutD);
   if (t.estado==='recibido' && t.fin){ const ff = new Date(t.fin.fecha), q = vend(t.fin.por); L.push('Recepción confirmada: '+String(ff.getDate()).padStart(2,'0')+'/'+String(ff.getMonth()+1).padStart(2,'0')+'/'+ff.getFullYear()+' '+String(ff.getHours()).padStart(2,'0')+':'+String(ff.getMinutes()).padStart(2,'0')+(q&&t.fin.por!==t.destinoId?' (registrada por '+q.nombre+')':'')); }
   L.push(SEP, '', '*DETALLE DE PRODUCTOS*');
-  t.items.forEach((x,i)=>L.push('', '*'+(i+1)+'. '+x.desc+'*', 'SKU: '+x.sku, 'Cantidad: '+x.uds.toLocaleString('es-CL')+' und.', 'Estado: '+estado));
-  L.push('', SEP, '*TOTAL UNIDADES: '+t.items.reduce((a,x)=>a+x.uds,0).toLocaleString('es-CL')+'*', SEP);
+  t.items.forEach((x,i)=>L.push('', '*'+(i+1)+'. '+x.desc+'*', 'SKU: '+x.sku, 'Cantidad: '+x.uds.toLocaleString('es-CL')+' und.', 'Precio unitario: '+clp(trPrecio(x)), 'Total línea: '+clp(trSub(x)), 'Estado: '+estado));
+  { const T = trTot(t); L.push('', SEP, '*TOTAL UNIDADES: '+t.items.reduce((a,x)=>a+x.uds,0).toLocaleString('es-CL')+'*', 'Neto: '+clp(T.neto), 'IVA 19%: '+clp(T.iva), '*TOTAL: '+clp(T.total)+'*', SEP); }
   const pie = [e.razon, e.web].filter(Boolean).join(' - ').toUpperCase(); if (pie) L.push('', '_'+pie+'_');
   return L.join('\n');
 }
@@ -3739,8 +3756,8 @@ function leerTraspaso(txt){
   const o = sec('ORIGEN').split(/\*\s*DESTINO\s*\*/i)[0], d = sec('DESTINO').split(/DETALLE DE PRODUCTOS/i)[0];
   const fm = t.match(/Fecha:\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/), hm = t.match(/Hora:\s*(\d{1,2}):(\d{2})/);
   const fecha = fm ? new Date(+fm[3], +fm[2]-1, +fm[1], hm?+hm[1]:12, hm?+hm[2]:0).toISOString() : new Date().toISOString();
-  const items = []; const re = /\*\s*\d+\.\s*([^*\n]+?)\s*\*\s*\n\s*SKU:\s*(\S+)\s*\n\s*Cantidad:\s*([\d.,]+)/gi; let m;
-  while ((m = re.exec(t))) items.push([m[2], Number(m[3].replace(/[.,]/g,''))||0, m[1].trim()]);
+  const items = []; const re = /\*\s*\d+\.\s*([^*\n]+?)\s*\*\s*\n\s*SKU:\s*(\S+)\s*\n\s*Cantidad:\s*([\d.,]+)[^\n]*(?:\n\s*Precio unitario:\s*\$?\s*([\d.]+))?/gi; let m;
+  while ((m = re.exec(t))) items.push([m[2], Number(m[3].replace(/[.,]/g,''))||0, m[1].trim(), m[4]!=null ? Number(m[4].replace(/\./g,'')) : null]);
   const oRuta = campo(o,'Ruta');
   return {v:2, id:'tr:'+norm(oRuta)+':'+nro, n:nro, f:fecha, o:{nombre:campo(o,'(?:Gestor|Realiza el traspaso)'), ruta:oRuta, rut:campo(o,'RUT')}, d:{nombre:campo(d,'(?:Gestor|Recibe)'), ruta:campo(d,'Ruta'), rut:campo(d,'RUT')}, i:items, t:campo(t,'Nota'), motivo:campo(t,'Motivo')};
 }
@@ -3754,7 +3771,7 @@ function enviarTraspaso(){
   const ted = trEdTr(), oid = trOri(), u = vend(oid) || yo(), d = ted && ted.estado==='recibido' ? {id:ted.destinoId, nombre:ted.destino.nombre, ruta:ted.destino.ruta||'', rut:ted.destino.rut||''} : trDestino();
   if (!d) return toast(trSt.destino==='__ext' ? 'Escribe el nombre del vendedor que recibe.' : 'Elige el vendedor que recibe.');
   if (d.id===oid) return toast('El destino no puede ser el mismo vendedor que envía.');
-  const its = Object.entries(trSt.items).map(([sku,x])=>{ const p = prod(sku); return p && x.cant>0 ? {sku, desc:p.desc, uds:Math.floor(x.cant)} : null; }).filter(Boolean);
+  const its = Object.entries(trSt.items).map(([sku,x])=>{ const p = prod(sku); return p && x.cant>0 ? {sku, desc:p.desc, uds:Math.floor(x.cant), precio:Number(p.precio)||0} : null; }).filter(Boolean);
   if (!its.length) return toast('Agrega al menos un producto con cantidad.');
   const falta = trSt.ajuste && esAdmin() ? null : its.find(x=>x.uds > trDisp(x.sku));
   if (falta) return toast('No hay stock suficiente de '+falta.desc+' en el camión de '+u.nombre+' (disponible '+trDisp(falta.sku).toLocaleString('es-CL')+' un, pediste '+falta.uds.toLocaleString('es-CL')+' un).', 6000);
@@ -3795,7 +3812,7 @@ function recibirPegado(txt){
   if (ya){ if (ya.estado==='enviado' && ya.destinoId===DB.actual){ cerrarTraspaso(ya,'recibido'); return {ok:ya}; } return {error:'Este traspaso ('+o.n+') ya estaba registrado como '+TR_EST[ya.estado][1].toLowerCase()+'.'}; }
   if (o.d?.ruta && u.ruta && norm(o.d.ruta)!==norm(u.ruta) && !esAdmin()) return {error:'Este traspaso es para la ruta '+o.d.ruta+', no para la tuya ('+u.ruta+').'};
   const items = [], no = [];
-  o.i.forEach(([sku,uds,desc])=>{ if (prod(sku)) items.push({sku, desc:prod(sku).desc, uds:Number(uds)||0}); else no.push(desc||sku); });
+  o.i.forEach(([sku,uds,desc,pr])=>{ if (prod(sku)) items.push({sku, desc:prod(sku).desc, uds:Number(uds)||0, precio: pr!=null ? pr : (Number(prod(sku).precio)||0)}); else no.push(desc||sku); });
   if (!items.length) return {error:'Ninguno de los productos existe en tu catálogo.'};
   const t = {id:o.id, nro:o.n, fecha:o.f, origenId:'', origen:o.o||{nombre:'Otro vendedor',ruta:''}, destinoId:DB.actual, destino:{nombre:u.nombre, ruta:u.ruta||''}, items, motivo:o.motivo||'', nota:o.t||'', estado:'recibido', fin:{fecha:new Date().toISOString(), por:DB.actual}, externo:true};
   items.forEach(x=>movStock(DB.actual, x.sku, 'traspaso-entrada', x.uds, 0, t.id, 'de '+t.origen.nombre));
@@ -3853,10 +3870,11 @@ function filaTraspaso(t){
     <div class="trx-top"><div style="min-width:0"><span class="trx-nro">${esc(t.nro)}</span> ${nuevo?'<span class="trx-tag">NUEVO</span>':''}${t.ajuste?' <span class="pill warn">Ajuste</span>':''}</div><span class="trx-est">${lbl}</span></div>
     ${trRutaHtml(t.origen.ruta, t.destino.ruta)}
     <div class="trx-meta">${esc(t.origen.nombre||'—')} → ${esc(t.destino.nombre||'—')} · ${fechaHoraCorta(t.fecha)} · <b>${uds.toLocaleString('es-CL')} un</b> en ${plural(t.items.length,'producto')}</div>
+    <div class="trx-val"><span>Valor del traspaso</span><b>${clp(trTot(t).total)}</b></div>
     ${trFotos(t)}
     ${trLinea(t)}
     ${t.estado==='recibido'&&t.fin?`<div class="trx-meta">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:off&&t.fin?`<div class="trx-meta">${lbl} ${fechaHoraCorta(t.fin.fecha)} · el stock volvió a ${esc(t.origen.nombre||'quien envió')}</div>`:''}
-    <details ${t.items.length<=3&&!off?'open':''}><summary>Ver ${t.items.length===1?'el producto':'los '+t.items.length+' productos'}</summary><ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)}</span></span><b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul></details>
+    <details ${t.items.length<=3&&!off?'open':''}><summary>Ver ${t.items.length===1?'el producto':'los '+t.items.length+' productos'}</summary><ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)} · ${clp(trPrecio(x))} c/u</span></span><span class="tr-it-v"><b>${x.uds.toLocaleString('es-CL')} un</b><span>${clp(trSub(x))}</span></span></li>`).join('')}</ul>${trTotHtml(t)}</details>
     ${t.editado?`<p class="xs" style="margin:0"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted" style="margin:0">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
     <div class="row">${sale&&!t.externo&&!off?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
       ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
@@ -3888,13 +3906,13 @@ function vTraspasos(){
     <section class="card"><h2>2. Productos</h2><p class="xs muted">Solo aparecen los productos que hay en el camión de ${esc((vend(trOri())||{}).nombre||'quien envía')}.</p>
       ${esAdmin()?`<label class="row" style="gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="tr-ajuste" ${trSt.ajuste?'checked':''} style="margin-top:3px"><span class="small"><b>Ajuste de stock</b> · permitir productos que no están en el camión (solo movimiento de ajuste; el origen puede quedar en negativo)</span></label>`:''}<div class="field"><label for="tr-q">Buscar</label><input class="input" id="tr-q" type="search" value="${esc(trSt.q)}" placeholder="Nombre o SKU"></div>
       ${lista.length?`<ul class="cob-lista">${lista.map(p=>{ const it = trSt.items[p.sku] || {cant:0}, f = trDisp(p.sku);
-        return `<li class="cbz ${it.cant?'sel':''}"><div class="row tr-pr">${fotoHtml(p.sku,52)}<div style="min-width:0;flex:1"><b>${esc(p.desc)}</b><div class="xs muted">SKU ${esc(p.sku)} · Tienes <b>${f.toLocaleString('es-CL')} un</b>${p.disp>1?' (= '+fmtStock(f,p.disp,envDe(p))+')':''}</div></div></div>
+        return `<li class="cbz ${it.cant?'sel':''}"><div class="row tr-pr">${fotoHtml(p.sku,52)}<div style="min-width:0;flex:1"><b>${esc(p.desc)}</b><div class="xs muted">SKU ${esc(p.sku)} · ${clp(Number(p.precio)||0)} c/u · Tienes <b>${f.toLocaleString('es-CL')} un</b>${p.disp>1?' (= '+fmtStock(f,p.disp,envDe(p))+')':''}</div></div></div>
         <div class="row"><span class="xs muted">Unidades a traspasar</span>
         <div class="stepper"><button type="button" class="btn sm" data-a="tr-cant" data-sku="${esc(p.sku)}" data-d="-1" aria-label="Quitar una unidad">−</button><input class="qty" type="number" inputmode="numeric" min="0" step="1" data-trq="${esc(p.sku)}" value="${it.cant}" aria-label="Unidades de ${esc(p.desc)} a traspasar"><button type="button" class="btn sm" data-a="tr-cant" data-sku="${esc(p.sku)}" data-d="1" aria-label="Agregar una unidad">+</button></div>
         ${it.cant>f?(ajuste?'<span class="pill warn">Ajuste: quedará en '+(f-it.cant).toLocaleString('es-CL')+' un</span>':'<span class="pill warn">Supera tu stock</span>'):''}</div></li>`; }).join('')}</ul>${conStock.length>60&&!q?'<p class="xs muted">Mostrando 60. Usa el buscador para encontrar otros.</p>':''}`:'<p class="small muted">'+(q?'Sin resultados.':'No tienes productos con stock en el camión.')+'</p>'}
     </section>
     <section class="card"><h2>3. Confirmar</h2>
-      ${sel.length?`<ul class="tr-its">${sel.map(([sku,x])=>{ const p = prod(sku); return `<li>${fotoHtml(sku,40)}<span class="tr-it-d">${esc(p.desc)} <span class="xs muted">SKU ${esc(sku)}</span></span><b>${x.cant.toLocaleString('es-CL')} un</b></li>`; }).join('')}</ul><p class="small"><b>Total: ${sel.reduce((a,[,x])=>a+x.cant,0).toLocaleString('es-CL')} unidades</b> en ${plural(sel.length,'producto')}</p>`:'<p class="small muted">Aún no agregas productos.</p>'}
+      ${sel.length?`<ul class="tr-its">${sel.map(([sku,x])=>{ const p = prod(sku), it = {sku, uds:x.cant, precio:Number(p.precio)||0}; return `<li>${fotoHtml(sku,40)}<span class="tr-it-d">${esc(p.desc)} <span class="xs muted">SKU ${esc(sku)} · ${clp(it.precio)} c/u</span></span><span class="tr-it-v"><b>${x.cant.toLocaleString('es-CL')} un</b><span>${clp(trSub(it))}</span></span></li>`; }).join('')}</ul>${trTotHtml({items:sel.map(([sku,x])=>({sku, uds:x.cant, precio:Number(prod(sku).precio)||0}))})}<p class="small"><b>Total: ${sel.reduce((a,[,x])=>a+x.cant,0).toLocaleString('es-CL')} unidades</b> en ${plural(sel.length,'producto')}</p>`:'<p class="small muted">Aún no agregas productos.</p>'}
       <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):(trDirecto()?'Al confirmar, el stock sale de '+esc((vend(trOri())||{}).ruta||'origen')+' y entra de inmediato a '+esc((vend(trSt.destino)||{}).ruta||'destino')+'.':'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.')}</p>
       <button class="btn primary block" type="button" data-a="tr-enviar" ${sel.length&&(trSt.destino&&(trSt.destino!=='__ext'||String((trSt.ext||{}).nombre||'').trim()))?'':'disabled'}>${ted?'Guardar cambios':'Confirmar traspaso'}</button></section>`;
   } else if (trSt.tab==='recibir'){
@@ -5984,7 +6002,8 @@ function pdfTraspaso(t){
   const hl = (x1,x2,yt,c,wd)=>P.push(rgb(c)+' RG '+(wd||0.6)+' w '+x1.toFixed(1)+' '+(H-yt).toFixed(1)+' m '+x2.toFixed(1)+' '+(H-yt).toFixed(1)+' l S');
   const tx = (s,x,yb,o)=>{ o=o||{}; const sz=o.s||9.5, b=!!o.b; s = String(s); const w = wid(s,b,sz)+(o.tc||0)*s.length; const xx = o.al==='r'?x-w:(o.al==='c'?x-w/2:x); P.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(o.c||'#1b2333')+' rg '+(o.tc||0)+' Tc '+xx.toFixed(1)+' '+(H-yb).toFixed(1)+' Td ('+esc2(s)+') Tj ET'); };
   const cortar = (s,mx,b,sz)=>{ s=String(s); if (wid(s,b,sz)<=mx) return s; while (s.length>1 && wid(s+'...',b,sz)>mx) s=s.slice(0,-1); return s+'...'; };
-  const cabTabla = ()=>{ rect(M,y,CW,20,'#0f1b3d'); tx('#',M+8,y+13.5,{s:8,b:1,c:'#ffffff'}); if (conFoto){ tx('FOTO',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO / SKU',M+92,y+13.5,{s:8,b:1,c:'#ffffff'}); } else { tx('SKU',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO',M+110,y+13.5,{s:8,b:1,c:'#ffffff'}); } tx('UNIDADES',W-M-8,y+13.5,{s:8,b:1,c:'#ffffff',al:'r'}); y += 20; };
+  const XC = M+350, XP = M+425, XT = W-M-8, XD = conFoto ? M+82 : M+96, DW = XC-50-XD;
+  const cabTabla = ()=>{ rect(M,y,CW,20,'#0f1b3d'); const h = (s,x,al)=>tx(s,x,y+13.5,{s:7.5,b:1,c:'#ffffff',al,tc:0.4}); h('#',M+8); if (conFoto) h('FOTO',M+30); else h('SKU',M+26); h(conFoto?'PRODUCTO / SKU':'PRODUCTO',XD); h('CANTIDAD',XC,'r'); h('P. UNIT.',XP,'r'); h('TOTAL',XT,'r'); y += 20; };
   const nueva = (tabla)=>{ P = []; pags.push(P); if (pags.length>1){ rect(0,0,W,26,'#0f1b3d'); tx('TRASPASO DE STOCK '+t.nro+' (continuación)',M,17,{s:8.5,b:1,c:'#ffffff'}); y = 44; if (tabla) cabTabla(); } else y = 0; };
   const hay = (h,tabla) => { if (y+h > H-M-14) nueva(tabla); };
   const kv = (a,b,bold)=>{ hay(18); tx(a,M,y+12,{s:9.5,c:'#4a5468'}); tx(b,W-M,y+12,{s:9.5,b:bold,al:'r'}); hl(M,W-M,y+17,'#edf0f5'); y += 18; };
@@ -5993,7 +6012,7 @@ function pdfTraspaso(t){
   nueva(); rect(0,0,W,104,'#0f1b3d');
   tx('TRASPASO DE STOCK',M,30,{s:8,b:1,c:'#9db2ff',tc:1}); tx('N° '+t.nro,M,54,{s:19,b:1,c:'#ffffff'});
   tx(f.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' hrs',M,72,{s:10,c:'#b7c3e6'});
-  tx((e.razon?e.razon+' · ':'')+'Ruta '+(t.origen.ruta||'-')+' -> Ruta '+(t.destino.ruta||'-')+' · '+plural(t.items.length,'producto')+' · '+uds.toLocaleString('es-CL')+' unidades',M,89,{s:8.5,c:'#8fa2d8'});
+  tx((e.razon?e.razon+' · ':'')+'Ruta '+(t.origen.ruta||'-')+' -> Ruta '+(t.destino.ruta||'-')+' · '+plural(t.items.length,'producto')+' · '+uds.toLocaleString('es-CL')+' unidades · total '+clp(trTot(t).total),M,89,{s:8.5,c:'#8fa2d8'});
   // estado
   rect(0,104,W,6,TR_COLOR[t.estado]||'#9a988f'); rect(0,0,8,104,'#534AB7');
   const ec = t.estado==='recibido'?'#16a34a':t.estado==='enviado'?'#d97706':'#6b7589', ew = wid(est.toUpperCase(),true,8)+18;
@@ -6007,12 +6026,24 @@ function pdfTraspaso(t){
   else if (t.fin) kv(est, fechaHoraCorta(t.fin.fecha));
   if (t.editado) kv('Corregido', (t.editado>1?t.editado+' veces · ':'')+(t.fechaEdit?fechaHoraCorta(t.fechaEdit):''));
   y += 14; tx('DETALLE DE PRODUCTOS',M,y+8,{s:8,b:1,c:'#6b7589',tc:0.8}); y += 16; cabTabla();
-  if (conFoto) t.items.forEach((x,i)=>{ const RH = 58; hay(RH,true); if (i%2) rect(M,y,CW,RH,'#f8fafd'); tx(String(i+1),M+8,y+RH/2+3,{s:8.5,c:'#6b7589'});
-    const im = imgDe(x.sku); rect(M+26,y+5,48,48,'#ffffff'); if (im) img(im,M+26,y+5,48,48); else { rect(M+26,y+5,48,48,'#eef1f8'); tx('sin foto',M+50,y+31,{s:7,c:'#8a93a6',al:'c'}); }
-    tx(cortar(x.desc,W-M-92-M-80,true,10),M+92,y+25,{s:10,b:1,c:'#0f1b3d'}); tx('SKU '+x.sku,M+92,y+39,{s:8.5,c:'#6b7589'});
-    tx(x.uds.toLocaleString('es-CL'),W-M-8,y+27,{s:13,b:1,al:'r',c:'#0f1b3d'}); tx('unidades',W-M-8,y+39,{s:7.5,c:'#6b7589',al:'r'}); hl(M,W-M,y+RH,'#edf0f5'); y += RH; });
-  else t.items.forEach((x,i)=>{ hay(20,true); if (i%2) rect(M,y,CW,20,'#f8fafd'); tx(String(i+1),M+8,y+13.5,{s:8.5,c:'#6b7589'}); tx(x.sku,M+30,y+13.5,{s:8.5,c:'#4a5468'}); tx(cortar(x.desc,W-M-110-M-70,false,9),M+110,y+13.5,{s:9}); tx(x.uds.toLocaleString('es-CL'),W-M-8,y+13.5,{s:9.5,b:1,al:'r'}); hl(M,W-M,y+20,'#edf0f5'); y += 20; });
-  hay(26); rect(M,y,CW,24,'#e8eefc'); tx('TOTAL',M+8,y+16,{s:9.5,b:1,c:'#0f1b3d'}); tx(plural(t.items.length,'producto'),M+(conFoto?92:110),y+16,{s:9,c:'#4a5468'}); tx(uds.toLocaleString('es-CL')+' un',W-M-8,y+16,{s:11,b:1,al:'r',c:'#0f1b3d'}); y += 24;
+  t.items.forEach((x,i)=>{ const RH = conFoto ? 58 : 30; hay(RH,true); if (i%2) rect(M,y,CW,RH,'#f8fafd'); const ym = y+RH/2; tx(String(i+1),M+8,ym+3,{s:8.5,c:'#6b7589'});
+    if (conFoto){ const im = imgDe(x.sku); rect(M+26,y+5,48,48,'#ffffff'); if (im) img(im,M+26,y+5,48,48); else { rect(M+26,y+5,48,48,'#eef1f8'); tx('sin foto',M+50,y+31,{s:7,c:'#8a93a6',al:'c'}); }
+      tx(cortar(x.desc,DW,true,9.5),XD,ym-2,{s:9.5,b:1,c:'#0f1b3d'}); tx('SKU '+x.sku,XD,ym+11,{s:8,c:'#6b7589'}); }
+    else { tx(x.sku,M+26,ym+3,{s:8,c:'#4a5468'}); tx(cortar(x.desc,DW,false,9),XD,ym+3,{s:9}); }
+    tx(x.uds.toLocaleString('es-CL')+' un',XC,ym+3,{s:9.5,b:1,al:'r'});
+    tx(clp(trPrecio(x)),XP,ym+1,{s:9,al:'r'}); tx('c/u',XP,ym+11,{s:7,c:'#6b7589',al:'r'});
+    tx(clp(trSub(x)),XT,ym+3,{s:9.5,b:1,al:'r',c:'#0f1b3d'}); hl(M,W-M,y+RH,'#edf0f5'); y += RH; });
+  y += 10;
+  /* resumen y totales, igual que en la factura */
+  { const T = trTot(t); hay(120); const yR = y, wT = 210, xT = W-M-wT;
+    const kp = [['PRODUCTOS',String(t.items.length)],['UNIDADES',uds.toLocaleString('es-CL')]], wk = (xT-M-12-6)/2;
+    kp.forEach(([k,v],i)=>{ const x = M+i*(wk+6); rect(x,yR,wk,40,'#f3f6fc'); tx(k,x+8,yR+14,{s:6.5,b:1,c:'#6b7589',tc:0.4}); tx(v,x+8,yR+31,{s:12,b:1,c:'#0f1b3d'}); });
+    tx('Valores a precio de lista ('+lblIva()+'). Documento interno de traspaso, no es documento tributario.',M,yR+56,{s:7.5,c:'#6b7589'});
+    let yt = yR; rect(xT,yt,wT,6+16*2+30,'#f3f6fc'); yt += 18;
+    const fila = (k,v)=>{ tx(k,xT+12,yt,{s:9,c:'#4a5468'}); tx(v,W-M-12,yt,{s:9,al:'r'}); yt += 16; };
+    fila('Neto',clp(T.neto)); fila('IVA 19%',clp(T.iva));
+    rect(xT,yt-8,wT,28,'#0f1b3d'); tx('TOTAL',xT+12,yt+10,{s:10,b:1,c:'#ffffff'}); tx(clp(T.total),W-M-12,yt+11,{s:15,b:1,c:'#ffffff',al:'r'}); yt += 34;
+    y = Math.max(yR+64, yt) + 4; }
   // firmas
   hay(90); y += 56; const fw = (CW-40)/2;
   hl(M,M+fw,y,'#1b2333',0.8); hl(W-M-fw,W-M,y,'#1b2333',0.8);
