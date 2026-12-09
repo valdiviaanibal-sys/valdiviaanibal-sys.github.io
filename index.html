@@ -1058,7 +1058,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.90.0';
+const VERSION = '2.91.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5769,11 +5769,12 @@ function secDocumento(p){
     <p class="small muted">Vendido hace ${diasPend(p)?plural(diasPend(p),'día'):'menos de un día'}${pendMesAnt(p)?' · <b>es del mes pasado: emítelo cuanto antes</b>':''}. Cuando emitas el documento en el sistema de facturación, regístralo aquí.</p>
     <div class="field"><span class="lbl">Tipo</span><div class="seg">${[['factura','Factura'],['boleta','Boleta']].map(([k,t])=>`<button type="button" data-a="fact-tipo" data-k="${k}" aria-pressed="${docFact.tipo===k}">${t}</button>`).join('')}</div>${docFact.tipo==='factura'&&!c.rut?'<span class="xs muted">Ojo: este cliente no tiene RUT cargado.</span>':''}</div>
     <div class="field"><label for="fact-folio">N° de ${docFact.tipo} (folio)</label><input class="input" id="fact-folio" inputmode="numeric" autocomplete="off" value="${esc(docFact.folio)}" placeholder="Ej: 23369313"></div>
+    ${fechaLocal(p.fecha)!==hoy()?`<label class="check" style="align-items:flex-start"><input type="checkbox" id="fact-hoy" ${docFact.hoy!==false?'checked':''}><span><b>Contar como venta de hoy</b><br><span class="xs muted">Como en ICB, la venta cuenta el día que se factura: el cliente queda como «Compró» hoy y suma a las ventas, efectividad y cierre de hoy. El pedido del ${fechaDMA(fechaLocal(p.fecha))} deja de contar ese día. No mueve stock (ya se entregó).</span></span></label>`:''}
     <div class="row"><button class="btn primary" type="button" data-a="fact-registrar" data-id="${esc(p.id)}">Registrar ${docFact.tipo}</button></div></section>`;
   }
   const f = p.facturado;
   return `<section class="card"><div class="row between"><h2>Documento</h2><span class="pill ok">${esc(docNom(p))}${p.dte?.folio?' N° '+esc(p.dte.folio):''}</span></div>
-    <p class="small muted">${f?'Registrada el '+fechaHoraCorta(f.fecha)+(vend(f.por)?' por '+esc(vend(f.por).nombre):'')+' (estaba pendiente de facturar).':'Emitida al momento de la venta.'}${dteOficial(p)?' Datos leídos del PDF del SII.':''}</p>
+    <p class="small muted">${f?'Registrada el '+fechaHoraCorta(f.fecha)+(vend(f.por)?' por '+esc(vend(f.por).nombre):'')+' (estaba pendiente de facturar).'+(p.fechaPedido?' Pedido tomado y entregado el '+fechaHoraCorta(p.fechaPedido)+'; cuenta como venta del día de la factura.':''):'Emitida al momento de la venta.'}${dteOficial(p)?' Datos leídos del PDF del SII.':''}</p>
     ${f&&!dteOficial(p)?`<div class="row"><button class="btn sm" type="button" data-a="fact-deshacer" data-id="${esc(p.id)}">Volver a pendiente</button></div>`:''}</section>`;
 }
 const impresoraChip = () => `<span class="pill ${BLE.dev?'ok':'neutral'}">${BLE.dev?'Impresora: '+esc(DB.impresora.nombre||'conectada'):'Impresora sin conectar'}</span>`;
@@ -7330,7 +7331,7 @@ document.addEventListener('click', async e=>{
     case 'entrega-pend': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; p.entrega = {estado:'pendiente', prometida:'', por:DB.actual}; guardar(); render(); toast('Pedido vuelve a pendiente de entrega.'); break; }
     case 'doc-ent': docEnt = el.dataset.v; render(); break;
     case 'doc-tipo': docTipo = el.dataset.v; docSel = null; if (docTipo==='pendiente') docRango = 'todo'; if (vistaActual()!=='documentos') irA('documentos'); else render(); break;
-    case 'fact-tipo': docFact.tipo = el.dataset.k; docFact.folio = $('#fact-folio')?.value||docFact.folio; render(); break;
+    case 'fact-tipo': docFact.tipo = el.dataset.k; docFact.folio = $('#fact-folio')?.value||docFact.folio; if ($('#fact-hoy')) docFact.hoy = $('#fact-hoy').checked; render(); break;
     case 'fact-registrar': {
       const p = DB.pedidos.find(x=>x.id===id); if (!p || p.doc!=='pendiente') break;
       const folio = String($('#fact-folio')?.value||'').replace(/[^\dA-Za-z-]/g,'').trim(); docFact.folio = folio;
@@ -7339,12 +7340,21 @@ document.addEventListener('click', async e=>{
       if (rep2){ toast('La '+docFact.tipo+' N° '+folio+' ya está registrada en otro pedido ('+(cli(rep2.clienteId)?.nombre||'')+'). Revisa el número.', 6000); break; }
       const snap = q => ({total:q.total, pago:q.pago, doc:q.doc, items:q.items.map(l=>({sku:l.sku,desc:l.desc,cant:l.cant,modo:l.modo}))});
       const antes = snap(p); p.doc = docFact.tipo; p.dte = {folio, manual:true}; p.facturado = {fecha:new Date().toISOString(), por:DB.actual};
+      if (fechaLocal(p.fecha)!==hoy() && ($('#fact-hoy') ? $('#fact-hoy').checked : true)){
+        /* 2.91: la venta pasa al día de la factura (como en ICB) */
+        const dAnt = fechaLocal(p.fecha), vAnt = DB.visitas[dAnt]?.[p.clienteId];
+        p.fechaPedido = p.fecha; p.fecha = p.facturado.fecha;
+        if (vAnt && (vAnt.pedidoId===p.id || !vAnt.pedidoId) && vAnt.estado==='venta' && !DB.pedidos.some(x=>x.id!==p.id && vigente(x) && !x.anterior && x.clienteId===p.clienteId && fechaLocal(x.fecha)===dAnt)){ p.visitaOrig = {dia:dAnt, v:vAnt}; delete DB.visitas[dAnt][p.clienteId]; }
+        const vh = visitasHoy()[p.clienteId]; if (!vh || vh.estado!=='venta') visitasHoy()[p.clienteId] = {estado:'venta', hora:p.fecha, pedidoId:p.id, facturado:true};
+      }
       (p.ediciones ||= []).push({fecha:p.facturado.fecha, por:DB.actual, antes, despues:snap(p), nota:'Se registró '+docNom(p)+' N° '+folio});
       guardar(); docFact = {tipo:'factura', folio:''}; render(); toast(docNom(p)+' N° '+folio+' registrada.'); break; }
     case 'fact-deshacer': {
       const p = DB.pedidos.find(x=>x.id===id); if (!p || !p.facturado) break;
       const snap = q => ({total:q.total, pago:q.pago, doc:q.doc, items:q.items.map(l=>({sku:l.sku,desc:l.desc,cant:l.cant,modo:l.modo}))});
       const antes = snap(p), fol = p.dte?.folio; p.doc = 'pendiente'; delete p.dte; delete p.facturado;
+      if (p.fechaPedido){ const dF = fechaLocal(p.fecha), vf = DB.visitas[dF]?.[p.clienteId]; if (vf && vf.estado==='venta' && !DB.pedidos.some(x=>x.id!==p.id && vigente(x) && !x.anterior && x.clienteId===p.clienteId && fechaLocal(x.fecha)===dF)) delete DB.visitas[dF][p.clienteId];
+        p.fecha = p.fechaPedido; delete p.fechaPedido; if (p.visitaOrig){ (DB.visitas[p.visitaOrig.dia] ||= {})[p.clienteId] = p.visitaOrig.v; delete p.visitaOrig; } }
       (p.ediciones ||= []).push({fecha:new Date().toISOString(), por:DB.actual, antes, despues:snap(p), nota:'Se quitó el N° '+(fol||'')+'; vuelve a pendiente de facturar'});
       guardar(); render(); toast('Vuelve a pendiente de facturar.'); break; }
     case 'ped-edit-cancelar': { const eid = carro && carro.editId; carroNuevo(); if (eid){ docSel = eid; docAbrir = true; irA('documentos'); } else render(); toast('Edición cancelada. El pedido no cambió.'); break; }
