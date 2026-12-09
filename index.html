@@ -999,7 +999,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.85.0';
+const VERSION = '2.86.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3666,6 +3666,7 @@ function leerTraspaso(txt){
 }
 function urlWaTraspaso(t){ const v = vend(t.destinoId); const f = v?.fono && esCelular(v.fono) ? fonoDig(v.fono) : ''; return 'https://wa.me/'+f+'?text='+encodeURIComponent(textoTraspaso(t)); }
 function trDestino(){
+  if (trSt.destino==='__self'){ const o = vend(trOri())||yo(); return o ? {id:'', nombre:o.nombre, ruta:o.ruta||'', rut:o.rut||'', mismo:true} : null; }
   if (trSt.destino==='__ext'){ const e = trSt.ext||{}; const nombre = String(e.nombre||'').trim(); if (!nombre) return null; return {id:'', nombre, ruta:String(e.ruta||'').trim().toUpperCase(), rut:String(e.rut||'').trim()}; }
   const d = vend(trSt.destino); return d ? {id:d.id, nombre:d.nombre, ruta:d.ruta||'', rut:d.rut||''} : null;
 }
@@ -3710,7 +3711,7 @@ function recibirPegado(txt){
   const o = leerTraspaso(txt), u = yo();
   if (!o) return {error:'No reconocí el traspaso. Pega el mensaje completo, desde «TRASPASO N°» hasta el final.'};
   if (!o.i.length) return {error:'El mensaje no trae productos (faltan las líneas SKU y Cantidad).'};
-  const ya = trLista().find(t=>t.id===o.id || (t.nro===o.n && norm(t.origen?.ruta)===norm(o.o?.ruta)));
+  const ya = trLista().find(t=>t.id===o.id || (t.nro===o.n && norm(t.origen?.ruta)===norm(o.o?.ruta) && (t.externo || t.destinoId===DB.actual)));
   if (ya){ if (ya.estado==='enviado' && ya.destinoId===DB.actual){ cerrarTraspaso(ya,'recibido'); return {ok:ya}; } return {error:'Este traspaso ('+o.n+') ya estaba registrado como '+TR_EST[ya.estado][1].toLowerCase()+'.'}; }
   if (o.d?.ruta && u.ruta && norm(o.d.ruta)!==norm(u.ruta) && !esAdmin()) return {error:'Este traspaso es para la ruta '+o.d.ruta+', no para la tuya ('+u.ruta+').'};
   const items = [], no = [];
@@ -3727,14 +3728,15 @@ const trAdmOri = () => esAdmin() && !trEdTr();
 function trPares(otros){
   const ori = trOri(), act = DB.vendedores.filter(v=>v.activo!==false);
   const fuentes = trAdmOri() ? act : act.filter(v=>v.id===ori);
-  const pares = []; fuentes.forEach(o=>act.forEach(d=>{ if (o.id!==d.id) pares.push([o,d]); }));
+  const pares = []; fuentes.forEach(o=>{ pares.push([o,null]); act.forEach(d=>{ if (o.id!==d.id) pares.push([o,d]); }); });
   const val = trSt.destino && trSt.destino!=='__ext' ? ori+'|'+trSt.destino : '';
+  const opPar = ([o,d]) => d ? [o.id+'|'+d.id, (o.ruta||o.nombre)+' → '+(d.ruta||d.nombre)+'  ('+o.nombre+' → '+d.nombre+')'] : [o.id+'|__self', (o.ruta||o.nombre)+' → '+(o.ruta||o.nombre)+'  (misma ruta, otro teléfono o camión)'];
   const nm = v => (v.ruta?v.ruta+' ':'')+'· '+v.nombre;
-  return `<div class="field"><label for="tr-par">Traspaso rápido (par de rutas)</label><select class="input" id="tr-par"><option value="">— Seleccionar par de rutas —</option>${pares.map(([o,d])=>`<option value="${esc(o.id+'|'+d.id)}" ${val===o.id+'|'+d.id?'selected':''}>${esc(o.ruta||o.nombre)} → ${esc(d.ruta||d.nombre)}  (${esc(o.nombre)} → ${esc(d.nombre)})</option>`).join('')}</select></div>
+  return `<div class="field"><label for="tr-par">Traspaso rápido (par de rutas)</label><select class="input" id="tr-par"><option value="">— Seleccionar par de rutas —</option>${pares.map(pp=>{ const [v,t] = opPar(pp); return `<option value="${esc(v)}" ${val===v?'selected':''}>${esc(t)}</option>`; }).join('')}</select></div>
   <div class="tr-od">
     <div class="field"><label for="tr-qo">Origen (quién realiza)</label><input class="input" id="tr-qo" type="search" autocomplete="off" ${trAdmOri()?'':'readonly'} value="${esc(trSt.qo!=null?trSt.qo:((vend(ori)||{}).nombre||''))}" placeholder="Buscar gestor origen…"><div class="tr-sug" id="tr-sug-o">${trSug('o')}</div></div>
     ${trAdmOri()?`<button type="button" class="btn sm tr-inv" data-a="tr-inv" aria-label="Invertir origen y destino" title="Invertir">⇄</button>`:''}
-    <div class="field"><label for="tr-qd">Destino (quién recibe)</label><input class="input" id="tr-qd" type="search" autocomplete="off" value="${esc(trSt.qd!=null?trSt.qd:(trSt.destino==='__ext'?((trSt.ext||{}).nombre||''):((vend(trSt.destino)||{}).nombre||'')))}" placeholder="Buscar gestor destino…"><div class="tr-sug" id="tr-sug-d">${trSug('d')}</div></div>
+    <div class="field"><label for="tr-qd">Destino (quién recibe)</label><input class="input" id="tr-qd" type="search" autocomplete="off" value="${esc(trSt.qd!=null?trSt.qd:(trSt.destino==='__ext'?((trSt.ext||{}).nombre||''):trSt.destino==='__self'?((vend(ori)||{}).nombre||'')+' (misma ruta)':((vend(trSt.destino)||{}).nombre||'')))}" placeholder="Buscar gestor destino…"><div class="tr-sug" id="tr-sug-d">${trSug('d')}</div></div>
   </div>`;
 }
 function trSug(k){
@@ -3745,6 +3747,7 @@ function trSug(k){
   if (q && (vend(sel) && norm(vend(sel).nombre)===q)) return '';
   let L = DB.vendedores.filter(v=>v.activo!==false && v.id!==(k==='o'?trSt.destino:ori) && (!q || norm(v.nombre+' '+(v.ruta||'')).includes(q)));
   const items = L.slice(0,8).map(v=>`<button type="button" class="tr-op" data-a="tr-pick" data-k="${k}" data-id="${esc(v.id)}"><b>${esc(v.nombre)}</b><span class="xs muted">Ruta ${esc(v.ruta||'—')}</span></button>`);
+  if (k==='d'){ const ov = vend(ori); if (ov) items.push(`<button type="button" class="tr-op" data-a="tr-pick" data-k="d" data-id="__self"><b>🔁 Misma ruta ${esc(ov.ruta||'')} (otro teléfono o camión)</b><span class="xs muted">Se envía por WhatsApp y se recibe pegando el mensaje</span></button>`); }
   if (k==='d') items.push(`<button type="button" class="tr-op" data-a="tr-pick" data-k="d" data-id="__ext"><b>➕ Otro vendedor (no está en esta app)</b><span class="xs muted">Escribe nombre y ruta</span></button>`);
   return items.join('') || '<div class="xs muted" style="padding:8px">Sin resultados.</div>';
 }
@@ -3758,6 +3761,7 @@ function trCuatro(ted){
   let d;
   if (rec) d = {nombre:ted.destino.nombre, ruta:ted.destino.ruta};
   else if (trSt.destino==='__ext') d = {nombre:(trSt.ext||{}).nombre, ruta:(trSt.ext||{}).ruta};
+  else if (trSt.destino==='__self') d = {nombre:(o.nombre||'')+' (otro teléfono)', ruta:o.ruta};
   else d = vend(trSt.destino) || {};
   const f = (t,v,c) => `<div class="tr-ficha ${c||''}"><span>${t}</span><b>${esc(v||'—')}</b></div>`;
   return `<div class="tr-4">${f('Ruta origen',o.ruta)}${f('Gestor origen',o.nombre)}${f('Ruta destino',d.ruta,'d')}${f('Gestor destino',d.nombre,'d')}</div>`;
@@ -3792,6 +3796,7 @@ function vTraspasos(){
     cuerpo = `${ted?`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><h2>Editando ${esc(ted.nro)}</h2><p class="xs muted" style="margin:2px 0 0">Cambia productos, cantidades, destino, motivo o nota. El número del traspaso se mantiene.</p></div><button class="btn sm" type="button" data-a="tr-ed-cancel">Cancelar edición</button></div></section>`:''}<section class="card"><h2>1. Origen y destino</h2>
       ${ted&&ted.estado==='recibido'?`<p class="notice small">Ya fue recibido por <b>${esc(ted.destino.nombre)}</b>: el destino no se puede cambiar. Al guardar se ajusta el stock de ambos.</p>`:trPares(otros)}
       ${trCuatro(ted)}
+      ${trSt.destino==='__self'&&!ted?`<p class="notice small">Traspaso dentro de la misma ruta: el stock sale de este teléfono al confirmar. Envía el mensaje por WhatsApp y, en el otro teléfono, pégalo en <b>Recibir</b> para sumarlo.</p>`:''}
       ${trDirectoOpc(ted)}
       ${trSt.destino==='__ext'?`<div class="form-grid"><div class="field" style="grid-column:1/-1"><label for="tr-ext-n">Nombre del vendedor que recibe</label><input class="input" id="tr-ext-n" value="${esc((trSt.ext||{}).nombre||'')}" placeholder="Ej.: Matías Montt"></div><div class="field"><label for="tr-ext-r">Ruta</label><input class="input" id="tr-ext-r" autocapitalize="characters" value="${esc((trSt.ext||{}).ruta||'')}" placeholder="C91"></div><div class="field"><label for="tr-ext-u">RUT (opcional)</label><input class="input" id="tr-ext-u" value="${esc((trSt.ext||{}).rut||'')}" placeholder="12.345.678-9"></div></div><p class="xs muted">Sale de ${esc((vend(trOri())||{}).nombre||'tu')} camión y queda registrado. Envíale el mensaje por WhatsApp para que lo reciba en su app.</p>`:''}
       <div class="field"><label for="tr-motivo">Motivo</label><select class="input" id="tr-motivo">${TR_MOTIVOS.map(m=>`<option ${m===trSt.motivo?'selected':''}>${m}</option>`).join('')}</select></div>
@@ -6930,7 +6935,7 @@ document.addEventListener('click', async e=>{
       if (k==='o'){ if (!trAdmOri()) break; trSt.origen = id; trSt.items = {}; if (trSt.destino===id) trSt.destino=''; trSt.qo = null; trSt.qd = null; }
       else { trSt.destino = id; trSt.qd = null; if (id==='__ext') trSt.ext = trSt.ext||{}; }
       render(); break; }
-    case 'tr-inv': { const d = trSt.destino; if (!trAdmOri() || !d || d==='__ext') { toast('Elige primero un destino de la lista.'); break; } const o = trOri(); trSt.origen = d; trSt.destino = o; trSt.items = {}; trSt.qo = null; trSt.qd = null; render(); toast('Origen y destino invertidos.'); break; }
+    case 'tr-inv': { const d = trSt.destino; if (!trAdmOri() || !d || d==='__ext' || d==='__self') { toast('Elige primero un destino de la lista.'); break; } const o = trOri(); trSt.origen = d; trSt.destino = o; trSt.items = {}; trSt.qo = null; trSt.qd = null; render(); toast('Origen y destino invertidos.'); break; }
     case 'tr-ed-cancel': trSt = {tab:'historial', destino:'', q:'', items:{}, nota:'', motivo:TR_MOTIVOS[0], ultimo:null}; render(); toast('Edición cancelada. No se cambió nada.'); break;
     case 'tr-recibir': { const t = trLista().find(x=>x.id===id); if (t){ cerrarTraspaso(t,'recibido'); render(); toast('Recepción confirmada: el stock ya está en el camión de '+(vend(t.destinoId)?.nombre||'quien recibe')+'.', 5000); } break; }
     case 'tr-rechazar': { const t = trLista().find(x=>x.id===id); if (t){ cerrarTraspaso(t,'rechazado'); render(); toast('Traspaso rechazado. El stock vuelve a quien lo envió.', 5000); } break; }
