@@ -999,7 +999,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.84.1';
+const VERSION = '2.85.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3695,8 +3695,9 @@ function enviarTraspaso(){
   const t = {id:uid(), nro:'TR-'+ymd+'-'+String(DB.seqTr).padStart(4,'0'), fecha:ahora.toISOString(), origenId:oid, origen:{nombre:u.nombre, ruta:u.ruta||'', rut:u.rut||''}, destinoId:d.id, destino:{nombre:d.nombre, ruta:d.ruta, rut:d.rut}, items:its, ajuste:!!(trSt.ajuste&&esAdmin()), motivo:trSt.motivo||TR_MOTIVOS[0], nota:String(trSt.nota||'').trim(), estado:'enviado'};
   trMover(t, its, 1, d.id ? 'a '+d.nombre : 'a '+d.nombre+' (otro teléfono)');
   trLista().push(t); guardar();
+  const directo = trDirecto(); if (directo) cerrarTraspaso(t,'recibido');
   trSt = {tab:'historial', destino:'', q:'', items:{}, nota:'', motivo:TR_MOTIVOS[0], ultimo:t.id};
-  render(); toast('Traspaso '+t.nro+' registrado. Envíalo por WhatsApp a '+d.nombre+'.', 6000);
+  render(); toast(directo ? 'Traspaso '+t.nro+' listo: el stock ya pasó de '+(u.ruta||u.nombre)+' a '+(d.ruta||d.nombre)+'.' : 'Traspaso '+t.nro+' registrado. Envíalo por WhatsApp a '+d.nombre+'.', 6000);
 }
 function cerrarTraspaso(t, estado){
   if (t.estado!=='enviado') return;
@@ -3747,6 +3748,11 @@ function trSug(k){
   if (k==='d') items.push(`<button type="button" class="tr-op" data-a="tr-pick" data-k="d" data-id="__ext"><b>➕ Otro vendedor (no está en esta app)</b><span class="xs muted">Escribe nombre y ruta</span></button>`);
   return items.join('') || '<div class="xs muted" style="padding:8px">Sin resultados.</div>';
 }
+const trDirecto = () => esAdmin() && !trEdTr() && trSt.destino && trSt.destino!=='__ext' && trLocal(trSt.destino) && trLocal(trOri()) && trSt.directo!==false;
+function trDirectoOpc(ted){
+  if (ted || !(esAdmin() && trSt.destino && trSt.destino!=='__ext' && trLocal(trSt.destino) && trLocal(trOri()))) return '';
+  return `<label class="row" style="gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="tr-directo" ${trSt.directo!==false?'checked':''} style="margin-top:3px"><span class="small"><b>Pasar el stock de inmediato</b> · las dos rutas están en esta app, así que no hace falta WhatsApp ni confirmar la recepción: el stock sale de ${esc((vend(trOri())||{}).ruta||'origen')} y entra a ${esc((vend(trSt.destino)||{}).ruta||'destino')} al confirmar.</span></label>`;
+}
 function trCuatro(ted){
   const o = vend(trOri()) || yo() || {}, rec = ted && ted.estado==='recibido';
   let d;
@@ -3786,6 +3792,7 @@ function vTraspasos(){
     cuerpo = `${ted?`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><h2>Editando ${esc(ted.nro)}</h2><p class="xs muted" style="margin:2px 0 0">Cambia productos, cantidades, destino, motivo o nota. El número del traspaso se mantiene.</p></div><button class="btn sm" type="button" data-a="tr-ed-cancel">Cancelar edición</button></div></section>`:''}<section class="card"><h2>1. Origen y destino</h2>
       ${ted&&ted.estado==='recibido'?`<p class="notice small">Ya fue recibido por <b>${esc(ted.destino.nombre)}</b>: el destino no se puede cambiar. Al guardar se ajusta el stock de ambos.</p>`:trPares(otros)}
       ${trCuatro(ted)}
+      ${trDirectoOpc(ted)}
       ${trSt.destino==='__ext'?`<div class="form-grid"><div class="field" style="grid-column:1/-1"><label for="tr-ext-n">Nombre del vendedor que recibe</label><input class="input" id="tr-ext-n" value="${esc((trSt.ext||{}).nombre||'')}" placeholder="Ej.: Matías Montt"></div><div class="field"><label for="tr-ext-r">Ruta</label><input class="input" id="tr-ext-r" autocapitalize="characters" value="${esc((trSt.ext||{}).ruta||'')}" placeholder="C91"></div><div class="field"><label for="tr-ext-u">RUT (opcional)</label><input class="input" id="tr-ext-u" value="${esc((trSt.ext||{}).rut||'')}" placeholder="12.345.678-9"></div></div><p class="xs muted">Sale de ${esc((vend(trOri())||{}).nombre||'tu')} camión y queda registrado. Envíale el mensaje por WhatsApp para que lo reciba en su app.</p>`:''}
       <div class="field"><label for="tr-motivo">Motivo</label><select class="input" id="tr-motivo">${TR_MOTIVOS.map(m=>`<option ${m===trSt.motivo?'selected':''}>${m}</option>`).join('')}</select></div>
       <div class="field"><label for="tr-nota">Nota (opcional)</label><input class="input" id="tr-nota" value="${esc(trSt.nota)}" placeholder="Ej.: préstamo para cliente de la C88"></div></section>
@@ -3799,7 +3806,7 @@ function vTraspasos(){
     </section>
     <section class="card"><h2>3. Confirmar</h2>
       ${sel.length?`<ul class="small" style="margin:0 0 8px;padding-left:18px">${sel.map(([sku,x])=>{ const p = prod(sku); return `<li>${esc(p.desc)} <span class="muted">(SKU ${esc(sku)})</span> · <b>${x.cant.toLocaleString('es-CL')} un</b></li>`; }).join('')}</ul><p class="small"><b>Total: ${sel.reduce((a,[,x])=>a+x.cant,0).toLocaleString('es-CL')} unidades</b> en ${plural(sel.length,'producto')}</p>`:'<p class="small muted">Aún no agregas productos.</p>'}
-      <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.'}</p>
+      <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):(trDirecto()?'Al confirmar, el stock sale de '+esc((vend(trOri())||{}).ruta||'origen')+' y entra de inmediato a '+esc((vend(trSt.destino)||{}).ruta||'destino')+'.':'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.')}</p>
       <button class="btn primary block" type="button" data-a="tr-enviar" ${sel.length&&(trSt.destino&&(trSt.destino!=='__ext'||String((trSt.ext||{}).nombre||'').trim()))?'':'disabled'}>${ted?'Guardar cambios':'Confirmar traspaso'}</button></section>`;
   } else if (trSt.tab==='recibir'){
     cuerpo = `${pend.length?`<section class="card"><h2>Por recibir en este teléfono</h2><ul class="cob-lista">${pend.map(filaTraspaso).join('')}</ul></section>`:''}
@@ -7450,6 +7457,7 @@ document.addEventListener('change', e=>{
   }
   if (e.target.id==='meta-cob'){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))); if (v>=1 && v<=100){ DB.metaCobPct = v; guardar(); render(); } else toast('Escribe un porcentaje entre 1 y 100.'); return; }
   if (e.target.id==='tr-ajuste'){ trSt.ajuste = e.target.checked; render(); }
+  if (e.target.id==='tr-directo'){ trSt.directo = e.target.checked; render(); }
   if (e.target.id==='tr-dest'){ trSt.destino = e.target.value; render(); }
   if (e.target.id==='tr-par'){ const [o,d] = e.target.value.split('|'); if (o && d){ if (o!==trOri() && trAdmOri()){ trSt.origen = o; trSt.items = {}; } trSt.destino = d; trSt.qo = null; trSt.qd = null; render(); } }
   if (e.target.dataset && e.target.dataset.trq){ const sku = e.target.dataset.trq, it = trSt.items[sku] || (trSt.items[sku] = {cant:0}); it.cant = Math.max(0, Math.floor(Number(e.target.value)||0)); render(); }
