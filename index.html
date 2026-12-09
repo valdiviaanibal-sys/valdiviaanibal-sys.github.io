@@ -826,6 +826,46 @@ html,body{overflow-x:clip}
 /* ===== 2.48: traspaso: quién realiza y quién recibe ===== */
 .tr-quien{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--bg))}
 .tr-quien>div{display:flex;flex-direction:column;min-width:0}.tr-quien b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-quien .xs{font-size:12px}.tr-fl{font-size:18px;color:var(--soft)}
+/* 2.89: traspasos con identidad propia (morado), color por estado y por ruta */
+.trx-h{background:#3C3489;color:#EEEDFE;border-radius:16px;padding:16px;display:grid;gap:12px}
+.trx-h h1{color:#fff;margin:0;font-size:1.35rem;display:flex;align-items:center;gap:8px}
+.trx-h p{margin:0;color:#CECBF6;font-size:.82rem}
+.trx-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trx-k div{background:#534AB7;border-radius:10px;padding:8px 10px;min-width:0}
+.trx-k span{display:block;font-size:.72rem;color:#CECBF6}
+.trx-k b{font-size:1.35rem;color:#fff}
+.trx-k b.am{color:#FAC775}
+.trx-k small{font-size:.72rem;color:#CECBF6;font-weight:400}
+.trx-draft{border:2px dashed #7F77DD;background:color-mix(in srgb,#7F77DD 14%,transparent);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.trx-draft .row{flex-wrap:wrap}
+.trx-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:7px;background:#534AB7;color:#fff;letter-spacing:.02em}
+.trr{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--h) 16%,transparent);color:color-mix(in srgb,var(--h) 72%,#000)}
+:root[data-theme="dark"] .trr{color:color-mix(in srgb,var(--h) 55%,#fff);background:color-mix(in srgb,var(--h) 28%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .trr{color:color-mix(in srgb,var(--h) 55%,#fff);background:color-mix(in srgb,var(--h) 28%,transparent)}}
+.trx-ruta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.trx-ruta .fl{color:#7F77DD;font-weight:700}
+.trx-grp{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 6px}
+.trx-c{list-style:none;border:1px solid var(--line);border-left:6px solid var(--e);border-radius:4px 14px 14px 4px;background:var(--surface);padding:12px 14px;display:grid;gap:8px}
+.trx-c.off{background:color-mix(in srgb,var(--e) 8%,transparent)}
+.trx-c.off .trx-nro{text-decoration:line-through;color:var(--muted)}
+.trx-c.nuevo{box-shadow:0 0 0 2px #7F77DD}
+.trx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.trx-nro{font-weight:800}
+.trx-est{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--e) 18%,transparent);color:color-mix(in srgb,var(--e) 70%,#000)}
+:root[data-theme="dark"] .trx-est{color:color-mix(in srgb,var(--e) 55%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sol"]) .trx-est{color:color-mix(in srgb,var(--e) 55%,#fff)}}
+.trx-fotos{display:flex;gap:5px;flex-wrap:wrap}
+.trx-fotos img,.trx-fotos span{width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#fff}
+.trx-fotos span{display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--muted);background:var(--bg)}
+.trx-tl{display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;color:var(--muted)}
+.trx-tl i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.trx-tl .ok{color:color-mix(in srgb,var(--e) 75%,#000)}
+:root[data-theme="dark"] .trx-tl .ok{color:color-mix(in srgb,var(--e) 55%,#fff)}
+.trx-tl i.ok{background:var(--e)}
+.trx-c details summary{cursor:pointer;font-size:.82rem;font-weight:600;color:var(--accent-ink,var(--accent))}
+.trx-c details .tr-its{margin-top:8px}
+.trx-meta{font-size:.78rem;color:var(--muted)}
+
 /* 2.88: fotos en traspasos */
 .tr-pr{flex-wrap:nowrap;gap:10px;align-items:center}
 .tr-its{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
@@ -1006,7 +1046,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.88.0';
+const VERSION = '2.89.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3626,6 +3666,39 @@ function trMover(t, items, signo, nota){
     if (trLocal(t.origenId)) movStock(t.origenId, x.sku, signo>0?'traspaso-salida':'traspaso-edicion', -u, 0, t.id, nota);
     if (trLocal(t.destinoId)) movStock(t.destinoId, x.sku, signo>0?'traspaso-entrada':'traspaso-edicion', t.estado==='recibido'?u:0, t.estado==='recibido'?0:u, t.id, nota); });
 }
+const TR_COLOR = {enviado:'#EF9F27', recibido:'#12a150', rechazado:'#9a988f', anulado:'#9a988f'};
+const TR_RUTA_FIJO = {C88:'#D85A30', C89:'#2563EB', C90:'#0F9F78'}, TR_RUTA_PAL = ['#D4537E','#B45309','#0891B2','#65A30D','#DC2626','#0E7490','#A16207','#BE185D'];
+function trColorRuta(r){ r = String(r||'').toUpperCase().trim(); if (TR_RUTA_FIJO[r]) return TR_RUTA_FIJO[r]; let h = 0; for (const c of r) h = (h*31 + c.charCodeAt(0))>>>0; return TR_RUTA_PAL[h % TR_RUTA_PAL.length]; }
+const trChip = r => `<span class="trr" style="--h:${trColorRuta(r)}">${esc(r||'—')}</span>`;
+const trRutaHtml = (o,d) => `<div class="trx-ruta">${trChip(o)}<span class="fl" aria-label="hacia">→</span>${trChip(d)}</div>`;
+const trVisibles = () => trLista().filter(t=>esAdmin() || t.origenId===DB.actual || t.destinoId===DB.actual);
+const trEsNuevo = t => t.id===trSt.ultimo || (t.estado!=='anulado' && t.estado!=='rechazado' && t.origenId===DB.actual && Date.now()-new Date(t.fecha).getTime() < 3600e3);
+function trFotos(t){
+  if (!verFotos()) return '';
+  const con = t.items.filter(x=>FP[x.sku]); if (!con.length) return '';
+  return `<div class="trx-fotos">${con.slice(0,5).map(x=>`<img src="${FP[x.sku]}" alt="${esc(x.desc)}" title="${esc(x.desc)}" loading="lazy">`).join('')}${t.items.length>5?`<span>+${t.items.length-5}</span>`:''}</div>`;
+}
+function trLinea(t){
+  const off = t.estado==='anulado' || t.estado==='rechazado', rec = t.estado==='recibido';
+  const paso = (ok,ic,txt) => `<span class="${ok?'ok':''}">${ic} ${txt}</span>`;
+  if (off) return `<div class="trx-tl">${paso(true,'✓','Creado')}<i class="ok"></i>${paso(true,'✕',t.estado==='anulado'?'Anulado':'Rechazado')}</div>`;
+  return `<div class="trx-tl">${paso(true,'✓','Creado')}<i class="ok"></i>${paso(true,'✓','Enviado')}<i class="${rec?'ok':''}"></i>${paso(rec, rec?'✓':'◷', rec?'Recibido':'Por recibir')}</div>`;
+}
+function trResumen(){
+  const L = trVisibles().filter(t=>t.estado!=='anulado' && t.estado!=='rechazado'), h = hoy(), m = h.slice(0,7);
+  const hoyL = L.filter(t=>fechaLocal(t.fecha)===h), pend = trLista().filter(t=>t.estado==='enviado' && (t.destinoId===DB.actual || (esAdmin() && trLocal(t.destinoId)))).length;
+  const uds = hoyL.reduce((a,t)=>a+t.items.reduce((b,x)=>b+x.uds,0),0);
+  return `<div class="trx-k"><div><span>Por recibir</span><b class="${pend?'am':''}">${pend}</b></div><div><span>Hoy</span><b>${hoyL.length} <small>${uds.toLocaleString('es-CL')} un</small></b></div><div><span>Este mes</span><b>${L.filter(t=>fechaLocal(t.fecha).slice(0,7)===m).length}</b></div></div>`;
+}
+function trBorrador(){
+  if (trEdTr()) return '';
+  const sel = Object.entries(trSt.items).filter(([,x])=>x.cant>0); if (!sel.length) return '';
+  const o = vend(trOri())||yo()||{}, d = trSt.destino==='__self' ? {ruta:o.ruta} : trSt.destino==='__ext' ? (trSt.ext||{}) : (vend(trSt.destino)||{});
+  const uds = sel.reduce((a,[,x])=>a+x.cant,0);
+  return `<section class="trx-draft" aria-label="Traspaso en preparación"><div class="row between"><span class="trx-tag">EN PREPARACIÓN · AÚN NO CONFIRMADO</span><span class="small"><b>${plural(sel.length,'producto')} · ${uds.toLocaleString('es-CL')} un</b></span></div>
+    ${trRutaHtml(o.ruta, d.ruta||'?')}
+    <div class="row">${trSt.tab!=='nuevo'?`<button class="btn sm primary" type="button" data-a="tr-tab" data-v="nuevo">Continuar</button>`:''}<button class="btn sm ghost" type="button" data-a="tr-descartar">Descartar</button></div></section>`;
+}
 const trPend = () => trLista().filter(t=>t.estado==='enviado' && t.destinoId===DB.actual);
 const TR_EST = {enviado:['warn','Por recibir'], recibido:['ok','Recibido'], rechazado:['neutral','Rechazado'], anulado:['neutral','Anulado']};
 function codigoTraspaso(t){
@@ -3774,14 +3847,18 @@ function trCuatro(ted){
   return `<div class="tr-4">${f('Ruta origen',o.ruta)}${f('Gestor origen',o.nombre)}${f('Ruta destino',d.ruta,'d')}${f('Gestor destino',d.nombre,'d')}</div>`;
 }
 function filaTraspaso(t){
-  const [cls, lbl] = TR_EST[t.estado], sale = t.origenId===DB.actual || (esAdmin() && trLocal(t.origenId)), uds = t.items.reduce((a,x)=>a+x.uds,0);
-  return `<li class="cbz">
-    <div class="row between"><div style="min-width:0"><b>${esc(t.nro)}</b> <span class="pill ${cls}">${lbl}</span>${t.ajuste?' <span class="pill warn">Ajuste</span>':''}<div class="xs muted">${fechaHoraCorta(t.fecha)}</div>
-      <div class="tr-quien"><div><span class="xs muted">Realiza</span><b>${esc(t.origen.nombre||'—')}</b><span class="xs">Ruta ${esc(t.origen.ruta||'—')}</span></div><span class="tr-fl" aria-hidden="true">→</span><div><span class="xs muted">Recibe</span><b>${esc(t.destino.nombre||'—')}</b><span class="xs">Ruta ${esc(t.destino.ruta||'—')}</span></div></div>
-      ${t.estado==='recibido'&&t.fin?`<div class="xs muted">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:''}</div><span class="num">${uds.toLocaleString('es-CL')} un</span></div>
-    <ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)}</span></span><b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul>
-    ${t.editado?`<p class="xs"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
-    <div class="row">${sale&&!t.externo?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
+  const [, lbl] = TR_EST[t.estado], sale = t.origenId===DB.actual || (esAdmin() && trLocal(t.origenId)), uds = t.items.reduce((a,x)=>a+x.uds,0);
+  const off = t.estado==='anulado' || t.estado==='rechazado', nuevo = !off && trEsNuevo(t);
+  return `<li class="trx-c ${off?'off':''} ${nuevo?'nuevo':''}" style="--e:${TR_COLOR[t.estado]||'#9a988f'}">
+    <div class="trx-top"><div style="min-width:0"><span class="trx-nro">${esc(t.nro)}</span> ${nuevo?'<span class="trx-tag">NUEVO</span>':''}${t.ajuste?' <span class="pill warn">Ajuste</span>':''}</div><span class="trx-est">${lbl}</span></div>
+    ${trRutaHtml(t.origen.ruta, t.destino.ruta)}
+    <div class="trx-meta">${esc(t.origen.nombre||'—')} → ${esc(t.destino.nombre||'—')} · ${fechaHoraCorta(t.fecha)} · <b>${uds.toLocaleString('es-CL')} un</b> en ${plural(t.items.length,'producto')}</div>
+    ${trFotos(t)}
+    ${trLinea(t)}
+    ${t.estado==='recibido'&&t.fin?`<div class="trx-meta">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:off&&t.fin?`<div class="trx-meta">${lbl} ${fechaHoraCorta(t.fin.fecha)} · el stock volvió a ${esc(t.origen.nombre||'quien envió')}</div>`:''}
+    <details ${t.items.length<=3&&!off?'open':''}><summary>Ver ${t.items.length===1?'el producto':'los '+t.items.length+' productos'}</summary><ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)}</span></span><b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul></details>
+    ${t.editado?`<p class="xs" style="margin:0"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted" style="margin:0">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
+    <div class="row">${sale&&!t.externo&&!off?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
       ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
       ${trEditable(t)?`<button class="btn sm" type="button" data-a="tr-editar" data-id="${esc(t.id)}">${t.estado==='recibido'?'Corregir (administrador)':'Editar'}</button>`:''}
       ${t.estado==='enviado'&&sale&&!t.destinoId?`<button class="btn sm" type="button" data-a="tr-entregado" data-id="${esc(t.id)}">Marcar como recibido</button>`:''}
@@ -3821,15 +3898,18 @@ function vTraspasos(){
       <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):(trDirecto()?'Al confirmar, el stock sale de '+esc((vend(trOri())||{}).ruta||'origen')+' y entra de inmediato a '+esc((vend(trSt.destino)||{}).ruta||'destino')+'.':'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.')}</p>
       <button class="btn primary block" type="button" data-a="tr-enviar" ${sel.length&&(trSt.destino&&(trSt.destino!=='__ext'||String((trSt.ext||{}).nombre||'').trim()))?'':'disabled'}>${ted?'Guardar cambios':'Confirmar traspaso'}</button></section>`;
   } else if (trSt.tab==='recibir'){
-    cuerpo = `${pend.length?`<section class="card"><h2>Por recibir en este teléfono</h2><ul class="cob-lista">${pend.map(filaTraspaso).join('')}</ul></section>`:''}
+    cuerpo = `${pend.length?`<section><div class="trx-grp">Por recibir en este teléfono · ${pend.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${pend.map(filaTraspaso).join('')}</ul></section>`:''}
     <section class="card"><h2>Recibir traspaso por WhatsApp</h2><p class="small muted">Pega el mensaje completo que te envió el otro gestor, desde «TRASPASO N°» hasta el final.</p>
       <div class="field"><label for="tr-pegar">Mensaje</label><textarea class="input" id="tr-pegar" rows="4" placeholder="*TRASPASO N° TR-…* … *TOTAL UNIDADES: …*"></textarea></div>
       <button class="btn primary" type="button" data-a="tr-pegar">Revisar y recibir</button><div id="tr-prev"></div></section>`;
   } else {
-    const todos = trLista().filter(t=>esAdmin() || t.origenId===DB.actual || t.destinoId===DB.actual).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
-    cuerpo = `<section class="card">${todos.length?`<ul class="cob-lista">${todos.map(filaTraspaso).join('')}</ul>`:'<div class="empty"><h3>Sin traspasos</h3><p>Los traspasos que envíes o recibas aparecen aquí.</p></div>'}</section>`;
+    const todos = trVisibles().slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)), h = hoy();
+    const gH = todos.filter(t=>fechaLocal(t.fecha)===h), gA = todos.filter(t=>fechaLocal(t.fecha)!==h);
+    const grupo = (tit,L) => L.length ? `<div class="trx-grp">${tit} · ${L.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${L.map(filaTraspaso).join('')}</ul>` : '';
+    cuerpo = todos.length ? `<section>${grupo('Hoy',gH)}${grupo('Ayer y anteriores',gA)}</section>` : '<section class="card"><div class="empty"><h3>Sin traspasos</h3><p>Los traspasos que envíes o recibas aparecen aquí.</p></div></section>';
   }
-  return `<div><h1>Traspasos de stock</h1><p class="muted small">Pasa productos de tu camión a otro vendedor. Todo se traspasa en unidades. Para traspasar efectivo usa Caja → Transferencia de vendedor.</p></div>
+  return `<section class="trx-h"><div><h1><span aria-hidden="true">⇄</span> Traspasos de stock</h1><p>Pasa productos entre camiones, en unidades. El efectivo se traspasa en Caja → Transferencia de vendedor.</p></div>${trResumen()}</section>
+  ${trBorrador()}
   <div class="seg" role="tablist" aria-label="Traspasos">${tabs.map(([k,t])=>`<button type="button" role="tab" data-a="tr-tab" data-v="${k}" aria-pressed="${trSt.tab===k}" aria-selected="${trSt.tab===k}">${t}</button>`).join('')}</div>
   ${cuerpo}`;
 }
@@ -5915,12 +5995,13 @@ function pdfTraspaso(t){
   tx(f.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' hrs',M,72,{s:10,c:'#b7c3e6'});
   tx((e.razon?e.razon+' · ':'')+'Ruta '+(t.origen.ruta||'-')+' -> Ruta '+(t.destino.ruta||'-')+' · '+plural(t.items.length,'producto')+' · '+uds.toLocaleString('es-CL')+' unidades',M,89,{s:8.5,c:'#8fa2d8'});
   // estado
+  rect(0,104,W,6,TR_COLOR[t.estado]||'#9a988f'); rect(0,0,8,104,'#534AB7');
   const ec = t.estado==='recibido'?'#16a34a':t.estado==='enviado'?'#d97706':'#6b7589', ew = wid(est.toUpperCase(),true,8)+18;
   rect(W-M-ew,22,ew,18,ec); tx(est.toUpperCase(),W-M-ew/2,34,{s:8,b:1,c:'#ffffff',al:'c'}); if (t.ajuste){ rect(W-M-ew-62,22,56,18,'#b45309'); tx('AJUSTE',W-M-ew-34,34,{s:8,b:1,c:'#ffffff',al:'c'}); }
   y = 120;
   // origen y destino
   const caja = (x,tit,q,col)=>{ rect(x,y,(CW-12)/2,70,'#f3f6fc'); rect(x,y,4,70,col); tx(tit,x+14,y+16,{s:7.5,b:1,c:'#6b7589',tc:0.8}); tx(cortar(q.nombre||'-',(CW-12)/2-26,true,11.5),x+14,y+34,{s:11.5,b:1,c:'#0f1b3d'}); tx('Ruta '+(q.ruta||'-'),x+14,y+50,{s:9.5,c:'#4a5468'}); if (q.rut) tx('RUT '+q.rut,x+14,y+63,{s:8.5,c:'#6b7589'}); };
-  caja(M,'ORIGEN · REALIZA EL TRASPASO',t.origen,'#1d4ed8'); caja(M+(CW-12)/2+12,'DESTINO · RECIBE',t.destino,'#16a34a'); y += 84;
+  caja(M,'ORIGEN · REALIZA EL TRASPASO',t.origen,trColorRuta(t.origen.ruta)); caja(M+(CW-12)/2+12,'DESTINO · RECIBE',t.destino,trColorRuta(t.destino.ruta)); y += 84;
   kv('Motivo', t.motivo||'Reposición de stock'); if (t.nota) kv('Nota', cortar(t.nota,360,false,9.5));
   if (t.estado==='recibido' && t.fin) kv('Recepción confirmada', fechaHoraCorta(t.fin.fecha)+(vend(t.fin.por)?' · '+vend(t.fin.por).nombre:''), true);
   else if (t.fin) kv(est, fechaHoraCorta(t.fin.fecha));
@@ -5937,6 +6018,7 @@ function pdfTraspaso(t){
   hl(M,M+fw,y,'#1b2333',0.8); hl(W-M-fw,W-M,y,'#1b2333',0.8);
   tx('Entrega: '+(t.origen.nombre||''),M,y+13,{s:8.5,b:1}); tx('Ruta '+(t.origen.ruta||'-')+' · Firma',M,y+25,{s:8,c:'#6b7589'});
   tx('Recibe: '+(t.destino.nombre||''),W-M-fw,y+13,{s:8.5,b:1}); tx('Ruta '+(t.destino.ruta||'-')+' · Firma',W-M-fw,y+25,{s:8,c:'#6b7589'}); y += 34;
+  if (t.estado==='anulado' || t.estado==='rechazado') pags.forEach(pg=>{ P = pg; const w = t.estado.toUpperCase(); pg.push('q 0.80 0.80 0.80 RG 1.6 w BT 1 Tr /F2 86 Tf 0.766 0.643 -0.643 0.766 150 260 Tm ('+w+') Tj ET Q'); });
   pags.forEach((pg,i)=>{ P = pg; tx('Ruta App '+VERSION+' · Traspaso '+t.nro+' · página '+(i+1)+' de '+pags.length,W/2,H-18,{s:7.5,c:'#8a93a6',al:'c'}); });
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
   const xo = IMG.map(im=>{ objs.push('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /'+(im.gray?'DeviceGray':'DeviceRGB')+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bin.length+' >>\nstream\n'+im.bin+'\nendstream'); return '/'+im.n+' '+objs.length+' 0 R'; });
@@ -7000,6 +7082,7 @@ document.addEventListener('click', async e=>{
     case 'stk-vista': stkVista = el.dataset.v; render(); break;
     case 'tr-cant': { const it = trSt.items[el.dataset.sku] || (trSt.items[el.dataset.sku] = {cant:0}); it.cant = Math.max(0, it.cant + Number(el.dataset.d)); render(); break; }
     case 'tr-enviar': enviarTraspaso(); break;
+    case 'tr-descartar': confirmar('Descartar traspaso en preparación', 'Se quitan los productos que habías elegido. No se movió ningún stock.', ()=>{ trSt.items = {}; render(); toast('Traspaso descartado.'); }, 'Descartar'); break;
     case 'tr-pdf': case 'tr-pdf-bajar': { const t = trLista().find(x=>x.id===id); if (t) await compartirTrPdf(t, a==='tr-pdf-bajar'); break; }
     case 'tr-entregado': { const t = trLista().find(x=>x.id===id); if (t && t.estado==='enviado' && !t.destinoId){ t.estado='recibido'; t.fin={fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Traspaso marcado como recibido.'); } break; }
     case 'tr-editar': { const t = trLista().find(x=>x.id===id); if (!trEditable(t)) break;
