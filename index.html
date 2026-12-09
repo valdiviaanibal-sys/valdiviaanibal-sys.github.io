@@ -999,7 +999,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.86.0';
+const VERSION = '2.87.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3774,7 +3774,7 @@ function filaTraspaso(t){
       ${t.estado==='recibido'&&t.fin?`<div class="xs muted">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:''}</div><span class="num">${uds.toLocaleString('es-CL')} un</span></div>
     <ul class="xs" style="margin:0;padding-left:18px">${t.items.map(x=>`<li>${esc(x.desc)} <span class="muted">(SKU ${esc(x.sku)})</span> · <b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul>
     ${t.editado?`<p class="xs"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
-    <div class="row">${sale&&!t.externo?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}
+    <div class="row">${sale&&!t.externo?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
       ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
       ${trEditable(t)?`<button class="btn sm" type="button" data-a="tr-editar" data-id="${esc(t.id)}">${t.estado==='recibido'?'Corregir (administrador)':'Editar'}</button>`:''}
       ${t.estado==='enviado'&&sale&&!t.destinoId?`<button class="btn sm" type="button" data-a="tr-entregado" data-id="${esc(t.id)}">Marcar como recibido</button>`:''}
@@ -5881,6 +5881,62 @@ function pdfSolicitudes(L){
   const xr = pdf.length; pdf += 'xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
   return pdf;
 }
+/* 2.87: PDF del traspaso (mismo formato que los demás PDF) */
+function pdfTraspaso(t){
+  const W = 595, H = 842, M = 36, CW = W-2*M, MAPA = {'−':'-','→':'->','…':'...','’':"'",'–':'-','—':'-'};
+  const enc = s => { let o=''; for (const ch of String(s)){ const m = MAPA[ch]; if (m!==undefined){ o+=m; continue; } const c = ch.charCodeAt(0); o += (c<32?' ':(c<256?ch:'?')); } return o; };
+  const wid = (s,b,sz) => { let t=0; for (const ch of enc(s)){ const c = ch.normalize('NFD')[0].charCodeAt(0); t += (c>=32 && c<=126 ? HELV[b?'b':'r'][c-32] : 556); } return t/1000*sz; };
+  const rgb = h => [1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+  const esc2 = s => enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pags = []; let P, y;
+  const rect = (x,yt,w,h,c)=>P.push(rgb(c)+' rg '+x.toFixed(1)+' '+(H-yt-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f');
+  const hl = (x1,x2,yt,c,wd)=>P.push(rgb(c)+' RG '+(wd||0.6)+' w '+x1.toFixed(1)+' '+(H-yt).toFixed(1)+' m '+x2.toFixed(1)+' '+(H-yt).toFixed(1)+' l S');
+  const tx = (s,x,yb,o)=>{ o=o||{}; const sz=o.s||9.5, b=!!o.b; s = String(s); const w = wid(s,b,sz)+(o.tc||0)*s.length; const xx = o.al==='r'?x-w:(o.al==='c'?x-w/2:x); P.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(o.c||'#1b2333')+' rg '+(o.tc||0)+' Tc '+xx.toFixed(1)+' '+(H-yb).toFixed(1)+' Td ('+esc2(s)+') Tj ET'); };
+  const cortar = (s,mx,b,sz)=>{ s=String(s); if (wid(s,b,sz)<=mx) return s; while (s.length>1 && wid(s+'...',b,sz)>mx) s=s.slice(0,-1); return s+'...'; };
+  const cabTabla = ()=>{ rect(M,y,CW,20,'#0f1b3d'); tx('#',M+8,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('SKU',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO',M+110,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('UNIDADES',W-M-8,y+13.5,{s:8,b:1,c:'#ffffff',al:'r'}); y += 20; };
+  const nueva = (tabla)=>{ P = []; pags.push(P); if (pags.length>1){ rect(0,0,W,26,'#0f1b3d'); tx('TRASPASO DE STOCK '+t.nro+' (continuación)',M,17,{s:8.5,b:1,c:'#ffffff'}); y = 44; if (tabla) cabTabla(); } else y = 0; };
+  const hay = (h,tabla) => { if (y+h > H-M-14) nueva(tabla); };
+  const kv = (a,b,bold)=>{ hay(18); tx(a,M,y+12,{s:9.5,c:'#4a5468'}); tx(b,W-M,y+12,{s:9.5,b:bold,al:'r'}); hl(M,W-M,y+17,'#edf0f5'); y += 18; };
+  const est = (TR_EST[t.estado]||[])[1] || t.estado, f = new Date(t.fecha), e = DB.empresa||{};
+  const uds = t.items.reduce((a,x)=>a+(x.uds||0),0);
+  nueva(); rect(0,0,W,104,'#0f1b3d');
+  tx('TRASPASO DE STOCK',M,30,{s:8,b:1,c:'#9db2ff',tc:1}); tx('N° '+t.nro,M,54,{s:19,b:1,c:'#ffffff'});
+  tx(f.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' hrs',M,72,{s:10,c:'#b7c3e6'});
+  tx((e.razon?e.razon+' · ':'')+'Ruta '+(t.origen.ruta||'-')+' -> Ruta '+(t.destino.ruta||'-')+' · '+plural(t.items.length,'producto')+' · '+uds.toLocaleString('es-CL')+' unidades',M,89,{s:8.5,c:'#8fa2d8'});
+  // estado
+  const ec = t.estado==='recibido'?'#16a34a':t.estado==='enviado'?'#d97706':'#6b7589', ew = wid(est.toUpperCase(),true,8)+18;
+  rect(W-M-ew,22,ew,18,ec); tx(est.toUpperCase(),W-M-ew/2,34,{s:8,b:1,c:'#ffffff',al:'c'}); if (t.ajuste){ rect(W-M-ew-62,22,56,18,'#b45309'); tx('AJUSTE',W-M-ew-34,34,{s:8,b:1,c:'#ffffff',al:'c'}); }
+  y = 120;
+  // origen y destino
+  const caja = (x,tit,q,col)=>{ rect(x,y,(CW-12)/2,70,'#f3f6fc'); rect(x,y,4,70,col); tx(tit,x+14,y+16,{s:7.5,b:1,c:'#6b7589',tc:0.8}); tx(cortar(q.nombre||'-',(CW-12)/2-26,true,11.5),x+14,y+34,{s:11.5,b:1,c:'#0f1b3d'}); tx('Ruta '+(q.ruta||'-'),x+14,y+50,{s:9.5,c:'#4a5468'}); if (q.rut) tx('RUT '+q.rut,x+14,y+63,{s:8.5,c:'#6b7589'}); };
+  caja(M,'ORIGEN · REALIZA EL TRASPASO',t.origen,'#1d4ed8'); caja(M+(CW-12)/2+12,'DESTINO · RECIBE',t.destino,'#16a34a'); y += 84;
+  kv('Motivo', t.motivo||'Reposición de stock'); if (t.nota) kv('Nota', cortar(t.nota,360,false,9.5));
+  if (t.estado==='recibido' && t.fin) kv('Recepción confirmada', fechaHoraCorta(t.fin.fecha)+(vend(t.fin.por)?' · '+vend(t.fin.por).nombre:''), true);
+  else if (t.fin) kv(est, fechaHoraCorta(t.fin.fecha));
+  if (t.editado) kv('Corregido', (t.editado>1?t.editado+' veces · ':'')+(t.fechaEdit?fechaHoraCorta(t.fechaEdit):''));
+  y += 14; tx('DETALLE DE PRODUCTOS',M,y+8,{s:8,b:1,c:'#6b7589',tc:0.8}); y += 16; cabTabla();
+  t.items.forEach((x,i)=>{ hay(20,true); if (i%2) rect(M,y,CW,20,'#f8fafd'); tx(String(i+1),M+8,y+13.5,{s:8.5,c:'#6b7589'}); tx(x.sku,M+30,y+13.5,{s:8.5,c:'#4a5468'}); tx(cortar(x.desc,W-M-110-M-70,false,9),M+110,y+13.5,{s:9}); tx(x.uds.toLocaleString('es-CL'),W-M-8,y+13.5,{s:9.5,b:1,al:'r'}); hl(M,W-M,y+20,'#edf0f5'); y += 20; });
+  hay(26); rect(M,y,CW,24,'#e8eefc'); tx('TOTAL',M+8,y+16,{s:9.5,b:1,c:'#0f1b3d'}); tx(plural(t.items.length,'producto'),M+110,y+16,{s:9,c:'#4a5468'}); tx(uds.toLocaleString('es-CL')+' un',W-M-8,y+16,{s:11,b:1,al:'r',c:'#0f1b3d'}); y += 24;
+  // firmas
+  hay(90); y += 56; const fw = (CW-40)/2;
+  hl(M,M+fw,y,'#1b2333',0.8); hl(W-M-fw,W-M,y,'#1b2333',0.8);
+  tx('Entrega: '+(t.origen.nombre||''),M,y+13,{s:8.5,b:1}); tx('Ruta '+(t.origen.ruta||'-')+' · Firma',M,y+25,{s:8,c:'#6b7589'});
+  tx('Recibe: '+(t.destino.nombre||''),W-M-fw,y+13,{s:8.5,b:1}); tx('Ruta '+(t.destino.ruta||'-')+' · Firma',W-M-fw,y+25,{s:8,c:'#6b7589'}); y += 34;
+  pags.forEach((pg,i)=>{ P = pg; tx('Ruta App '+VERSION+' · Traspaso '+t.nro+' · página '+(i+1)+' de '+pags.length,W/2,H-18,{s:7.5,c:'#8a93a6',al:'c'}); });
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+  pags.forEach(pg=>{ const cont = pg.join('\n'), pn = objs.length+1; kids.push(pn+' 0 R'); objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+(pn+1)+' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>'); objs.push('<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream'); });
+  objs[1] = '<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pags.length+' >>';
+  let pdf = '%PDF-1.4\n'; const off = []; objs.forEach((o,i)=>{ off.push(pdf.length); pdf += (i+1)+' 0 obj\n'+o+'\nendobj\n'; });
+  const xr = pdf.length; pdf += 'xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return pdf;
+}
+const nombreTrPdf = t => 'traspaso_'+t.nro+'_'+(t.origen.ruta||'')+'-'+(t.destino.ruta||'')+'.pdf';
+async function compartirTrPdf(t, bajarSolo){
+  const pdf = pdfTraspaso(t), nombre = nombreTrPdf(t), blob = new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
+  if (!bajarSolo && navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f]}); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); } return; }
+  if (enMarco){ toast('Desde este visor no se puede generar el archivo. Abre la app en el navegador.', 6000); return; }
+  bajar(blob, nombre); toast('PDF del traspaso guardado en Descargas.', 5000);
+}
 const solPend = () => (DB.solOfertas||[]).filter(s=>s.estado==='pendiente' && s.vid===DB.actual);
 const nombreSolPdf = L => 'solicitud_oferta_'+(L.length===1?L[0].nro:(yo()?.ruta||'ruta')+'_'+hoy())+'.pdf';
 const solQuien = L => { const u = vend(L[0].vid) || L[0].solicita || yo() || {}; return {nombre:u.nombre||'', ruta:u.ruta||''}; };
@@ -6927,6 +6983,7 @@ document.addEventListener('click', async e=>{
     case 'stk-vista': stkVista = el.dataset.v; render(); break;
     case 'tr-cant': { const it = trSt.items[el.dataset.sku] || (trSt.items[el.dataset.sku] = {cant:0}); it.cant = Math.max(0, it.cant + Number(el.dataset.d)); render(); break; }
     case 'tr-enviar': enviarTraspaso(); break;
+    case 'tr-pdf': case 'tr-pdf-bajar': { const t = trLista().find(x=>x.id===id); if (t) await compartirTrPdf(t, a==='tr-pdf-bajar'); break; }
     case 'tr-entregado': { const t = trLista().find(x=>x.id===id); if (t && t.estado==='enviado' && !t.destinoId){ t.estado='recibido'; t.fin={fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Traspaso marcado como recibido.'); } break; }
     case 'tr-editar': { const t = trLista().find(x=>x.id===id); if (!trEditable(t)) break;
       confirmar((t.estado==='recibido'?'Corregir traspaso ':'Editar traspaso ')+t.nro, t.estado==='recibido' ? 'Este traspaso ya fue recibido. Al guardar se corrige el stock de '+t.origen.nombre+' y de '+t.destino.nombre+'. Avísale a '+t.destino.nombre+' si tiene su propia copia en otro teléfono.' : 'Si ya enviaste el mensaje por WhatsApp, al guardar tendrás que enviarlo de nuevo y avisarle al otro vendedor que use el nuevo. Si él ya lo confirmó en su teléfono, este cambio no se actualiza allá.',
