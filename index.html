@@ -419,6 +419,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 @media (max-width:380px){.an svg{width:76px;height:76px}.an-c{width:76px;height:76px}.an-c b{font-size:15px}}
 .pd-cli-q{margin:4px 0 12px}
 .ficha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 16px}.ficha-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ficha-g b{font-size:15px;overflow-wrap:anywhere}
+.deuda-det{grid-column:1/-1;margin-top:4px;min-width:0}.deuda-det>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent-ink);padding:6px 0}.deuda-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.deuda .deuda-l .btn{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}.deuda .deuda-l .btn.ghost{background:transparent}.deuda-l li{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);display:grid;gap:4px;min-width:0}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -998,7 +999,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.84.0';
+const VERSION = '2.84.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1944,6 +1945,11 @@ function alertaDeuda(id){
     <span class="deuda-i" aria-hidden="true">${d.nVenc?'!':'i'}</span>
     <div class="deuda-t"><b>${titulo}</b><span>${detalle}</span></div>
     <button class="btn sm ${d.nVenc?'':'ghost'}" type="button" data-a="cobrar" data-id="${esc(d.primero.id)}">Cobrar ${d.n>1?'la más antigua':'ahora'}</button>
+    <details class="deuda-det" ${d.n<=3?'open':''}><summary>Ver ${d.n===1?'la factura':'las '+d.n+' facturas'}</summary>
+      <ul class="deuda-l">${d.pend.slice().sort((a,b)=>venceDe(a)-venceDe(b)).map(p=>{ const venc = venceDe(p) < new Date().setHours(0,0,0,0), sal = saldoPed(p);
+        return `<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><b class="tnum">${clp(sal)}</b></div>
+          <div class="xs muted">${fechaCorta(p.fecha)} · total ${clp(p.total)}${sal<p.total?' · abonado '+clp(p.total-sal):''} · ${venc?'<b class="bad-t">vencida '+fechaDM(venceDe(p))+'</b>':'vence '+fechaDM(venceDe(p))} · ${plural((p.items||[]).length,'producto')}</div>
+          <div class="row" style="gap:6px"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button><button class="btn sm ghost" type="button" data-a="cobrar" data-id="${esc(p.id)}">Cobrar esta</button></div></li>`; }).join('')}</ul></details>
   </div>`;
 }
 const visitasHoy = () => DB.visitas[hoy()] || (DB.visitas[hoy()] = {});
@@ -3085,6 +3091,7 @@ function sugerenciaPedido(){
   const atraso = H.cada && H.dias!==null && H.dias > Math.round(H.cada*1.5);
   return `<section class="card sug"><div class="row between"><h2>Compras anteriores</h2><span class="xs muted">${plural(hs.length,'pedido')}</span></div>
     <p class="small">Último pedido: <b>${fechaCorta(ult.fecha)}</b>${H.dias!==null?' ('+(H.dias===0?'hoy':'hace '+plural(H.dias,'día'))+')':''} · ${plural(ult.items.length,'producto')} · <b>${clp(ult.total)}</b>${H.cada?`<br><span class="${atraso?'':'muted'}">Suele comprar cada ${plural(H.cada,'día')}${atraso?' · <b>está atrasado</b>':''}</span>`:''}</p>
+    <details class="deuda-det"><summary>Ver ${hs.length===1?'el pedido':'los últimos '+Math.min(hs.length,5)+' pedidos'} con su detalle</summary><ul class="deuda-l">${hs.slice(0,5).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><b class="tnum">${clp(p.total)}</b></div><div class="xs muted">${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${p.pagado||saldoPed(p)<=0?'pagado':'<b>pendiente '+clp(saldoPed(p))+'</b>'}</div><div class="xs">${p.items.slice(0,4).map(l=>esc(l.cant+' × '+l.desc)).join(' · ')}${p.items.length>4?' · …':''}</div><div class="row"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul></details>
     <div class="row">${faltan.length?`<button class="btn primary sm" type="button" data-a="sug-todo">Cargar pedido sugerido (${plural(faltan.length,'producto')})</button>`:''}${vacio?`<button class="btn sm" type="button" data-a="repetir-ult">Repetir último pedido</button>`:''}</div>
     ${faltan.length?`<p class="xs muted" style="margin-top:6px">Lo que suele llevar, con su cantidad habitual (toca uno para agregarlo solo):</p><div class="chips">${faltan.slice(0,10).map(x=>`<button type="button" class="chip" data-a="sug-add" data-sku="${esc(x.sku)}" data-c="${x.cant}" data-m="${esc(x.modo)}">+ ${esc(x.desc)} <span class="muted">· ${x.cant} ${x.modo==='display'?envAb(envDe(prod(x.sku)),x.cant):'un'} · ${x.n} de ${x.de}</span></button>`).join('')}</div>`:''}
   </section>`;
