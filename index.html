@@ -866,6 +866,30 @@ html,body{overflow-x:clip}
 .trx-c details .tr-its{margin-top:8px}
 .trx-meta{font-size:.78rem;color:var(--muted)}
 
+/* 2.92: vencimientos */
+.vc{padding:0;overflow:hidden}
+.vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.vc-sum::-webkit-details-marker{display:none}
+.vc>summary.vc-sum::after{display:none!important;content:none!important}
+.vc-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;background:color-mix(in srgb,var(--c) 15%,transparent);flex:none}
+.vc-t{display:grid;flex:1;min-width:0}.vc-t b{font-size:1.1rem}
+.vc-alerta{background:#D92D20;color:#fff;font-weight:800;font-size:.8rem;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;padding:0 7px}
+.vc-fl{font-size:1.5rem;color:var(--muted);transition:transform .2s}
+.vc[open] .vc-fl{transform:rotate(90deg)}
+.vc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.vc-chip{font-size:.75rem;padding:3px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 75%,#000)}
+:root[data-theme="dark"] .vc-chip{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.vc-cuerpo{display:grid;gap:10px;padding:0 16px 16px;border-top:1px solid var(--line);padding-top:12px}
+.vc:not([open]) .vc-cuerpo{display:none}
+.vc-seg{flex-wrap:wrap}
+.vc-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vc-it{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px 12px 12px 4px;padding:10px}
+.vc-it:not(:has(img)) {grid-template-columns:auto minmax(0,1fr)}
+.vc-dias{display:grid;justify-items:center;min-width:44px;background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:10px;padding:6px 4px}
+.vc-dias b{font-size:1.25rem;line-height:1;color:var(--c)}.vc-dias span{font-size:.62rem;color:var(--muted);text-align:center}
+.vc-info{display:grid;gap:2px;min-width:0}.vc-info b{overflow-wrap:anywhere}
+.vc-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vc-add{border:1px dashed var(--line);border-radius:12px;padding:10px}
 /* 2.90: valores en traspasos */
 .tr-its .tr-it-v{display:grid;justify-items:end;white-space:nowrap}
 .tr-its .tr-it-v span{font-size:.78rem;color:var(--muted)}
@@ -1058,7 +1082,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.91.0';
+const VERSION = '2.92.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -6124,17 +6148,36 @@ function cardSolOfertas(){
     <div class="field" style="margin-top:8px"><label for="sol-txt">${adm?'Pegar solicitud recibida por WhatsApp':'Pegar respuesta recibida por WhatsApp'}</label><textarea class="input" id="sol-txt" rows="3" placeholder="Pega aquí el mensaje"></textarea></div>
     <div class="row"><button class="btn" type="button" data-a="sol-pegar">${adm?'Agregar solicitud':'Aplicar respuesta'}</button></div></section>`;
 }
+/* 2.92: vencimientos plegables, con semáforo, filtros y valor en riesgo */
+let vencF = 'todos', vencAdd = false;
+const vencGrupo = d => d<0 ? 'venc' : d<=VENC_URGENTE ? 'urg' : d<=VENC_AVISO ? 'pronto' : 'ok';
+const VENC_G = {venc:['Vencidos','#D92D20'], urg:['≤ '+VENC_URGENTE+' días','#EA580C'], pronto:['≤ '+VENC_AVISO+' días','#2563EB'], ok:['Más adelante','#64748B']};
 function cardVenc(){
-  const L = vencMios();
-  return `<section class="card" id="venc"><div class="row between"><h2>Vencimientos</h2>${L.length?`<span class="xs muted">${plural(L.length,'registro')}</span>`:''}</div>
-    <p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos ${VENC_AVISO} días antes y aparece en el pedido para que lo vendas primero.</p>
-    ${L.length?`<ul class="cob-lista">${L.map(x=>{ const p = prod(x.sku), d = vencDias(x.fecha); return `<li class="cbz"><div class="row between"><div style="min-width:0"><b>${esc(p?.desc||x.sku)}</b><div class="xs muted">SKU ${esc(x.sku)}${x.cant?' · '+x.cant.toLocaleString('es-CL')+' un':''}${x.nota?' · '+esc(x.nota):''}</div></div><span class="pill ${d<0?'bad':d<=VENC_URGENTE?'warn':d<=VENC_AVISO?'info':'neutral'}">${txtVence(x.fecha)}</span></div><div class="row"><button class="btn sm primary" type="button" data-a="sol-abrir" data-id="${esc(x.id)}">Pedir precio de oferta</button><button class="btn sm ghost" type="button" data-a="venc-quitar" data-id="${esc(x.id)}">Ya no lo tengo (quitar)</button></div>${solSt.vencId===x.id?formSolOferta(x):''}</li>`; }).join('')}</ul>`:''}
+  const L = vencMios().map(x=>({x, p:prod(x.sku), d:vencDias(x.fecha)})).map(o=>({...o, g:vencGrupo(o.d), val:(o.x.cant||0)*(Number(o.p?.precio)||0)}));
+  const cnt = g => L.filter(o=>o.g===g).length, riesgo = L.filter(o=>o.g!=='ok').reduce((a,o)=>a+o.val,0);
+  const ver = vencF==='todos' ? L : L.filter(o=>o.g===vencF), urge = cnt('venc')+cnt('urg');
+  const chips = ['venc','urg','pronto','ok'].filter(g=>cnt(g)).map(g=>`<span class="vc-chip" style="--c:${VENC_G[g][1]}"><b>${cnt(g)}</b> ${VENC_G[g][0]}</span>`).join('');
+  return `<details class="card vc" id="venc" data-pl="venc" ${plegAbierto('venc')?'open':''}>
+    <summary class="vc-sum"><span class="vc-ic" style="--c:${cnt('venc')?'#D92D20':urge?'#EA580C':'#0F9F78'}" aria-hidden="true">⏳</span>
+      <span class="vc-t"><b>Vencimientos</b><span class="xs muted">${L.length?plural(L.length,'producto')+(riesgo?' · '+clp(riesgo)+' en riesgo':''):'Sin productos registrados'}</span></span>
+      ${urge?`<span class="vc-alerta">${urge}</span>`:''}<span class="vc-fl" aria-hidden="true">›</span></summary>
+    ${L.length?`<div class="vc-chips">${chips}</div>`:''}
+    <div class="vc-cuerpo">
+    ${L.length?`<div class="seg vc-seg" role="group" aria-label="Filtrar vencimientos">${[['todos','Todos ('+L.length+')'],...['venc','urg','pronto','ok'].filter(g=>cnt(g)).map(g=>[g,VENC_G[g][0]+' ('+cnt(g)+')'])].map(([v,t])=>`<button type="button" data-a="venc-f" data-v="${v}" aria-pressed="${vencF===v}">${t}</button>`).join('')}</div>
+    <ul class="vc-lista">${ver.map(({x,p,d,g,val})=>`<li class="vc-it" style="--c:${VENC_G[g][1]}">
+      <div class="vc-dias"><b>${d<0?'+'+(-d):d}</b><span>${d<0?'días venc.':d===1?'día':'días'}</span></div>
+      ${fotoHtml(x.sku,46)}
+      <div class="vc-info"><b>${esc(p?.desc||x.sku)}</b><span class="xs muted">SKU ${esc(x.sku)}${x.cant?' · '+x.cant.toLocaleString('es-CL')+' un':''}${val?' · '+clp(val):''}</span><span class="xs" style="color:var(--c);font-weight:700">${txtVence(x.fecha)}${x.nota?' · '+esc(x.nota):''}</span>
+        <div class="vc-acc"><button class="btn sm ${g==='ok'?'':'primary'}" type="button" data-a="sol-abrir" data-id="${esc(x.id)}">Pedir oferta</button><button class="btn sm ghost" type="button" data-a="venc-quitar" data-id="${esc(x.id)}">Quitar</button></div></div>
+      ${solSt.vencId===x.id?`<div style="grid-column:1/-1">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
+    ${vencAdd||!L.length?`<div class="vc-add">
     <form id="f-venc" class="grid2" autocomplete="off" style="margin-top:8px">
       <div class="field" style="grid-column:1/-1"><label for="vc-prod">Producto</label><input class="input" id="vc-prod" list="dl-prod" placeholder="Escribe SKU o nombre"><datalist id="dl-prod">${DB.productos.map(p=>`<option value="${esc(p.sku)} · ${esc(p.desc)}"></option>`).join('')}</datalist></div>
       <div class="field"><label for="vc-fecha">Fecha de vencimiento</label><input class="input" id="vc-fecha" type="date"></div>
       <div class="field"><label for="vc-cant">Unidades (opcional)</label><input class="input num" id="vc-cant" inputmode="numeric" placeholder="Ej: 24"></div>
       <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Agregar vencimiento</button></div>
-    </form></section>`;
+    </form></div>`:`<button class="btn sm" type="button" data-a="venc-add" style="justify-self:start">+ Agregar vencimiento</button>`}
+    </div></details>`;
 }
 function vStock(){
   const u = yo(); if (!u) return sinVendedor();
@@ -7094,6 +7137,8 @@ document.addEventListener('click', async e=>{
         if (!p){ toast('No encuentro el producto '+r.sku+' en tu catálogo.'); break; } if (!(r.precio>0 && r.precio<p.precio)){ toast('El precio de la respuesta ('+clp(r.precio)+') no es menor al de lista ('+clp(p.precio)+').'); break; }
         p.oferta = r.precio; p.ofertaHasta = r.hasta; delete p.ofertaAuto; if (s) Object.assign(s,{estado:'aprobada', ofertaPrecio:r.precio, hasta:r.hasta, respNota:r.nota}); guardar(); render(); toast('Oferta aplicada: '+p.desc+' a '+clp(r.precio)+' hasta el '+fechaDMA(r.hasta)+'.', 5000); }
       break; }
+    case 'venc-f': vencF = el.dataset.v; render(); break;
+    case 'venc-add': vencAdd = true; render(); $('#vc-prod')?.focus(); break;
     case 'venc-quitar': DB.venc = (DB.venc||[]).filter(x=>x.id!==id); guardar(); render(); toast('Vencimiento quitado.'); break;
     case 'correo-codigo': { const c = (DB.correoCierre ||= {}); if (!c.clave){ c.clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,'0')).join(''); guardar(); } copiar(codigoScript(c.clave), el); break; }
     case 'correo-prueba': { const c = correoCfg(); (DB.colaCorreo ||= []).push({id:uid(), asunto:'Prueba de Ruta App', cuerpo:'Si recibiste este correo, el envío automático del cierre del día está funcionando. Debe venir un PDF adjunto; si no lo trae, actualiza el código del script (paso 2).\n\nRuta App '+VERSION, para:c.para, creado:new Date().toISOString(), pdf:pdfBase64(pdfTexto('PRUEBA DE RESPALDO\nRuta App '+VERSION+'\nSi puedes leer este PDF, el adjunto funciona.','Prueba')), nombre:'prueba_respaldo.pdf'}); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Correo de prueba enviado a '+c.para+'. Revisa tu bandeja (y Spam).' : 'Sin internet: el correo de prueba quedó en cola.', 6000); break; }
@@ -7863,7 +7908,7 @@ document.addEventListener('submit', async e=>{
     if (!p){ toast('Elige el producto de la lista (escribe parte del nombre o el SKU).'); $('#vc-prod').focus(); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){ toast('Falta la fecha de vencimiento.'); $('#vc-fecha').focus(); return; }
     (DB.venc ||= []).push({id:uid(), vid:DB.actual, sku:p.sku, fecha, cant: cant>0 ? cant : 0, creado:new Date().toISOString()});
-    guardar(); render(); toast(p.desc+': '+txtVence(fecha)+'.'); return;
+    vencAdd = false; guardar(); render(); toast(p.desc+': '+txtVence(fecha)+'.'); return;
   }
   if (f.id==='f-ven'){
     const d = {nombre:$('#v-nombre').value.trim(), rut:$('#v-rut').value.trim(), fono:$('#v-fono').value.trim(), correo:$('#v-correo').value.trim(), unired:($('#v-unired')?.value||'').trim(), meta:parsePrecio($('#v-meta').value)||0, metaMes:parsePrecio($('#v-metames')?.value||'')||0, comPct:Math.max(0, Math.min(100, parseFloat(String($('#v-com')?.value||'').replace(',','.'))||0)), ruta:rutaElegida||DB.rutas[0]||'C1',
