@@ -418,6 +418,7 @@ h1{font-weight:650;letter-spacing:-.025em}
 .sig-b b{font-size:19px;line-height:1.2}.sig-acc{gap:8px;flex-wrap:wrap;margin-top:10px}.sig-acc .btn{flex:1 1 auto}
 @media (max-width:380px){.an svg{width:76px;height:76px}.an-c{width:76px;height:76px}.an-c b{font-size:15px}}
 .pd-cli-q{margin:4px 0 12px}
+.ficha-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 16px}.ficha-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ficha-g b{font-size:15px;overflow-wrap:anywhere}
 .ay-rap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ay-lista{display:grid;gap:10px}
 .ay-it{scroll-margin-top:calc(var(--top-h,60px) + 10px)}
@@ -997,7 +998,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.83.0';
+const VERSION = '2.84.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2648,8 +2649,10 @@ function vCobranza(){
         <div class="cob-tramos">${TRAMOS.filter(([k])=>r[k]).map(([k,t])=>`<span class="tag ${k==='porvencer'?'':'venc'}">${t.replace('Vencido ','')} <b class="tnum">${clp(r[k])}</b></span>`).join('')}${r.atraso>0?`<span class="xs muted">Atraso máx. ${plural(r.atraso,'día')}</span>`:''}</div>
         ${c.compromiso?`<p class="small" style="margin:0"><span class="pill ${compDias(c)<0?'bad':compDias(c)===0?'warn':'info'}">🤝 ${esc(txtComp(c))}</span>${c.compromiso.nota?` <span class="xs muted">${esc(c.compromiso.nota)}</span>`:''}</p>`:''}
         ${cobComp===c.id?`<form class="grid2 f-comp" data-id="${esc(c.id)}" autocomplete="off"><div class="field"><label for="cp-fecha">¿Cuándo paga?</label><input class="input" id="cp-fecha" type="date" min="${hoy()}" value="${esc(c.compromiso?.fecha||'')}"></div><div class="field"><label for="cp-monto">¿Cuánto? ($)</label><input class="input num" id="cp-monto" inputmode="numeric" value="${esc(String(c.compromiso?.monto || r.vencido || r.total))}"></div><div class="field" style="grid-column:1/-1"><label for="cp-nota">Nota (opcional)</label><input class="input" id="cp-nota" value="${esc(c.compromiso?.nota||'')}" placeholder="Ej: paga por transferencia el viernes"></div><div class="row" style="grid-column:1/-1"><button class="btn sm primary" type="submit">Guardar compromiso</button>${c.compromiso?`<button class="btn sm ghost" type="button" data-a="comp-quitar" data-id="${esc(c.id)}">Quitar compromiso</button>`:''}<button class="btn sm ghost" type="button" data-a="comp-abrir" data-id="">Cancelar</button></div></form>`:''}
-        <div class="row"><button class="btn sm primary" type="button" data-a="cobrar" data-id="${esc(r.docs[0].id)}">Cobrar</button>${cobComp===c.id?'':`<button class="btn sm" type="button" data-a="comp-abrir" data-id="${esc(c.id)}">${c.compromiso?'Cambiar compromiso':'Compromiso de pago'}</button>`}<a class="btn sm" href="https://wa.me/${fono}?text=${encodeURIComponent(textoRecordatorio(r))}" target="_blank" rel="noopener">${fono?'Recordar por WhatsApp':'Recordatorio WhatsApp'}</a><button class="btn sm ghost" type="button" data-a="doc-cliente" data-id="${esc(c.id)}">Ver documentos</button></div>
-      </li>`; }).join('')}</ul>`:`<div class="empty"><h3>${cobQ||cobTramo?'Sin resultados':'Sin deudas pendientes'}</h3><p>${cobQ||cobTramo?'Prueba con otra búsqueda o quita el filtro.':'Todos tus clientes están al día. 👏'}</p></div>`}
+        <div class="row"><button class="btn sm primary" type="button" data-a="cobrar" data-id="${esc(r.docs[0].id)}">Cobrar</button><button class="btn sm" type="button" data-a="cta-cli" data-id="${esc(c.id)}">Ver cliente y documentos</button>${cobComp===c.id?'':`<button class="btn sm" type="button" data-a="comp-abrir" data-id="${esc(c.id)}">${c.compromiso?'Cambiar compromiso':'Compromiso de pago'}</button>`}<a class="btn sm" href="https://wa.me/${fono}?text=${encodeURIComponent(textoRecordatorio(r))}" target="_blank" rel="noopener">${fono?'Recordar por WhatsApp':'Recordatorio WhatsApp'}</a><button class="btn sm ghost" type="button" data-a="doc-cliente" data-id="${esc(c.id)}">Ver documentos</button></div>
+      </li>`; }).join('')}</ul>`:`<div class="empty"><h3>${cobQ||cobTramo?'Sin deudas para esa búsqueda':'Sin deudas pendientes'}</h3><p>${cobQ||cobTramo?'Ese cliente no tiene facturas por cobrar.':'Todos tus clientes están al día. 👏'}</p></div>`}
+    ${q ? (()=>{ const ya = new Set(filas.map(r=>r.c.id)); const ws = q; const otros = DB.clientes.filter(c=>!ya.has(c.id) && (esAdmin() || !u.ruta || c.ruta===u.ruta) && norm([c.nombre,c.rut,c.codigo,c.dir,c.fono].join(' ')).includes(ws)).slice(0,20);
+      return otros.length ? `<h3 style="margin:14px 0 6px;font-size:15px">Clientes al día · ${otros.length}</h3><ul class="cob-lista">${otros.map(c=>`<li class="cbz"><div class="row between"><div style="min-width:0"><b>${esc(c.nombre)}</b><div class="xs muted">${[c.codigo?'Cód. '+esc(c.codigo):'', c.rut?esc(c.rut):'', esc(c.dir||'')].filter(Boolean).join(' · ')}</div></div><span class="tag ok">Al día</span></div><div class="row"><button class="btn sm" type="button" data-a="cta-cli" data-id="${esc(c.id)}">Ver cliente y documentos</button><button class="btn sm ghost" type="button" data-a="vender" data-id="${esc(c.id)}">Tomar pedido</button></div></li>`).join('')}</ul>` : ''; })() : ''}
   </section>`;
 }
 
@@ -4143,12 +4146,12 @@ function histComprasHtml(c){
   const prods = {}; vig.filter(p=>Date.now()-new Date(p.fecha).getTime() < 180*DIA_MS).forEach(p=>p.items.forEach(l=>{ const o = prods[l.sku] ||= {sku:l.sku, desc:l.desc, un:0, v:0, veces:0, ult:p.fecha}; const pr = prod(l.sku); o.un += unidadesItem(l.cant, l.modo, l.disp || pr?.disp || 1); o.v += lineaSubtotal(l); o.veces++; if (p.fecha > o.ult) o.ult = p.fecha; }));
   const top = Object.values(prods).sort((a,b)=>b.v-a.v).slice(0,8);
   const est = p => p.anulado ? '<span class="tag venc">Anulada</span>' : p.pagado || saldoPed(p)<=0 ? '<span class="tag ok">Pagada</span>' : venceDe(p) < new Date().setHours(0,0,0,0) ? '<span class="tag venc">Vencida</span>' : '<span class="tag debe">Pendiente</span>';
-  return `<section class="card"><div class="row between"><h2>Historial de compras</h2><span class="small muted">${plural(vig.length,'compra')}</span></div>
+  return `<section class="card" id="ficha-docs"><div class="row between"><h2>Documentos y compras</h2><span class="small muted">${plural(vig.length,'documento')}</span></div>
     <div class="cob"><div><span class="dk-t">Últimos 6 meses</span><b class="tnum">${clp(tot6)}</b><span class="muted small">${plural(n6,'compra')} · prom. ${n6?clp(Math.round(tot6/n6)):'—'}</span></div>
       <div><span class="dk-t">Última compra</span><b class="tnum">${ult?fechaCorta(ult.fecha):'—'}</b><span class="muted small">${dias===null?'':dias===0?'hoy':dias===1?'ayer':'hace '+dias+' días'}${frec?' · compra cada ~'+frec+' días':''}</span></div></div>
     ${svgColumnas(meses.map(m=>({t:m.t, v:m.v, n:m.n?plural(m.n,'compra'):'', col:m.k===mesClave(now)?'var(--c1)':'var(--c2)'})), clpK)}
     ${top.length?`<h3 style="margin:10px 0 4px;font-size:15px">Lo que más compra <span class="xs muted">(6 meses)</span></h3><div class="chb">${top.map(x=>`<div class="chb-f"><div class="chb-t"><span>${esc(x.desc)}</span><b class="tnum">${clp(x.v)}</b></div><span class="xs muted">${numTxt(x.un,0)} un. · ${plural(x.veces,'vez','veces')} · última ${fechaDM(x.ult)}</span></div>`).join('')}</div>`:''}
-    <h3 style="margin:14px 0 4px;font-size:15px">Todas las compras</h3>
+    <h3 style="margin:14px 0 4px;font-size:15px">Todos los documentos (boletas, facturas y notas de venta)</h3>
     <ul class="hist">${ps.slice(0,ctaHistN).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><span class="tnum"><b>${clp(p.total)}</b></span></div>
       <div class="row between xs muted" style="align-items:center"><span>${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${esc(MEDIOS[p.pago]||p.pago||'')}${pendEntrega(p)?' · <b>entrega pendiente</b>':''}</span>${est(p)}</div>
       <div class="row"><button class="btn sm ghost" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul>
@@ -4161,7 +4164,18 @@ function vCuentaCli(c){
   const hist = Object.values(lotes).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   const hoyISO = new Date().toISOString().slice(0,10);
   return `<div><button class="btn sm" type="button" data-a="cta-volver">← Volver</button>
-    <p class="eyebrow" style="margin-top:12px">Cuenta e historial del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', esc(c.dir||''), textoCond(c)].filter(Boolean).join(' · ')}</p></div>
+    <p class="eyebrow" style="margin-top:12px">Ficha del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}</p></div>
+  <section class="card ficha-d"><div class="ficha-g">
+      <div><span class="dk-t">Dirección</span><b>${esc([c.dir,c.comuna].filter(Boolean).join(', ')||'—')}</b></div>
+      <div><span class="dk-t">Teléfono</span><b>${c.fono?esc(c.fono):'—'}</b></div>
+      <div><span class="dk-t">Ruta y días de visita</span><b>${esc([c.ruta, (c.dias||[]).map(d=>DIAS[d]).join(', ')||'sin días'].filter(Boolean).join(' · '))}</b></div>
+      <div><span class="dk-t">Ubicación</span><b>${c.geo?'Guardada'+(c.geo.auto?' (automática)':''):'Sin ubicación'}</b></div>
+      ${c.contacto?`<div><span class="dk-t">Contacto</span><b>${esc(c.contacto)}</b></div>`:''}${c.email?`<div><span class="dk-t">Correo</span><b>${esc(c.email)}</b></div>`:''}
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary sm" type="button" data-a="vender" data-id="${esc(c.id)}">Tomar pedido</button>
+      ${c.fono&&esCelular(c.fono)?`<a class="btn sm" href="https://wa.me/${fonoDig(c.fono)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.fono?`<a class="btn sm" href="tel:${esc(String(c.fono).replace(/[^\d+]/g,''))}">Llamar</a>`:''}
+      ${c.geo?`<a class="btn sm" href="https://waze.com/ul?ll=${c.geo.lat},${c.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:''}
+      <button class="btn sm" type="button" data-a="ficha-docs">Ver documentos (${DB.pedidos.filter(p=>p.clienteId===c.id && !p.anterior).length}) ↓</button></div></section>
   <section class="card"><div class="cob"><div><span class="dk-t">Por cobrar</span><b class="tnum">${clp(d?d.total:0)}</b><span class="muted small">${plural(d?d.n:0,'factura')}</span></div>
     <div><span class="dk-t">Vencido</span><b class="tnum" style="color:${d&&d.vencido?'#D92D20':'inherit'}">${clp(d?d.vencido:0)}</b><span class="muted small">${d&&d.nVenc?plural(d.nVenc,'factura'):'Nada vencido'}</span></div></div>
     <div class="row"><button class="btn primary" type="button" data-a="cta-abonar" data-id="${esc(c.id)}" ${d?'':'disabled'}>Abonar a la cuenta</button><button class="btn" type="button" data-a="cta-factura-nueva">${ctaForm?'Cerrar formulario':'Agregar factura pendiente'}</button></div>
@@ -6993,8 +7007,9 @@ document.addEventListener('click', async e=>{
     case 'fp-uno': $('#fp-uno').click(); break;
     case 'fp-quitar': await fpQuitar(el.dataset.sku); render(); toast('Foto quitada.'); break;
     case 'fp-todas-quitar': confirmar('Quitar todas las fotos', 'Se borran las '+Object.keys(FP).length+' fotos de este teléfono. Los productos no cambian.', async ()=>{ for (const k of Object.keys(FP)) await fpQuitar(k); fpSt = null; render(); toast('Fotos quitadas.'); }, 'Quitar todas'); break;
+    case 'ficha-docs': document.getElementById('ficha-docs')?.scrollIntoView({behavior:'smooth', block:'start'}); break;
     case 'cta-hist-mas': ctaHistN += 15; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
-    case 'cta-cli': ctaHistN = 15; menuCli = null; ctaCli = id; ctaForm = false; render(); window.scrollTo(0,0); break;
+    case 'cta-cli': ctaHistN = 15; menuCli = null; ctaCli = id; ctaForm = false; if (vistaActual()!=='clientes') irA('clientes'); else render(); setTimeout(()=>window.scrollTo(0,0), 0); break;
     case 'cta-volver': ctaCli = null; ctaForm = false; render(); break;
     case 'cta-abonar': cobroSt = {cliente:id, id:null, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break;
     case 'cta-factura-nueva': ctaForm = !ctaForm; render(); break;
