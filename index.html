@@ -997,7 +997,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.82.1';
+const VERSION = '2.83.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4129,13 +4129,39 @@ function textoAbonoLote(c, lote){
   L.push('──────────────','*ABONO*','Monto abonado: *'+clp(total)+'*','Forma de pago: '+(MEDIOS[a0.pago]||a0.pago)+(a0.numero?' · N° '+a0.numero:''), ...(txtPagador(a0)?['Transfiere: '+txtPagador(a0)]:[]), deuda>0 ? '*Deuda pendiente: '+clp(deuda)+'*' : '✅ *Cuenta al día*','','Gracias por su pago.'); if (v.nombre) L.push('Recibido por *'+v.nombre+'*'+(v.fono?' · '+v.fono:''));
   return L.join('\n');
 }
+/* 2.83: historial de compras del cliente (todas las ventas, pagadas o no) */
+let ctaHistN = 15;
+function histComprasHtml(c){
+  const ps = DB.pedidos.filter(p=>p.clienteId===c.id && !p.anterior).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if (!ps.length) return `<section class="card"><h2>Historial de compras</h2><p class="small muted">Este cliente aún no tiene compras registradas en la app.</p></section>`;
+  const vig = ps.filter(vigente), now = new Date();
+  const meses = []; for (let i=5;i>=0;i--){ const d = new Date(now.getFullYear(), now.getMonth()-i, 1); meses.push({k:mesClave(d), t:d.toLocaleDateString('es-CL',{month:'short'}).replace('.',''), v:0, n:0}); }
+  vig.forEach(p=>{ const m = meses.find(x=>x.k===mesClave(new Date(p.fecha))); if (m){ m.v += p.total; m.n++; } });
+  const tot6 = meses.reduce((a,m)=>a+m.v,0), n6 = meses.reduce((a,m)=>a+m.n,0);
+  const ult = vig[0], dias = ult ? Math.round((Date.now()-new Date(ult.fecha).getTime())/DIA_MS) : null;
+  const fechas = vig.slice(0,8).map(p=>new Date(p.fecha).getTime()); const frec = fechas.length>1 ? Math.round((fechas[0]-fechas[fechas.length-1])/DIA_MS/(fechas.length-1)) : null;
+  const prods = {}; vig.filter(p=>Date.now()-new Date(p.fecha).getTime() < 180*DIA_MS).forEach(p=>p.items.forEach(l=>{ const o = prods[l.sku] ||= {sku:l.sku, desc:l.desc, un:0, v:0, veces:0, ult:p.fecha}; const pr = prod(l.sku); o.un += unidadesItem(l.cant, l.modo, l.disp || pr?.disp || 1); o.v += lineaSubtotal(l); o.veces++; if (p.fecha > o.ult) o.ult = p.fecha; }));
+  const top = Object.values(prods).sort((a,b)=>b.v-a.v).slice(0,8);
+  const est = p => p.anulado ? '<span class="tag venc">Anulada</span>' : p.pagado || saldoPed(p)<=0 ? '<span class="tag ok">Pagada</span>' : venceDe(p) < new Date().setHours(0,0,0,0) ? '<span class="tag venc">Vencida</span>' : '<span class="tag debe">Pendiente</span>';
+  return `<section class="card"><div class="row between"><h2>Historial de compras</h2><span class="small muted">${plural(vig.length,'compra')}</span></div>
+    <div class="cob"><div><span class="dk-t">Últimos 6 meses</span><b class="tnum">${clp(tot6)}</b><span class="muted small">${plural(n6,'compra')} · prom. ${n6?clp(Math.round(tot6/n6)):'—'}</span></div>
+      <div><span class="dk-t">Última compra</span><b class="tnum">${ult?fechaCorta(ult.fecha):'—'}</b><span class="muted small">${dias===null?'':dias===0?'hoy':dias===1?'ayer':'hace '+dias+' días'}${frec?' · compra cada ~'+frec+' días':''}</span></div></div>
+    ${svgColumnas(meses.map(m=>({t:m.t, v:m.v, n:m.n?plural(m.n,'compra'):'', col:m.k===mesClave(now)?'var(--c1)':'var(--c2)'})), clpK)}
+    ${top.length?`<h3 style="margin:10px 0 4px;font-size:15px">Lo que más compra <span class="xs muted">(6 meses)</span></h3><div class="chb">${top.map(x=>`<div class="chb-f"><div class="chb-t"><span>${esc(x.desc)}</span><b class="tnum">${clp(x.v)}</b></div><span class="xs muted">${numTxt(x.un,0)} un. · ${plural(x.veces,'vez','veces')} · última ${fechaDM(x.ult)}</span></div>`).join('')}</div>`:''}
+    <h3 style="margin:14px 0 4px;font-size:15px">Todas las compras</h3>
+    <ul class="hist">${ps.slice(0,ctaHistN).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><span class="tnum"><b>${clp(p.total)}</b></span></div>
+      <div class="row between xs muted" style="align-items:center"><span>${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${esc(MEDIOS[p.pago]||p.pago||'')}${pendEntrega(p)?' · <b>entrega pendiente</b>':''}</span>${est(p)}</div>
+      <div class="row"><button class="btn sm ghost" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul>
+    ${ps.length>ctaHistN?`<button class="btn soft" type="button" data-a="cta-hist-mas" style="width:100%">Ver ${Math.min(15,ps.length-ctaHistN)} más (de ${ps.length})</button>`:''}
+  </section>`;
+}
 function vCuentaCli(c){
   const d = deudaInfo(c.id), pend = d ? d.pend : [], h0 = new Date().setHours(0,0,0,0);
   const lotes = {}; DB.pedidos.filter(p=>p.clienteId===c.id).forEach(p=>(p.abonos||[]).forEach(a=>{ const k = a.lote||a.id; (lotes[k] ||= {k, lote:a.lote, fecha:a.fecha, pago:a.pago, numero:a.numero, rut:a.rut, banco:a.banco, fotoId:a.fotoId, monto:0, docs:[], vendedorId:a.vendedorId, pid:p.id, aid:a.id}); lotes[k].monto += a.monto; lotes[k].docs.push(docEtiqueta(p)); }));
   const hist = Object.values(lotes).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   const hoyISO = new Date().toISOString().slice(0,10);
   return `<div><button class="btn sm" type="button" data-a="cta-volver">← Volver</button>
-    <p class="eyebrow" style="margin-top:12px">Cuenta del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', esc(c.dir||''), textoCond(c)].filter(Boolean).join(' · ')}</p></div>
+    <p class="eyebrow" style="margin-top:12px">Cuenta e historial del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', esc(c.dir||''), textoCond(c)].filter(Boolean).join(' · ')}</p></div>
   <section class="card"><div class="cob"><div><span class="dk-t">Por cobrar</span><b class="tnum">${clp(d?d.total:0)}</b><span class="muted small">${plural(d?d.n:0,'factura')}</span></div>
     <div><span class="dk-t">Vencido</span><b class="tnum" style="color:${d&&d.vencido?'#D92D20':'inherit'}">${clp(d?d.vencido:0)}</b><span class="muted small">${d&&d.nVenc?plural(d.nVenc,'factura'):'Nada vencido'}</span></div></div>
     <div class="row"><button class="btn primary" type="button" data-a="cta-abonar" data-id="${esc(c.id)}" ${d?'':'disabled'}>Abonar a la cuenta</button><button class="btn" type="button" data-a="cta-factura-nueva">${ctaForm?'Cerrar formulario':'Agregar factura pendiente'}</button></div>
@@ -4150,6 +4176,7 @@ function vCuentaCli(c){
   <section class="card"><h2>Facturas pendientes</h2>${pend.length?`<ul class="hist">${pend.map(p=>{ const venc = venceDe(p) < h0; return `<li><div class="row between"><b>${esc(docEtiqueta(p))}${p.anterior?' <span class="tag">Anterior</span>':''}</b><span class="tnum"><b>${clp(saldoPed(p))}</b></span></div>
       <div class="xs muted">${fechaCorta(p.fecha)} · total ${clp(p.total)}${p.abonos?.length?' · abonado '+clp(abonado(p)):''} · ${venc?'<b style="color:#D92D20">vencida</b>':'vence el '+fechaDM(venceDe(p))}</div>
       <div class="row"><button class="btn sm" type="button" data-a="cobrar" data-id="${esc(p.id)}">Abonar a esta</button><button class="btn sm ghost" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver</button></div></li>`; }).join('')}</ul>`:'<p class="small muted">Sin facturas pendientes.</p>'}</section>
+  ${histComprasHtml(c)}
   <section class="card"><h2>Historial de abonos</h2>${hist.length?`<ul class="hist">${hist.map(h=>`<li><div class="row between"><b>${fechaHora(h.fecha)}</b><span class="tnum"><b>${clp(h.monto)}</b></span></div>
       <div class="xs muted">${esc(MEDIOS[h.pago]||h.pago)}${h.numero?' · N° '+esc(h.numero):''}${txtPagador(h)?' · '+esc(txtPagador(h)):''} · ${esc(vend(h.vendedorId)?.nombre||'—')} · ${esc(h.docs.join(', '))}</div>
       <div class="row">${h.fotoId?`<button class="btn sm" type="button" data-a="ver-comp" data-f="${esc(h.fotoId)}" data-t="${esc(c.nombre+' · abono '+clp(h.monto))}">Ver comprobante</button>`:''}<a class="btn sm" href="https://wa.me/${c.fono&&esCelular(c.fono)?fonoDig(c.fono):''}?text=${encodeURIComponent(h.lote?textoAbonoLote(c,h.lote):textoAbono(DB.pedidos.find(p=>p.id===h.pid),DB.pedidos.find(p=>p.id===h.pid).abonos.find(a=>a.id===h.aid)))}" target="_blank" rel="noopener">WhatsApp</a></div></li>`).join('')}</ul>`:'<p class="small muted">Aún no hay abonos.</p>'}</section>`;
@@ -6621,7 +6648,7 @@ const AYUDA = [
   ['cobranza', 'Cobranza, abonos y estado de cuenta', 'cobranza', false,
     '<p>En <b>Más → Cobranza</b> ves los clientes que deben, ordenados por lo más vencido.</p>'+
     '<p><b>Cobrar varias facturas del mismo cliente:</b></p>'+
-    AY_PASOS('En <b>Clientes</b>, toca <b>Abonar</b> (o en el menú, <b>Cuenta y abonos</b>) para abrir el estado de cuenta del cliente.',
+    AY_PASOS('En <b>Clientes</b>, toca <b>Abonar</b> (o en el menú, <b>Cuenta e historial</b>) para abrir el estado de cuenta del cliente.',
       'Toca <b>Abonar a la cuenta</b> y escribe el monto que te paga (o el saldo completo).',
       'Elige el medio de pago y confirma. La app paga primero la factura <b>más antigua</b> y sigue con la siguiente.')+
     AY_LISTA('Para pagar una factura específica usa <b>Abonar a esta</b>.',
@@ -6966,7 +6993,8 @@ document.addEventListener('click', async e=>{
     case 'fp-uno': $('#fp-uno').click(); break;
     case 'fp-quitar': await fpQuitar(el.dataset.sku); render(); toast('Foto quitada.'); break;
     case 'fp-todas-quitar': confirmar('Quitar todas las fotos', 'Se borran las '+Object.keys(FP).length+' fotos de este teléfono. Los productos no cambian.', async ()=>{ for (const k of Object.keys(FP)) await fpQuitar(k); fpSt = null; render(); toast('Fotos quitadas.'); }, 'Quitar todas'); break;
-    case 'cta-cli': menuCli = null; ctaCli = id; ctaForm = false; render(); window.scrollTo(0,0); break;
+    case 'cta-hist-mas': ctaHistN += 15; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
+    case 'cta-cli': ctaHistN = 15; menuCli = null; ctaCli = id; ctaForm = false; render(); window.scrollTo(0,0); break;
     case 'cta-volver': ctaCli = null; ctaForm = false; render(); break;
     case 'cta-abonar': cobroSt = {cliente:id, id:null, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break;
     case 'cta-factura-nueva': ctaForm = !ctaForm; render(); break;
