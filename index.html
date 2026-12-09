@@ -826,6 +826,13 @@ html,body{overflow-x:clip}
 /* ===== 2.48: traspaso: quién realiza y quién recibe ===== */
 .tr-quien{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--bg))}
 .tr-quien>div{display:flex;flex-direction:column;min-width:0}.tr-quien b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-quien .xs{font-size:12px}.tr-fl{font-size:18px;color:var(--soft)}
+/* 2.88: fotos en traspasos */
+.tr-pr{flex-wrap:nowrap;gap:10px;align-items:center}
+.tr-its{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.tr-its li{display:flex;align-items:center;gap:10px;font-size:13px}
+.tr-its .tr-it-d{flex:1;min-width:0;overflow-wrap:anywhere}
+.tr-its .tr-it-d .xs{display:block}
+.tr-its b{white-space:nowrap}
 /* 2.48.1: roles del traspaso en bloques apilados */
 .tr-rol{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .tr-rol b{font-size:16px;line-height:1.25;word-break:break-word}.tr-rol span:last-child{font-size:13px}
@@ -999,7 +1006,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.87.0';
+const VERSION = '2.88.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3772,7 +3779,7 @@ function filaTraspaso(t){
     <div class="row between"><div style="min-width:0"><b>${esc(t.nro)}</b> <span class="pill ${cls}">${lbl}</span>${t.ajuste?' <span class="pill warn">Ajuste</span>':''}<div class="xs muted">${fechaHoraCorta(t.fecha)}</div>
       <div class="tr-quien"><div><span class="xs muted">Realiza</span><b>${esc(t.origen.nombre||'—')}</b><span class="xs">Ruta ${esc(t.origen.ruta||'—')}</span></div><span class="tr-fl" aria-hidden="true">→</span><div><span class="xs muted">Recibe</span><b>${esc(t.destino.nombre||'—')}</b><span class="xs">Ruta ${esc(t.destino.ruta||'—')}</span></div></div>
       ${t.estado==='recibido'&&t.fin?`<div class="xs muted">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:''}</div><span class="num">${uds.toLocaleString('es-CL')} un</span></div>
-    <ul class="xs" style="margin:0;padding-left:18px">${t.items.map(x=>`<li>${esc(x.desc)} <span class="muted">(SKU ${esc(x.sku)})</span> · <b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul>
+    <ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)}</span></span><b>${x.uds.toLocaleString('es-CL')} un</b></li>`).join('')}</ul>
     ${t.editado?`<p class="xs"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
     <div class="row">${sale&&!t.externo?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
       ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
@@ -3804,13 +3811,13 @@ function vTraspasos(){
     <section class="card"><h2>2. Productos</h2><p class="xs muted">Solo aparecen los productos que hay en el camión de ${esc((vend(trOri())||{}).nombre||'quien envía')}.</p>
       ${esAdmin()?`<label class="row" style="gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="tr-ajuste" ${trSt.ajuste?'checked':''} style="margin-top:3px"><span class="small"><b>Ajuste de stock</b> · permitir productos que no están en el camión (solo movimiento de ajuste; el origen puede quedar en negativo)</span></label>`:''}<div class="field"><label for="tr-q">Buscar</label><input class="input" id="tr-q" type="search" value="${esc(trSt.q)}" placeholder="Nombre o SKU"></div>
       ${lista.length?`<ul class="cob-lista">${lista.map(p=>{ const it = trSt.items[p.sku] || {cant:0}, f = trDisp(p.sku);
-        return `<li class="cbz ${it.cant?'sel':''}"><div class="row between"><div style="min-width:0"><b>${esc(p.desc)}</b><div class="xs muted">SKU ${esc(p.sku)} · Tienes <b>${f.toLocaleString('es-CL')} un</b>${p.disp>1?' (= '+fmtStock(f,p.disp,envDe(p))+')':''}</div></div></div>
+        return `<li class="cbz ${it.cant?'sel':''}"><div class="row tr-pr">${fotoHtml(p.sku,52)}<div style="min-width:0;flex:1"><b>${esc(p.desc)}</b><div class="xs muted">SKU ${esc(p.sku)} · Tienes <b>${f.toLocaleString('es-CL')} un</b>${p.disp>1?' (= '+fmtStock(f,p.disp,envDe(p))+')':''}</div></div></div>
         <div class="row"><span class="xs muted">Unidades a traspasar</span>
         <div class="stepper"><button type="button" class="btn sm" data-a="tr-cant" data-sku="${esc(p.sku)}" data-d="-1" aria-label="Quitar una unidad">−</button><input class="qty" type="number" inputmode="numeric" min="0" step="1" data-trq="${esc(p.sku)}" value="${it.cant}" aria-label="Unidades de ${esc(p.desc)} a traspasar"><button type="button" class="btn sm" data-a="tr-cant" data-sku="${esc(p.sku)}" data-d="1" aria-label="Agregar una unidad">+</button></div>
         ${it.cant>f?(ajuste?'<span class="pill warn">Ajuste: quedará en '+(f-it.cant).toLocaleString('es-CL')+' un</span>':'<span class="pill warn">Supera tu stock</span>'):''}</div></li>`; }).join('')}</ul>${conStock.length>60&&!q?'<p class="xs muted">Mostrando 60. Usa el buscador para encontrar otros.</p>':''}`:'<p class="small muted">'+(q?'Sin resultados.':'No tienes productos con stock en el camión.')+'</p>'}
     </section>
     <section class="card"><h2>3. Confirmar</h2>
-      ${sel.length?`<ul class="small" style="margin:0 0 8px;padding-left:18px">${sel.map(([sku,x])=>{ const p = prod(sku); return `<li>${esc(p.desc)} <span class="muted">(SKU ${esc(sku)})</span> · <b>${x.cant.toLocaleString('es-CL')} un</b></li>`; }).join('')}</ul><p class="small"><b>Total: ${sel.reduce((a,[,x])=>a+x.cant,0).toLocaleString('es-CL')} unidades</b> en ${plural(sel.length,'producto')}</p>`:'<p class="small muted">Aún no agregas productos.</p>'}
+      ${sel.length?`<ul class="tr-its">${sel.map(([sku,x])=>{ const p = prod(sku); return `<li>${fotoHtml(sku,40)}<span class="tr-it-d">${esc(p.desc)} <span class="xs muted">SKU ${esc(sku)}</span></span><b>${x.cant.toLocaleString('es-CL')} un</b></li>`; }).join('')}</ul><p class="small"><b>Total: ${sel.reduce((a,[,x])=>a+x.cant,0).toLocaleString('es-CL')} unidades</b> en ${plural(sel.length,'producto')}</p>`:'<p class="small muted">Aún no agregas productos.</p>'}
       <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):(trDirecto()?'Al confirmar, el stock sale de '+esc((vend(trOri())||{}).ruta||'origen')+' y entra de inmediato a '+esc((vend(trSt.destino)||{}).ruta||'destino')+'.':'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.')}</p>
       <button class="btn primary block" type="button" data-a="tr-enviar" ${sel.length&&(trSt.destino&&(trSt.destino!=='__ext'||String((trSt.ext||{}).nombre||'').trim()))?'':'disabled'}>${ted?'Guardar cambios':'Confirmar traspaso'}</button></section>`;
   } else if (trSt.tab==='recibir'){
@@ -5889,11 +5896,15 @@ function pdfTraspaso(t){
   const rgb = h => [1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
   const esc2 = s => enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
   const pags = []; let P, y;
+  const IMG = [], f1 = v=>v.toFixed(1), imgDe = sku => { const d = FP[sku]; if (!d || !/^data:image\/jpe?g;base64,/.test(d)) return null; let fd = IMG.find(x=>x.sku===sku); if (fd) return fd;
+    try { const bin = atob(d.split(',')[1]), z = jpegTam(bin); if (!z) return null; fd = {sku, bin, w:z.w, h:z.h, gray:z.comp===1, n:'Im'+(IMG.length+1)}; IMG.push(fd); return fd; } catch(_){ return null; } };
+  const img = (im,x,yt,w,h)=>{ const r = Math.min(w/im.w, h/im.h), dw = im.w*r, dh = im.h*r, dx = x+(w-dw)/2, dy = yt+(h-dh)/2; P.push('q '+f1(dw)+' 0 0 '+f1(dh)+' '+f1(dx)+' '+f1(H-dy-dh)+' cm /'+im.n+' Do Q'); };
+  const conFoto = t.items.some(x=>imgDe(x.sku));
   const rect = (x,yt,w,h,c)=>P.push(rgb(c)+' rg '+x.toFixed(1)+' '+(H-yt-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f');
   const hl = (x1,x2,yt,c,wd)=>P.push(rgb(c)+' RG '+(wd||0.6)+' w '+x1.toFixed(1)+' '+(H-yt).toFixed(1)+' m '+x2.toFixed(1)+' '+(H-yt).toFixed(1)+' l S');
   const tx = (s,x,yb,o)=>{ o=o||{}; const sz=o.s||9.5, b=!!o.b; s = String(s); const w = wid(s,b,sz)+(o.tc||0)*s.length; const xx = o.al==='r'?x-w:(o.al==='c'?x-w/2:x); P.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(o.c||'#1b2333')+' rg '+(o.tc||0)+' Tc '+xx.toFixed(1)+' '+(H-yb).toFixed(1)+' Td ('+esc2(s)+') Tj ET'); };
   const cortar = (s,mx,b,sz)=>{ s=String(s); if (wid(s,b,sz)<=mx) return s; while (s.length>1 && wid(s+'...',b,sz)>mx) s=s.slice(0,-1); return s+'...'; };
-  const cabTabla = ()=>{ rect(M,y,CW,20,'#0f1b3d'); tx('#',M+8,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('SKU',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO',M+110,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('UNIDADES',W-M-8,y+13.5,{s:8,b:1,c:'#ffffff',al:'r'}); y += 20; };
+  const cabTabla = ()=>{ rect(M,y,CW,20,'#0f1b3d'); tx('#',M+8,y+13.5,{s:8,b:1,c:'#ffffff'}); if (conFoto){ tx('FOTO',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO / SKU',M+92,y+13.5,{s:8,b:1,c:'#ffffff'}); } else { tx('SKU',M+30,y+13.5,{s:8,b:1,c:'#ffffff'}); tx('PRODUCTO',M+110,y+13.5,{s:8,b:1,c:'#ffffff'}); } tx('UNIDADES',W-M-8,y+13.5,{s:8,b:1,c:'#ffffff',al:'r'}); y += 20; };
   const nueva = (tabla)=>{ P = []; pags.push(P); if (pags.length>1){ rect(0,0,W,26,'#0f1b3d'); tx('TRASPASO DE STOCK '+t.nro+' (continuación)',M,17,{s:8.5,b:1,c:'#ffffff'}); y = 44; if (tabla) cabTabla(); } else y = 0; };
   const hay = (h,tabla) => { if (y+h > H-M-14) nueva(tabla); };
   const kv = (a,b,bold)=>{ hay(18); tx(a,M,y+12,{s:9.5,c:'#4a5468'}); tx(b,W-M,y+12,{s:9.5,b:bold,al:'r'}); hl(M,W-M,y+17,'#edf0f5'); y += 18; };
@@ -5915,8 +5926,12 @@ function pdfTraspaso(t){
   else if (t.fin) kv(est, fechaHoraCorta(t.fin.fecha));
   if (t.editado) kv('Corregido', (t.editado>1?t.editado+' veces · ':'')+(t.fechaEdit?fechaHoraCorta(t.fechaEdit):''));
   y += 14; tx('DETALLE DE PRODUCTOS',M,y+8,{s:8,b:1,c:'#6b7589',tc:0.8}); y += 16; cabTabla();
-  t.items.forEach((x,i)=>{ hay(20,true); if (i%2) rect(M,y,CW,20,'#f8fafd'); tx(String(i+1),M+8,y+13.5,{s:8.5,c:'#6b7589'}); tx(x.sku,M+30,y+13.5,{s:8.5,c:'#4a5468'}); tx(cortar(x.desc,W-M-110-M-70,false,9),M+110,y+13.5,{s:9}); tx(x.uds.toLocaleString('es-CL'),W-M-8,y+13.5,{s:9.5,b:1,al:'r'}); hl(M,W-M,y+20,'#edf0f5'); y += 20; });
-  hay(26); rect(M,y,CW,24,'#e8eefc'); tx('TOTAL',M+8,y+16,{s:9.5,b:1,c:'#0f1b3d'}); tx(plural(t.items.length,'producto'),M+110,y+16,{s:9,c:'#4a5468'}); tx(uds.toLocaleString('es-CL')+' un',W-M-8,y+16,{s:11,b:1,al:'r',c:'#0f1b3d'}); y += 24;
+  if (conFoto) t.items.forEach((x,i)=>{ const RH = 58; hay(RH,true); if (i%2) rect(M,y,CW,RH,'#f8fafd'); tx(String(i+1),M+8,y+RH/2+3,{s:8.5,c:'#6b7589'});
+    const im = imgDe(x.sku); rect(M+26,y+5,48,48,'#ffffff'); if (im) img(im,M+26,y+5,48,48); else { rect(M+26,y+5,48,48,'#eef1f8'); tx('sin foto',M+50,y+31,{s:7,c:'#8a93a6',al:'c'}); }
+    tx(cortar(x.desc,W-M-92-M-80,true,10),M+92,y+25,{s:10,b:1,c:'#0f1b3d'}); tx('SKU '+x.sku,M+92,y+39,{s:8.5,c:'#6b7589'});
+    tx(x.uds.toLocaleString('es-CL'),W-M-8,y+27,{s:13,b:1,al:'r',c:'#0f1b3d'}); tx('unidades',W-M-8,y+39,{s:7.5,c:'#6b7589',al:'r'}); hl(M,W-M,y+RH,'#edf0f5'); y += RH; });
+  else t.items.forEach((x,i)=>{ hay(20,true); if (i%2) rect(M,y,CW,20,'#f8fafd'); tx(String(i+1),M+8,y+13.5,{s:8.5,c:'#6b7589'}); tx(x.sku,M+30,y+13.5,{s:8.5,c:'#4a5468'}); tx(cortar(x.desc,W-M-110-M-70,false,9),M+110,y+13.5,{s:9}); tx(x.uds.toLocaleString('es-CL'),W-M-8,y+13.5,{s:9.5,b:1,al:'r'}); hl(M,W-M,y+20,'#edf0f5'); y += 20; });
+  hay(26); rect(M,y,CW,24,'#e8eefc'); tx('TOTAL',M+8,y+16,{s:9.5,b:1,c:'#0f1b3d'}); tx(plural(t.items.length,'producto'),M+(conFoto?92:110),y+16,{s:9,c:'#4a5468'}); tx(uds.toLocaleString('es-CL')+' un',W-M-8,y+16,{s:11,b:1,al:'r',c:'#0f1b3d'}); y += 24;
   // firmas
   hay(90); y += 56; const fw = (CW-40)/2;
   hl(M,M+fw,y,'#1b2333',0.8); hl(W-M-fw,W-M,y,'#1b2333',0.8);
@@ -5924,7 +5939,9 @@ function pdfTraspaso(t){
   tx('Recibe: '+(t.destino.nombre||''),W-M-fw,y+13,{s:8.5,b:1}); tx('Ruta '+(t.destino.ruta||'-')+' · Firma',W-M-fw,y+25,{s:8,c:'#6b7589'}); y += 34;
   pags.forEach((pg,i)=>{ P = pg; tx('Ruta App '+VERSION+' · Traspaso '+t.nro+' · página '+(i+1)+' de '+pags.length,W/2,H-18,{s:7.5,c:'#8a93a6',al:'c'}); });
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
-  pags.forEach(pg=>{ const cont = pg.join('\n'), pn = objs.length+1; kids.push(pn+' 0 R'); objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+(pn+1)+' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>'); objs.push('<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream'); });
+  const xo = IMG.map(im=>{ objs.push('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /'+(im.gray?'DeviceGray':'DeviceRGB')+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bin.length+' >>\nstream\n'+im.bin+'\nendstream'); return '/'+im.n+' '+objs.length+' 0 R'; });
+  const res = '<< /Font << /F1 3 0 R /F2 4 0 R >>'+(xo.length?' /XObject << '+xo.join(' ')+' >>':'')+' >>';
+  pags.forEach(pg=>{ const cont = pg.join('\n'), pn = objs.length+1; kids.push(pn+' 0 R'); objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+(pn+1)+' 0 R /Resources '+res+' >>'); objs.push('<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream'); });
   objs[1] = '<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pags.length+' >>';
   let pdf = '%PDF-1.4\n'; const off = []; objs.forEach((o,i)=>{ off.push(pdf.length); pdf += (i+1)+' 0 obj\n'+o+'\nendobj\n'; });
   const xr = pdf.length; pdf += 'xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
