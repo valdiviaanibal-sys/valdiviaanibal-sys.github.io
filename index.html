@@ -882,8 +882,8 @@ html,body{overflow-x:clip}
 .sc-b.ult i{background:#2563EB}
 .sc-b span{font-size:.62rem;color:var(--muted);white-space:nowrap}
 .sc-acc{display:flex;gap:8px;flex-wrap:wrap}.sc-acc .btn{flex:1 1 140px}
-.sc-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--line);overflow-x:auto}
-.sc-tabs button{flex:1;min-width:0;border:0;background:none;border-radius:9px;padding:8px 6px;font:inherit;font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.sc-tabs button{flex:1 1 auto;min-width:0;border:0;background:none;border-radius:9px;padding:8px 6px;font:inherit;font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
 .sc-tabs button span{font-size:.72rem;opacity:.8}
 .sc-tabs button.on{background:var(--card,var(--bg));color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sc-tabs button:disabled{opacity:.4}
@@ -906,19 +906,21 @@ html,body{overflow-x:clip}
 .uv-ley span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--k);margin-right:5px}
 .uv-ley b{color:var(--fg)}
 .uv-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.uv-it button{width:100%;display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border:1px solid var(--line);border-left:4px solid var(--uc);border-radius:14px;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.uv-it button{width:100%;display:flex;gap:10px;align-items:flex-start;padding:12px 12px 12px 12px;border:1px solid var(--line);border-left:4px solid var(--uc);border-radius:14px;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .uv-it.off{opacity:.55}
-.uv-av{flex:none;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:var(--uc);background:color-mix(in srgb,var(--uc) 16%,transparent)}
-.uv-a{flex:1;min-width:0;display:grid;gap:2px}.uv-a b{font-size:15px;line-height:1.25}
+.uv-av{flex:none;width:38px;height:38px;border-radius:19px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:var(--uc);background:color-mix(in srgb,var(--uc) 16%,transparent)}
+.uv-a{flex:1;min-width:0;display:grid;gap:3px}
+.uv-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;min-width:0}
+.uv-n{flex:1 1 8em;font-size:15px;line-height:1.25;min-width:0;overflow-wrap:break-word}
+.uv-m{flex:none;font-size:16px;white-space:nowrap}
 .uv-a small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.uv-pr{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.uv-pr i{display:block;height:100%;background:var(--c5)}
-.uv-tg{justify-self:start;margin-top:3px;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,#EF9F27 18%,transparent);color:#B26A00}
-.uv-b{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:44%}
-.uv .sc-tabs button{padding:8px 4px;font-size:.76rem}
-.uv-b>b{font-size:16px}
+.uv-pr{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:2px;overflow:hidden}.uv-pr i{display:block;height:100%;background:var(--c5)}
+.uv-est{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
+.uv-est .uv-s{white-space:normal}
+.uv-tg{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,#EF9F27 18%,transparent);color:#B26A00}
 .uv-pl{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--ec) 85%,var(--fg));background:color-mix(in srgb,var(--ec) 15%,transparent)}
 .uv-pl>i{width:7px;height:7px;border-radius:4px;background:var(--ec)}
-.uv-s{font-size:11px;color:var(--muted);text-align:right}
+.uv-s{font-size:11px;color:var(--muted)}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1211,7 +1213,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.100.0';
+const VERSION = '2.100.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -6755,11 +6757,14 @@ function cardUltVentas(scope){
   const ini = n => (n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   const fila = p => { const c = cli(p.clienteId)||{}, e = estadoVenta(p), m = medioDe(p), col = p.pago==='credito' ? 'var(--c5)' : (MEDIO_COL[m]||'var(--c1)'), ab = abonado(p), ent = entregaDe(p).estado==='pendiente';
     const pct = p.pago==='credito' && !p.pagado && ab>0 ? Math.min(100, Math.round(ab/p.total*100)) : 0;
+    const pill = `<span class="uv-pl">${(e.k==='credito'||e.k==='vencido'&&p.pago==='credito')?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>':'<i></i>'}${e.t}</span>`;
+    const subs = [e.sub, !p.pagado&&saldoPed(p)>0&&saldoPed(p)<p.total ? 'saldo '+clp(saldoPed(p)) : ''].filter(Boolean).join(' · ');
     return `<li class="uv-it${p.anulado?' off':''}" style="--uc:${col};--ec:${e.col}"><button type="button" data-a="doc-ver" data-id="${esc(p.id)}">
       <span class="uv-av" aria-hidden="true">${esc(ini(c.nombre))}</span>
-      <span class="uv-a"><b>${esc(c.nombre||'—')}</b><small class="tnum">${fechaLocal(p.fecha)===hoy()?new Date(p.fecha).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}):fechaDM(p.fecha)} · ${esc(nroDoc(p))}</small><small>${esc(p.items[0]?.desc||'')}${p.items.length>1?' +'+(p.items.length-1):''}</small>
-        ${pct?`<span class="uv-pr" title="Abonado ${clp(ab)}"><i style="width:${pct}%"></i></span><small>Abonado ${clp(ab)} · ${pct}%</small>`:''}${ent?'<span class="uv-tg">Por entregar</span>':''}</span>
-      <span class="uv-b"><b class="tnum">${clp(p.total)}</b><span class="uv-pl">${e.k==='credito'||e.k==='vencido'&&p.pago==='credito'?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>':'<i></i>'}${e.t}</span>${e.sub?`<small class="uv-s">${esc(e.sub)}</small>`:''}${!p.pagado&&saldoPed(p)>0&&saldoPed(p)<p.total?`<small class="uv-s">Saldo ${clp(saldoPed(p))}</small>`:''}</span>
+      <span class="uv-a"><span class="uv-top"><b class="uv-n">${esc(c.nombre||'—')}</b><b class="tnum uv-m">${clp(p.total)}</b></span>
+        <small class="tnum">${fechaLocal(p.fecha)===hoy()?new Date(p.fecha).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}):fechaDM(p.fecha)} · ${esc(nroDoc(p))}</small><small>${esc(p.items[0]?.desc||'')}${p.items.length>1?' +'+(p.items.length-1):''}</small>
+        ${pct?`<span class="uv-pr" title="Abonado ${clp(ab)}"><i style="width:${pct}%"></i></span><small>Abonado ${clp(ab)} · ${pct}%</small>`:''}
+        <span class="uv-est">${pill}${subs?`<small class="uv-s">${esc(subs)}</small>`:''}${ent?'<span class="uv-tg">Por entregar</span>':''}</span></span>
     </button></li>`; };
   return `<section class="card dash-rec uv"><div class="row between"><h2>Últimas ventas</h2><a class="link" href="#documentos">Ver todas →</a></div>
     ${dia.length?`<div class="uv-hoy"><div class="row between"><span><span class="xs muted">Vendido hoy</span><b class="tnum uv-tot">${clp(tot)}</b></span><span class="xs muted" style="text-align:right">${plural(dia.length,'venta')}${nCred?'<br>'+plural(nCred,'a crédito','a crédito'):''}</span></div>
