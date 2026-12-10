@@ -896,6 +896,29 @@ html,body{overflow-x:clip}
 .sc-tag.no{background:#D92D2022;color:#D92D20}.sc-tag.po{background:#EF9F2722;color:#B26A00}
 .sc-add{flex:none;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:.8rem;font-weight:700;background:#2563EB;color:#fff;cursor:pointer;white-space:nowrap}
 .sc-ok{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#12a15022;color:#12a150;font-weight:800}
+
+/* 2.100: últimas ventas */
+.uv{display:grid;gap:12px}
+.uv-hoy{display:grid;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--c1) 6%,transparent)}
+.uv-hoy>.row>span{display:grid}.uv-tot{font-size:1.5rem;letter-spacing:-.01em}
+.uv-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);gap:2px}.uv-bar i{display:block;height:100%}
+.uv-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted)}
+.uv-ley span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--k);margin-right:5px}
+.uv-ley b{color:var(--fg)}
+.uv-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.uv-it button{width:100%;display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border:1px solid var(--line);border-left:4px solid var(--uc);border-radius:14px;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.uv-it.off{opacity:.55}
+.uv-av{flex:none;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:var(--uc);background:color-mix(in srgb,var(--uc) 16%,transparent)}
+.uv-a{flex:1;min-width:0;display:grid;gap:2px}.uv-a b{font-size:15px;line-height:1.25}
+.uv-a small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uv-pr{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.uv-pr i{display:block;height:100%;background:var(--c5)}
+.uv-tg{justify-self:start;margin-top:3px;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,#EF9F27 18%,transparent);color:#B26A00}
+.uv-b{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:44%}
+.uv .sc-tabs button{padding:8px 4px;font-size:.76rem}
+.uv-b>b{font-size:16px}
+.uv-pl{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--ec) 85%,var(--fg));background:color-mix(in srgb,var(--ec) 15%,transparent)}
+.uv-pl>i{width:7px;height:7px;border-radius:4px;background:var(--ec)}
+.uv-s{font-size:11px;color:var(--muted);text-align:right}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1188,7 +1211,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.99.0';
+const VERSION = '2.100.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -6709,6 +6732,43 @@ function barras(filas, fmt){
   const max = filas[0].v || 1;
   return `<ul class="barras">${filas.map((f,i)=>`<li><div class="row between"><span class="bar-t">${esc(f.t)}${f.s?`<small class="muted">${esc(f.s)}</small>`:''}</span><b class="tnum">${fmt(f.v)}</b></div><span class="bar"><span style="width:${Math.max(2,f.v/max*100).toFixed(1)}%;background:var(--c${(i%5)+1})"></span></span></li>`).join('')}</ul>`;
 }
+/* 2.100: Últimas ventas con forma de pago, crédito y vencimiento */
+let ultF = 'todas';
+const medioDe = p => p.cobro?.pago || p.pago || 'efectivo';
+function estadoVenta(p){
+  const h = new Date(); h.setHours(0,0,0,0); const m = medioDe(p), cred = p.pago==='credito' || m==='credito';
+  if (p.anulado) return {k:'anulado', t:'Anulado', col:'#9a988f'};
+  if (p.pagado || saldoPed(p)<=0) return {k:'pagado', t:cred?'Crédito pagado':'Pagado', sub:cred?(MEDIOS[p.cobro?.pago]||''):(MEDIOS[m]||''), col:'#12a150'};
+  const v = venceDe(p), dd = Math.round((v-h.getTime())/DIA_MS);
+  if (cred) return {k: dd<0?'vencido':'credito', t: dd<0?'Crédito vencido':'Crédito', sub: dd<0 ? 'venció hace '+plural(-dd,'día') : dd===0 ? 'vence hoy' : 'vence '+fechaDM(v)+' · '+plural(dd,'día'), col: dd<0?'#D92D20':'var(--c5)'};
+  if (dd<0) return {k:'vencido', t:'Vencido', sub:'hace '+plural(-dd,'día'), col:'#D92D20'};
+  return {k:'pend', t:p.abonos?.length?'Abonado':'Por cobrar', sub:MEDIOS[m]||'', col:'#EF9F27'};
+}
+function cardUltVentas(scope){
+  const todas = DB.pedidos.filter(scope).filter(p=>!p.anterior).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const hoyK = hoy(), dia = todas.filter(p=>!p.anulado && fechaLocal(p.fecha)===hoyK);
+  const g = {pagado:0, credito:0, pend:0}; dia.forEach(p=>{ const sd = p.pagado ? 0 : Math.max(0, saldoPed(p)); g.pagado += p.total - sd; if (sd>0) p.pago==='credito' ? g.credito += sd : g.pend += sd; });
+  const tot = dia.reduce((a,p)=>a+p.total,0) || 1, nCred = dia.filter(p=>p.pago==='credito').length;
+  const F = {todas:['Todas',()=>true], contado:['Contado',p=>p.pago!=='credito'], credito:['Crédito',p=>p.pago==='credito'], cobrar:['Por cobrar',p=>!p.anulado && !p.pagado && saldoPed(p)>0]};
+  const lista = todas.filter(F[ultF][1]).slice(0,8);
+  const seg = (v,c,t) => v>0 ? `<i style="width:${(v/tot*100).toFixed(1)}%;background:${c}" title="${t} ${clp(v)}"></i>` : '';
+  const ini = n => (n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  const fila = p => { const c = cli(p.clienteId)||{}, e = estadoVenta(p), m = medioDe(p), col = p.pago==='credito' ? 'var(--c5)' : (MEDIO_COL[m]||'var(--c1)'), ab = abonado(p), ent = entregaDe(p).estado==='pendiente';
+    const pct = p.pago==='credito' && !p.pagado && ab>0 ? Math.min(100, Math.round(ab/p.total*100)) : 0;
+    return `<li class="uv-it${p.anulado?' off':''}" style="--uc:${col};--ec:${e.col}"><button type="button" data-a="doc-ver" data-id="${esc(p.id)}">
+      <span class="uv-av" aria-hidden="true">${esc(ini(c.nombre))}</span>
+      <span class="uv-a"><b>${esc(c.nombre||'—')}</b><small class="tnum">${fechaLocal(p.fecha)===hoy()?new Date(p.fecha).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}):fechaDM(p.fecha)} · ${esc(nroDoc(p))}</small><small>${esc(p.items[0]?.desc||'')}${p.items.length>1?' +'+(p.items.length-1):''}</small>
+        ${pct?`<span class="uv-pr" title="Abonado ${clp(ab)}"><i style="width:${pct}%"></i></span><small>Abonado ${clp(ab)} · ${pct}%</small>`:''}${ent?'<span class="uv-tg">Por entregar</span>':''}</span>
+      <span class="uv-b"><b class="tnum">${clp(p.total)}</b><span class="uv-pl">${e.k==='credito'||e.k==='vencido'&&p.pago==='credito'?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>':'<i></i>'}${e.t}</span>${e.sub?`<small class="uv-s">${esc(e.sub)}</small>`:''}${!p.pagado&&saldoPed(p)>0&&saldoPed(p)<p.total?`<small class="uv-s">Saldo ${clp(saldoPed(p))}</small>`:''}</span>
+    </button></li>`; };
+  return `<section class="card dash-rec uv"><div class="row between"><h2>Últimas ventas</h2><a class="link" href="#documentos">Ver todas →</a></div>
+    ${dia.length?`<div class="uv-hoy"><div class="row between"><span><span class="xs muted">Vendido hoy</span><b class="tnum uv-tot">${clp(tot)}</b></span><span class="xs muted" style="text-align:right">${plural(dia.length,'venta')}${nCred?'<br>'+plural(nCred,'a crédito','a crédito'):''}</span></div>
+      <div class="uv-bar" role="img" aria-label="Pagado ${clp(g.pagado)}, crédito ${clp(g.credito)}, por cobrar ${clp(g.pend)}">${seg(g.pagado,'#12a150','Pagado')}${seg(g.credito,'var(--c5)','Crédito')}${seg(g.pend,'#EF9F27','Por cobrar')}</div>
+      <div class="uv-ley"><span style="--k:#12a150">Pagado <b class="tnum">${clp(g.pagado)}</b></span><span style="--k:var(--c5)">Crédito <b class="tnum">${clp(g.credito)}</b></span><span style="--k:#EF9F27">Por cobrar <b class="tnum">${clp(g.pend)}</b></span></div></div>`:''}
+    <div class="sc-tabs" role="tablist">${Object.entries(F).map(([k,[t,f]])=>{ const n = todas.slice(0,60).filter(f).length; return `<button type="button" role="tab" aria-selected="${k===ultF}" class="${k===ultF?'on':''}" data-a="uv-f" data-k="${k}">${t}${k!=='todas'&&n?` <span>${n}</span>`:''}</button>`; }).join('')}</div>
+    ${lista.length?`<ul class="uv-l">${lista.map(fila).join('')}</ul>`:`<div class="empty"><h3>${todas.length?'Nada en este filtro':'Sin ventas todavía'}</h3><p>${todas.length?'Prueba con otro filtro.':'Las ventas aparecerán aquí apenas se confirme el primer pedido.'}</p></div>`}
+  </section>`;
+}
 function dashEstado(p){
   if (p.anulado) return '<span class="pill neutral">Anulado</span>';
   if (p.pagado) return '<span class="pill ok">Pagado</span>';
@@ -6896,10 +6956,7 @@ function vDashboard(){
       ${venc.length?`<ul class="barras" style="margin-top:12px">${venc.slice(0,3).map(p=>`<li class="row between"><span class="bar-t">${esc(cli(p.clienteId)?.nombre||'—')}<small class="muted">${esc(nroDoc(p))} · ${fechaDM(new Date(p.fecha))}</small></span><b class="tnum">${clp(saldoPed(p))}</b></li>`).join('')}</ul>`:''}
     </section>
   </div>
-  <section class="card dash-rec"><div class="row between"><h2>Últimas ventas</h2><a class="link" href="#documentos">Ver todas →</a></div>
-    ${recientes.length?`<div class="table-wrap"><table><thead><tr><th>N° documento</th><th>Cliente</th><th>Productos</th><th class="r">Monto</th><th>Estado</th><th></th></tr></thead><tbody>${recientes.map(p=>{ const c = cli(p.clienteId)||{}; return `<tr><td class="mono">${esc(nroDoc(p))}<div class="xs muted">${new Date(p.fecha).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></td><td>${esc(c.nombre||'—')}${c.dir?`<div class="xs muted">${esc(c.dir)}</div>`:''}</td><td class="small">${esc(p.items[0]?.desc||'')}${p.items.length>1?` <span class="muted">+${p.items.length-1}</span>`:''}</td><td class="r num">${clp(p.total)}</td><td>${dashEstado(p)}</td><td class="r"><button class="btn sm ghost" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver</button></td></tr>`; }).join('')}</tbody></table></div>
-    <ul class="rlist">${recientes.map(p=>{ const c = cli(p.clienteId)||{}; return `<li><button type="button" data-a="doc-ver" data-id="${esc(p.id)}"><span class="rl-a"><b>${esc(c.nombre||'—')}</b><small class="muted tnum">${esc(nroDoc(p))} · ${new Date(p.fecha).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}</small><small class="muted">${esc(p.items[0]?.desc||'')}${p.items.length>1?' +'+(p.items.length-1):''}</small></span><span class="rl-b"><b class="tnum">${clp(p.total)}</b>${dashEstado(p)}</span></button></li>`; }).join('')}</ul>`:'<div class="empty"><h3>Sin ventas todavía</h3><p>Las ventas aparecerán aquí apenas se confirme el primer pedido.</p></div>'}
-  </section>
+  ${cardUltVentas(dashScope)}
   <footer class="dash-foot">© ${ahora.getFullYear()} ${esc(DB.empresa?.razon||'Ruta App')} · Ruta App v${VERSION} · Datos guardados en este teléfono</footer>`;
 }
 /* Historial de ejemplo (solo con datos de ejemplo): 12 meses de ventas pagadas, marcadas demo:true */
@@ -7487,6 +7544,7 @@ document.addEventListener('click', async e=>{
       confirmar('Anular movimiento', etiquetaCaja(m)+' por '+clp(m.monto)+'. Deja de contar en la caja, pero queda registrado como anulado.', ()=>{ m.anulado = true; m.anuladoPor = DB.actual; guardar(); render(); toast('Movimiento anulado.'); }, 'Anular'); break; }
     case 'mer-tab': mermaTab = el.dataset.v; render(); break;
     case 'mer-per': mermaPer = el.dataset.v; render(); break;
+    case 'uv-f': ultF = el.dataset.k; render(); break;
     case 'dash-prodv': dashProdV = el.dataset.v; render(); break;
     case 'mer-anular': { const m = (DB.mermas||[]).find(x=>x.id===id); if (!m || m.anulada) break; if (m.devId){ toast('Esta merma viene de una devolución de cliente: anúlala desde el documento.', 6000); break; } if (!esAdmin() && fechaLocal(m.fecha)!==hoy()){ toast('Solo se puede anular el mismo día.'); break; } confirmar('Anular merma', 'Se devolverán '+m.uds.toLocaleString('es-CL')+' un de «'+m.desc+'» a tu stock.', ()=>{ movStock(m.vendedorId, m.sku, 'merma-anulada', m.uds, 0, m.id, 'anulada'); m.anulada = true; guardar(); render(); toast('Merma anulada y stock devuelto.'); }, 'Anular'); break; }
     case 'cv-aplicar': {
