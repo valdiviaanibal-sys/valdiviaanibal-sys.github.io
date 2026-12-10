@@ -890,6 +890,16 @@ html,body{overflow-x:clip}
 .vc-info{display:grid;gap:2px;min-width:0}.vc-info b{overflow-wrap:anywhere}
 .vc-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .vc-add{border:1px dashed var(--line);border-radius:12px;padding:10px}
+/* 2.95: bot SAP */
+.bot-f{border-left:5px solid var(--c);border-radius:6px 18px 18px 6px}
+.bot-est{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:7px;white-space:nowrap;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 75%,#000)}
+:root[data-theme="dark"] .bot-est{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.bot-pasos{margin:8px 0 10px;padding-left:20px;font-size:.85rem;display:grid;gap:3px}
+.bot-alta{display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px}
+.bot-cand{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.bot-cand li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.bot-cand li>div{display:grid}
+.bot-it{list-style:none;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px 12px 12px 4px;padding:10px;display:grid;gap:8px}
 /* 2.94: pedido sugerido de abastecimiento */
 .sg{padding:0;overflow:hidden;border:0}
 .sg>summary::after{display:none!important;content:none!important}
@@ -1144,7 +1154,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.94.0';
+const VERSION = '2.95.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4368,13 +4378,93 @@ function histComprasHtml(c){
     ${ps.length>ctaHistN?`<button class="btn soft" type="button" data-a="cta-hist-mas" style="width:100%">Ver ${Math.min(15,ps.length-ctaHistN)} más (de ${ps.length})</button>`:''}
   </section>`;
 }
+/* ===== 2.95: solicitudes al bot de clientes SAP (Telegram) ===== */
+const BOT_MOTIVOS = ['Cerró el local','Sin compras hace meses','Cambio de dueño','Cliente duplicado','No quiere atención','Otro'];
+const BOT_EST = {enviada:['#2563EB','Enviada'], aprobada:['#16A34A','Aprobada'], rechazada:['#DC2626','Rechazada'], borrador:['#94A3B8','Sin enviar']};
+let botSt = {baja:null, motivo:'', nota:'', alta:false, f:'todas'};
+const botUser = () => String(DB.botSap || 'bot_clientes_ct').replace(/^@/,'').trim();
+const botUrl = () => 'https://t.me/'+encodeURIComponent(botUser());
+const botLista = () => (DB.solSap ||= []);
+const botMias = () => botLista().filter(s=>esAdmin() || s.vid===DB.actual);
+const botPendCli = cid => botLista().find(s=>s.cid===cid && s.tipo==='baja' && (s.estado==='enviada' || s.estado==='aprobada'));
+function botUltCompra(cid){ let u = ''; DB.pedidos.forEach(p=>{ if (p.clienteId===cid && vigente(p) && !p.anterior && p.fecha>u) u = p.fecha; }); return u; }
+function botTxtAlta(a){
+  return ['Nuevo cliente', 'Nombre: '+(a.nombre||''), 'RUT: '+(a.rut||''), 'Dirección: '+(a.dir||''), 'Comuna: '+(a.comuna||''), 'Teléfono: '+(a.fono||''), 'Giro: '+(a.giro||''), 'Contacto: '+(a.contacto||''), 'Ruta: '+((yo()||{}).ruta||'')].filter(l=>!/: $/.test(l)).join('\n');
+}
+
+/* En la ficha del cliente */
+function fichaBotSap(c){
+  const s = botPendCli(c.id), abierto = botSt.baja===c.id;
+  if (s) return `<section class="card bot-f" style="--c:${BOT_EST[s.estado][0]}"><div class="row between"><b>Inactivación en SAP</b><span class="bot-est">${BOT_EST[s.estado][1]}</span></div>
+    <p class="xs muted" style="margin:4px 0 8px">Pedida el ${fechaHoraCorta(s.fecha)} · motivo: ${esc(s.motivo)}${s.nota?' · '+esc(s.nota):''}</p>
+    ${s.estado==='enviada'?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-a="bot-est" data-id="${esc(s.id)}" data-v="aprobada">Aprobada</button><button class="btn sm ghost" type="button" data-a="bot-est" data-id="${esc(s.id)}" data-v="rechazada">Rechazada</button><a class="btn sm ghost" href="${botUrl()}" target="_blank" rel="noopener">Abrir bot</a></div>`:''}</section>`;
+  if (!abierto) return `<section class="card bot-f" style="--c:#64748B"><div class="row between" style="gap:8px"><div><b>Dar de baja en SAP</b><p class="xs muted" style="margin:2px 0 0">Prepara la solicitud y la envías al supervisor por el bot de Telegram.</p></div><button class="btn sm" type="button" data-a="bot-baja" data-id="${esc(c.id)}">Pedir inactivación</button></div></section>`;
+  const uc = botUltCompra(c.id);
+  return `<section class="card bot-f" style="--c:#DC2626"><b>Pedir inactivación en SAP</b>
+    <p class="xs muted" style="margin:2px 0 8px">${c.codigo?'Código '+esc(c.codigo):'<span style="color:#DC2626">Este cliente no tiene código SAP en la app: agrégalo en «Editar» o escríbelo en el bot.</span>'} · ${uc?'última compra en la app el '+fechaDMA(fechaLocal(uc)):'sin compras registradas en la app'}</p>
+    <span class="lbl">Motivo</span><div class="sg-chips" style="margin:4px 0 8px">${BOT_MOTIVOS.map(m=>`<button type="button" data-a="bot-mot" data-v="${esc(m)}" aria-pressed="${botSt.motivo===m}">${esc(m)}</button>`).join('')}</div>
+    <div class="field"><label for="bot-nota">Detalle (opcional)</label><input class="input" id="bot-nota" value="${esc(botSt.nota)}" placeholder="Ej.: el local ahora es una botillería"></div>
+    <ol class="bot-pasos"><li>Toca <b>Copiar código y abrir bot</b>.</li><li>En el bot, elige <b>/inactivar_cliente</b> en el Menú.</li><li>Pega el código <b>${esc(c.codigo||'')}</b> y envíalo.</li><li>Cuando pregunte el motivo, responde <b>${esc(botSt.motivo||'el motivo')}</b>.</li></ol>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" data-a="bot-baja-ir" data-id="${esc(c.id)}">Copiar código y abrir bot</button><button class="btn ghost" type="button" data-a="bot-baja-x">Cancelar</button></div></section>`;
+}
+
+/* Tarjeta en Clientes */
+function cardBotSap(base){
+  const L = botMias().slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)), env = L.filter(s=>s.estado==='enviada').length;
+  const lim = Date.now() - 90*DIA_MS;
+  const cand = base.filter(c=>!botPendCli(c.id)).map(c=>({c, u:botUltCompra(c.id)})).filter(x=>x.u && new Date(x.u).getTime() < lim).sort((a,b)=>a.u.localeCompare(b.u)).slice(0,8);
+  const ver = botSt.f==='todas' ? L : L.filter(s=>s.estado===botSt.f);
+  return `<details class="card vc" id="botsap" data-pl="botsap" ${plegAbierto('botsap')?'open':''}>
+    <summary class="vc-sum"><span class="vc-ic" style="--c:#229ED9" aria-hidden="true">✈️</span><span class="vc-t"><b>Altas y bajas en SAP</b><span class="xs muted">Bot de Telegram @${esc(botUser())}${L.length?' · '+plural(L.length,'solicitud','solicitudes'):''}</span></span>${env?`<span class="vc-alerta" style="background:#2563EB">${env}</span>`:''}<span class="vc-fl" aria-hidden="true">›</span></summary>
+    <div class="vc-cuerpo">
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-a="bot-alta">${botSt.alta?'Cerrar':'+ Solicitar cliente nuevo'}</button><a class="btn sm" href="${botUrl()}" target="_blank" rel="noopener">Abrir bot</a></div>
+      ${botSt.alta?`<div class="bot-alta"><p class="xs muted" style="margin:0">Llena lo que tengas. Al tocar el botón se copian los datos y se abre el bot: elige <b>/nuevo_cliente</b> y pega los datos, o envíale la foto de la boleta o factura.</p>
+        <div class="grid2">${[['nombre','Nombre o razón social'],['rut','RUT'],['dir','Dirección'],['comuna','Comuna'],['fono','Teléfono'],['giro','Giro'],['contacto','Contacto']].map(([k,t])=>`<div class="field"><label for="ba-${k}">${t}</label><input class="input" id="ba-${k}" ${k==='comuna'?'value="Punta Arenas"':''}></div>`).join('')}</div>
+        <button class="btn primary" type="button" data-a="bot-alta-ir">Copiar datos y abrir bot</button></div>`:''}
+      ${cand.length?`<div><span class="lbl">Para revisar baja · sin compras hace más de 90 días</span><ul class="bot-cand">${cand.map(({c,u})=>`<li><div style="min-width:0"><b>${esc(c.nombre)}</b><span class="xs muted">${c.codigo?esc(c.codigo)+' · ':''}última compra ${fechaDMA(fechaLocal(u))}</span></div><button class="btn sm" type="button" data-a="bot-baja" data-id="${esc(c.id)}" data-ir="1">Pedir baja</button></li>`).join('')}</ul></div>`:''}
+      ${L.length?`<div class="seg vc-seg" role="group" aria-label="Filtrar">${[['todas','Todas ('+L.length+')'],...['enviada','aprobada','rechazada'].filter(e=>L.some(s=>s.estado===e)).map(e=>[e,BOT_EST[e][1]+'s ('+L.filter(s=>s.estado===e).length+')'])].map(([v,t])=>`<button type="button" data-a="bot-f" data-v="${v}" aria-pressed="${botSt.f===v}">${t}</button>`).join('')}</div>
+      <ul class="vc-lista">${ver.map(s=>`<li class="bot-it" style="--c:${BOT_EST[s.estado][0]}"><div class="row between" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><b>${s.tipo==='baja'?'Baja':'Alta'} · ${esc(s.nombre)}</b><span class="xs muted" style="display:block">${s.codigo?esc(s.codigo)+' · ':''}${fechaHoraCorta(s.fecha)}${s.motivo?' · '+esc(s.motivo):''}${esAdmin()&&vend(s.vid)?' · '+esc(vend(s.vid).ruta||vend(s.vid).nombre):''}</span></div><span class="bot-est">${BOT_EST[s.estado][1]}</span></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${s.estado==='enviada'?`<button class="btn sm" type="button" data-a="bot-est" data-id="${esc(s.id)}" data-v="aprobada">Aprobada</button><button class="btn sm ghost" type="button" data-a="bot-est" data-id="${esc(s.id)}" data-v="rechazada">Rechazada</button>`:`<button class="btn sm ghost" type="button" data-a="bot-est" data-id="${esc(s.id)}" data-v="enviada">Volver a enviada</button>`}<button class="btn sm ghost" type="button" data-a="bot-quitar" data-id="${esc(s.id)}">Quitar</button></div></li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="xs muted" style="margin:0">Las solicitudes que hagas aparecen aquí para seguir si el supervisor las aprobó.</p>'}
+      <details class="mini"><summary class="small"><b>Nombre del bot</b></summary><div class="row" style="gap:6px;margin-top:8px"><input class="input" id="bot-user" value="${esc(botUser())}" style="flex:1"><button class="btn sm" type="button" data-a="bot-user">Guardar</button></div></details>
+    </div></details>`;
+}
+
+async function botAccion(a, el){
+  const id = el.dataset.id;
+  switch(a){
+    case 'bot-baja': botSt.baja = id; botSt.motivo = ''; botSt.nota = ''; if (el.dataset.ir){ ctaHistN = 15; menuCli = null; ctaCli = id; ctaForm = false; render(); setTimeout(()=>document.querySelector('.bot-f')?.scrollIntoView({block:'center'}), 60); } else render(); return true;
+    case 'bot-baja-x': botSt.baja = null; render(); return true;
+    case 'bot-mot': botSt.motivo = el.dataset.v; botSt.nota = $('#bot-nota')?.value || botSt.nota; render(); return true;
+    case 'bot-baja-ir': { const c = cli(id); if (!c) return true; if (!botSt.motivo){ toast('Elige el motivo de la baja.'); return true; }
+      const nota = ($('#bot-nota')?.value||'').trim();
+      try { await navigator.clipboard.writeText(c.codigo || c.nombre); } catch(_){}
+      window.open(botUrl(), '_blank', 'noopener');
+      botLista().push({id:uid(), tipo:'baja', cid:c.id, codigo:c.codigo||'', nombre:c.nombre, motivo:botSt.motivo, nota, vid:DB.actual, fecha:new Date().toISOString(), estado:'enviada'});
+      botSt.baja = null; guardar(); render(); toast((c.codigo?'Código '+c.codigo+' copiado. ':'')+'En el bot elige /inactivar_cliente y pégalo.', 7000); return true; }
+    case 'bot-alta': botSt.alta = !botSt.alta; render(); return true;
+    case 'bot-alta-ir': { const d = {}; ['nombre','rut','dir','comuna','fono','giro','contacto'].forEach(k=>d[k] = ($('#ba-'+k)?.value||'').trim());
+      if (!d.nombre){ toast('Escribe al menos el nombre del cliente.'); return true; }
+      try { await navigator.clipboard.writeText(botTxtAlta(d)); } catch(_){}
+      window.open(botUrl(), '_blank', 'noopener');
+      botLista().push({id:uid(), tipo:'alta', nombre:d.nombre, rut:d.rut, datos:d, vid:DB.actual, fecha:new Date().toISOString(), estado:'enviada'});
+      botSt.alta = false; guardar(); render(); toast('Datos copiados. En el bot elige /nuevo_cliente y pégalos.', 7000); return true; }
+    case 'bot-est': { const s = botLista().find(x=>x.id===id); if (!s) return true; s.estado = el.dataset.v; s.fechaEst = new Date().toISOString();
+      if (s.tipo==='baja' && s.cid && cli(s.cid)){ const c = cli(s.cid); if (s.estado==='aprobada') c.sapBaja = s.fechaEst; else delete c.sapBaja; }
+      guardar(); render(); toast('Solicitud marcada como '+BOT_EST[s.estado][1].toLowerCase()+'.'); return true; }
+    case 'bot-quitar': confirmar('Quitar solicitud', 'Se borra solo de esta lista. No cambia nada en SAP ni en el bot.', ()=>{ DB.solSap = botLista().filter(x=>x.id!==id); guardar(); render(); }, 'Quitar'); return true;
+    case 'bot-f': botSt.f = el.dataset.v; render(); return true;
+    case 'bot-user': { const v = ($('#bot-user')?.value||'').replace(/^@/,'').trim(); if (!/^[A-Za-z0-9_]{4,}$/.test(v)){ toast('Escribe el usuario del bot, por ejemplo bot_clientes_ct.'); return true; } DB.botSap = v; guardar(); render(); toast('Bot guardado: @'+v); return true; }
+  }
+  return false;
+}
+
 function vCuentaCli(c){
   const d = deudaInfo(c.id), pend = d ? d.pend : [], h0 = new Date().setHours(0,0,0,0);
   const lotes = {}; DB.pedidos.filter(p=>p.clienteId===c.id).forEach(p=>(p.abonos||[]).forEach(a=>{ const k = a.lote||a.id; (lotes[k] ||= {k, lote:a.lote, fecha:a.fecha, pago:a.pago, numero:a.numero, rut:a.rut, banco:a.banco, fotoId:a.fotoId, monto:0, docs:[], vendedorId:a.vendedorId, pid:p.id, aid:a.id}); lotes[k].monto += a.monto; lotes[k].docs.push(docEtiqueta(p)); }));
   const hist = Object.values(lotes).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   const hoyISO = new Date().toISOString().slice(0,10);
   return `<div><button class="btn sm" type="button" data-a="cta-volver">← Volver</button>
-    <p class="eyebrow" style="margin-top:12px">Ficha del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}</p></div>
+    <p class="eyebrow" style="margin-top:12px">Ficha del cliente</p><h1>${esc(c.nombre)}</h1><p class="muted small">${[c.rut?'RUT '+esc(c.rut):'', c.codigo?'Cód. '+esc(c.codigo):'', textoCond(c)].filter(Boolean).join(' · ')}${c.sapBaja?' <span class="pill" style="background:#FEE2E2;color:#991B1B">Inactivado en SAP</span>':''}</p></div>
   <section class="card ficha-d"><div class="ficha-g">
       <div><span class="dk-t">Dirección</span><b>${esc([c.dir,c.comuna].filter(Boolean).join(', ')||'—')}</b></div>
       <div><span class="dk-t">Teléfono</span><b>${c.fono?esc(c.fono):'—'}</b></div>
@@ -4386,6 +4476,7 @@ function vCuentaCli(c){
       ${c.fono&&esCelular(c.fono)?`<a class="btn sm" href="https://wa.me/${fonoDig(c.fono)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.fono?`<a class="btn sm" href="tel:${esc(String(c.fono).replace(/[^\d+]/g,''))}">Llamar</a>`:''}
       ${c.geo?`<a class="btn sm" href="https://waze.com/ul?ll=${c.geo.lat},${c.geo.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:''}
       <button class="btn sm" type="button" data-a="ficha-docs">Ver documentos (${DB.pedidos.filter(p=>p.clienteId===c.id && !p.anterior).length}) ↓</button></div></section>
+  ${fichaBotSap(c)}
   <section class="card"><div class="cob"><div><span class="dk-t">Por cobrar</span><b class="tnum">${clp(d?d.total:0)}</b><span class="muted small">${plural(d?d.n:0,'factura')}</span></div>
     <div><span class="dk-t">Vencido</span><b class="tnum" style="color:${d&&d.vencido?'#D92D20':'inherit'}">${clp(d?d.vencido:0)}</b><span class="muted small">${d&&d.nVenc?plural(d.nVenc,'factura'):'Nada vencido'}</span></div></div>
     <div class="row"><button class="btn primary" type="button" data-a="cta-abonar" data-id="${esc(c.id)}" ${d?'':'disabled'}>Abonar a la cuenta</button><button class="btn" type="button" data-a="cta-factura-nueva">${ctaForm?'Cerrar formulario':'Agregar factura pendiente'}</button></div>
@@ -4504,6 +4595,7 @@ function vClientes(){
     ${lista.length?lista.map((c,i)=>filaCliente(c,i,vis[c.id],esHoy)).join(''):`<li class="cl-empty">${vacio}</li>`}
     </ul>
   </section>`}
+  ${diaSel!=='mes'?cardBotSap(base):''}
   ${esAdmin()?vImportar('clientes'):''}
   ${c ? formCliente(c,u) : `<details class="pleg cli-addf" id="cli-addf" ${!DB.clientes.length?'open':''}><summary><span><b>+ Agregar cliente</b><span class="small muted">Nombre, RUT, dirección y días de visita</span></span>${CHEV}</summary>${formCliente(c,u)}</details>`}`;
 }
@@ -7280,6 +7372,7 @@ document.addEventListener('click', async e=>{
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
   if (a.startsWith('sg-') && sgAccion(a, el)) return;
+  if (a.startsWith('bot-') && await botAccion(a, el)) return;
   switch(a){
     case 'caja-tipo': cajSt.tipo = el.dataset.k; cajSt.numero = ''; cajSt.terminal = ''; cajSt.foto = null; cajSt.cuponId = null; render(); break;
     case 'caja-via': cajSt.via = el.dataset.v; cajSt.cuponId = null; render(); break;
