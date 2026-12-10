@@ -918,6 +918,7 @@ html,body{overflow-x:clip}
 .uv-est{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
 .uv-est .uv-s{white-space:normal}
 .uv-tg{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,#EF9F27 18%,transparent);color:#B26A00}
+.uv-ws{background:color-mix(in srgb,#25D366 16%,transparent);color:#128C4A}
 .uv-pl{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--ec) 85%,var(--fg));background:color-mix(in srgb,var(--ec) 15%,transparent)}
 .uv-pl>i{width:7px;height:7px;border-radius:4px;background:var(--ec)}
 .uv-s{font-size:11px;color:var(--muted)}
@@ -1213,7 +1214,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.100.1';
+const VERSION = '2.101.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5365,6 +5366,8 @@ function vPedido(){
       ${carro.pago==='credito'&&c&&!c.credito?'<p class="notice">Este cliente está como contado. El pedido quedará igual como deuda.</p>':''}
       <div class="field"><span class="lbl">Documento</span><div class="seg">${[['factura','Factura'],['boleta','Boleta'],['pendiente','Pendiente de facturar']].map(([k,tx])=>`<button type="button" data-a="doc" data-k="${k}" aria-pressed="${carro.doc===k}">${tx}</button>`).join('')}</div>
         ${carro.doc==='pendiente'?'<span class="xs muted">Se imprime como <b>nota de venta</b>. Cuando emitas la factura o boleta, regístrala en Documentos con su número (folio).</span>':''}</div>
+      ${carro.editId?'':`<div class="field"><span class="lbl">¿Dónde tomas el pedido?</span><div class="seg">${[['','📍 En el local'],['1','📱 WhatsApp o teléfono']].map(([k,tx])=>`<button type="button" data-a="ped-dist" data-k="${k}" aria-pressed="${!!carro.distancia===!!k}">${tx}</button>`).join('')}</div>
+        <span class="xs muted">${carro.distancia?'No se usa el GPS: no se guarda la ubicación del cliente ni se marca un punto en tu recorrido.':'Si el cliente aún no tiene ubicación, se guarda donde estás ahora (una sola vez).'}</span></div>`}
       <div class="field"><span class="lbl">Entrega</span><div class="seg">${[['entregado','Entregado'],['pendiente','Pendiente de entrega']].map(([k,tx])=>`<button type="button" data-a="entrega-sel" data-k="${k}" aria-pressed="${(carro.entrega||'entregado')===k}">${tx}</button>`).join('')}</div>
         <span class="xs muted">${carro.entrega==='pendiente'?'Quedará marcado como pendiente en el mensaje y en el PDF hasta que lo marques como entregado.':'El cliente recibe los productos ahora.'}</span></div>
       ${carro.entrega==='pendiente'?`<div class="field"><label for="p-entrega-f">Fecha comprometida de entrega (opcional)</label><input class="input" id="p-entrega-f" type="date" min="${hoy()}" value="${esc(carro.entregaFecha||'')}"></div>`:''}
@@ -6764,7 +6767,7 @@ function cardUltVentas(scope){
       <span class="uv-a"><span class="uv-top"><b class="uv-n">${esc(c.nombre||'—')}</b><b class="tnum uv-m">${clp(p.total)}</b></span>
         <small class="tnum">${fechaLocal(p.fecha)===hoy()?new Date(p.fecha).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}):fechaDM(p.fecha)} · ${esc(nroDoc(p))}</small><small>${esc(p.items[0]?.desc||'')}${p.items.length>1?' +'+(p.items.length-1):''}</small>
         ${pct?`<span class="uv-pr" title="Abonado ${clp(ab)}"><i style="width:${pct}%"></i></span><small>Abonado ${clp(ab)} · ${pct}%</small>`:''}
-        <span class="uv-est">${pill}${subs?`<small class="uv-s">${esc(subs)}</small>`:''}${ent?'<span class="uv-tg">Por entregar</span>':''}</span></span>
+        <span class="uv-est">${pill}${subs?`<small class="uv-s">${esc(subs)}</small>`:''}${ent?'<span class="uv-tg">Por entregar</span>':''}${p.distancia?'<span class="uv-tg uv-ws">📱 A distancia</span>':''}</span></span>
     </button></li>`; };
   return `<section class="card dash-rec uv"><div class="row between"><h2>Últimas ventas</h2><a class="link" href="#documentos">Ver todas →</a></div>
     ${dia.length?`<div class="uv-hoy"><div class="row between"><span><span class="xs muted">Vendido hoy</span><b class="tnum uv-tot">${clp(tot)}</b></span><span class="xs muted" style="text-align:right">${plural(dia.length,'venta')}${nCred?'<br>'+plural(nCred,'a crédito','a crédito'):''}</span></div>
@@ -7620,7 +7623,7 @@ document.addEventListener('click', async e=>{
     case 'cat-bajar': await compartirCatalogo(true); break;
     case 'cat-pdf-bajar': await compartirCatalogoPdf('bajar'); break;
     case 'cat-previa': { const box = $('#cat-previa-box'); if (box){ box.innerHTML = '<iframe title="Vista previa del catálogo" style="width:100%;height:640px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fff"></iframe>'; box.querySelector('iframe').srcdoc = htmlCatalogo(catOpciones()); box.scrollIntoView({behavior:'smooth'}); } break; }
-    case 'cat-importar': { const r = importarPedidoCatalogo($('#cat-pegar')?.value); if (r.error){ toast(r.error, 7000); break; } persistirBorrador(); render(); toast((r.ok?plural(r.ok,'producto')+' cargado'+(r.ok>1?'s':'')+' desde el catálogo':'No se pudo cargar ningún producto')+(r.trn&&r.trn.length?' · en tránsito (sin stock, anotado para tu pedido a la central): '+r.trn.join(', '):'')+(r.no.length?' · sin stock o no encontrado: '+r.no.join(', '):'')+(r.otroCliente?' · Ojo: el pedido es del cliente '+r.otroCliente:'')+'.', 8000); break; }
+    case 'cat-importar': { const r = importarPedidoCatalogo($('#cat-pegar')?.value); if (r.error){ toast(r.error, 7000); break; } if (r.ok) carro.distancia = true; persistirBorrador(); render(); toast((r.ok?plural(r.ok,'producto')+' cargado'+(r.ok>1?'s':'')+' desde el catálogo':'No se pudo cargar ningún producto')+(r.trn&&r.trn.length?' · en tránsito (sin stock, anotado para tu pedido a la central): '+r.trn.join(', '):'')+(r.no.length?' · sin stock o no encontrado: '+r.no.join(', '):'')+(r.otroCliente?' · Ojo: el pedido es del cliente '+r.otroCliente:'')+'.', 8000); break; }
     case 'tr-tab': trSt.tab = el.dataset.v; render(); break;
     case 'tr-modo': { const it = trSt.items[el.dataset.sku] || (trSt.items[el.dataset.sku] = {cant:0}); it.modo = el.dataset.m; render(); break; }
     case 'stk-vista': stkVista = el.dataset.v; render(); break;
@@ -7686,6 +7689,7 @@ document.addEventListener('click', async e=>{
     case 'retomar-ped': carro = BORR[id]; carro.soloPed = carroItems().length>0; carro.q = ''; pdPrecio = null; irPaso(2); break;
     case 'ped-mas': carro.lim = (carro.lim||150)+150; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
     case 'ped-vista': carro.soloPed = el.dataset.k==='ped'; carro.q = ''; render(); { const b = $('#buscar'); if (b && !carro.soloPed) b.focus(); } break;
+    case 'ped-dist': carro.distancia = !!el.dataset.k; persistirBorrador(); render(); break;
     case 'cat-toggle': carro.catOpen = !carro.catOpen; render(); if (carro.catOpen) setTimeout(()=>$('#cat-pegar')?.focus(), 50); break;
     case 'pk-imprimir': await imprimirPicking(id || null); break;
     case 'pk-marca': { const l = carroItems().find(x=>x.sku===el.dataset.sku); if (!l) break; carro.pick ||= {};
@@ -7916,7 +7920,7 @@ document.addEventListener('click', async e=>{
       DB.pedidos.push({id:pid,nro:DB.seq,fecha:ahora,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
-      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid}; evento('v', carro.clienteId);
+      visitasHoy()[carro.clienteId] = {estado:'venta',hora:ahora,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia) DB.pedidos[DB.pedidos.length-1].distancia = true; else evento('v', carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
       if (BLE.dev) imprimir(pid); break; }
     /* abastecimiento */
