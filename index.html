@@ -1154,7 +1154,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.95.0';
+const VERSION = '2.95.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4379,7 +4379,7 @@ function histComprasHtml(c){
   </section>`;
 }
 /* ===== 2.95: solicitudes al bot de clientes SAP (Telegram) ===== */
-const BOT_MOTIVOS = ['Cerró el local','Sin compras hace meses','Cambio de dueño','Cliente duplicado','No quiere atención','Otro'];
+const BOT_MOTIVOS = ['Termino de giro','Negocio cerrado','Cambio de razón social','Cierre de sucursal','Cliente no compra','Clausurado','Cliente de temporada','Cliente duplicado','Remodelación','Siniestrado'];
 const BOT_EST = {enviada:['#2563EB','Enviada'], aprobada:['#16A34A','Aprobada'], rechazada:['#DC2626','Rechazada'], borrador:['#94A3B8','Sin enviar']};
 let botSt = {baja:null, motivo:'', nota:'', alta:false, f:'todas'};
 const botUser = () => String(DB.botSap || 'bot_clientes_ct').replace(/^@/,'').trim();
@@ -4403,8 +4403,8 @@ function fichaBotSap(c){
   return `<section class="card bot-f" style="--c:#DC2626"><b>Pedir inactivación en SAP</b>
     <p class="xs muted" style="margin:2px 0 8px">${c.codigo?'Código '+esc(c.codigo):'<span style="color:#DC2626">Este cliente no tiene código SAP en la app: agrégalo en «Editar» o escríbelo en el bot.</span>'} · ${uc?'última compra en la app el '+fechaDMA(fechaLocal(uc)):'sin compras registradas en la app'}</p>
     <span class="lbl">Motivo</span><div class="sg-chips" style="margin:4px 0 8px">${BOT_MOTIVOS.map(m=>`<button type="button" data-a="bot-mot" data-v="${esc(m)}" aria-pressed="${botSt.motivo===m}">${esc(m)}</button>`).join('')}</div>
-    <div class="field"><label for="bot-nota">Detalle (opcional)</label><input class="input" id="bot-nota" value="${esc(botSt.nota)}" placeholder="Ej.: el local ahora es una botillería"></div>
-    <ol class="bot-pasos"><li>Toca <b>Copiar código y abrir bot</b>.</li><li>En el bot, elige <b>/inactivar_cliente</b> en el Menú.</li><li>Pega el código <b>${esc(c.codigo||'')}</b> y envíalo.</li><li>Cuando pregunte el motivo, responde <b>${esc(botSt.motivo||'el motivo')}</b>.</li></ol>
+    <div class="field"><label for="bot-nota">Detalle (opcional)</label><input class="input" id="bot-nota" value="${esc(botSt.nota)}" placeholder="Solo para tu registro en la app"></div>
+    <ol class="bot-pasos"><li>Toca <b>Copiar código y abrir bot</b>.</li><li>En el bot, elige <b>/inactivar_cliente</b> en el Menú.</li><li>Pega el código <b>${esc(c.codigo||'')}</b> y envíalo.</li><li>Cuando pregunte «¿Por qué se inactiva?», toca el botón <b>${esc(botSt.motivo||'del motivo')}</b>.</li></ol>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" data-a="bot-baja-ir" data-id="${esc(c.id)}">Copiar código y abrir bot</button><button class="btn ghost" type="button" data-a="bot-baja-x">Cancelar</button></div></section>`;
 }
 
