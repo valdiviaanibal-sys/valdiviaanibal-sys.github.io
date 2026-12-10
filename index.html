@@ -1158,7 +1158,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.97.0';
+const VERSION = '2.98.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3248,12 +3248,15 @@ function sugerenciaPedido(){
   const ult = hs[0], sug = pedidoSugerido(carro.clienteId), faltan = sug.filter(x=>!carro.items[x.sku]?.cant);
   const vacio = !Object.values(carro.items).some(i=>i.cant>0);
   const atraso = H.cada && H.dias!==null && H.dias > Math.round(H.cada*1.5);
-  return `<section class="card sug"><div class="row between"><h2>Compras anteriores</h2><span class="xs muted">${plural(hs.length,'pedido')}</span></div>
+  return `<details class="card vc sug" data-pl="sugcli" ${plegAbierto('sugcli')?'open':''}>
+    <summary class="vc-sum"><span class="vc-ic" style="--c:#2563EB" aria-hidden="true">🕘</span><span class="vc-t"><b>Compras anteriores</b><span class="xs muted">${plural(hs.length,'pedido')} · último ${H.dias!==null?(H.dias===0?'hoy':'hace '+plural(H.dias,'día')):fechaCorta(ult.fecha)} · ${clp(ult.total)}${faltan.length?' · '+plural(faltan.length,'sugerido'):''}</span></span>${atraso?'<span class="vc-alerta" style="background:#EF9F27" title="Está atrasado">!</span>':''}<span class="vc-fl" aria-hidden="true">›</span></summary>
+    <div class="vc-cuerpo">
     <p class="small">Último pedido: <b>${fechaCorta(ult.fecha)}</b>${H.dias!==null?' ('+(H.dias===0?'hoy':'hace '+plural(H.dias,'día'))+')':''} · ${plural(ult.items.length,'producto')} · <b>${clp(ult.total)}</b>${H.cada?`<br><span class="${atraso?'':'muted'}">Suele comprar cada ${plural(H.cada,'día')}${atraso?' · <b>está atrasado</b>':''}</span>`:''}</p>
     <details class="deuda-det"><summary>Ver ${hs.length===1?'el pedido':'los últimos '+Math.min(hs.length,5)+' pedidos'} con su detalle</summary><ul class="deuda-l">${hs.slice(0,5).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><b class="tnum">${clp(p.total)}</b></div><div class="xs muted">${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${p.pagado||saldoPed(p)<=0?'pagado':'<b>pendiente '+clp(saldoPed(p))+'</b>'}</div><div class="xs">${p.items.slice(0,4).map(l=>esc(l.cant+' × '+l.desc)).join(' · ')}${p.items.length>4?' · …':''}</div><div class="row"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul></details>
     <div class="row">${faltan.length?`<button class="btn primary sm" type="button" data-a="sug-todo">Cargar pedido sugerido (${plural(faltan.length,'producto')})</button>`:''}${vacio?`<button class="btn sm" type="button" data-a="repetir-ult">Repetir último pedido</button>`:''}</div>
     ${faltan.length?`<p class="xs muted" style="margin-top:6px">Lo que suele llevar, con su cantidad habitual (toca uno para agregarlo solo):</p><div class="chips">${faltan.slice(0,10).map(x=>`<button type="button" class="chip" data-a="sug-add" data-sku="${esc(x.sku)}" data-c="${x.cant}" data-m="${esc(x.modo)}">+ ${esc(x.desc)} <span class="muted">· ${x.cant} ${x.modo==='display'?envAb(envDe(prod(x.sku)),x.cant):'un'} · ${x.n} de ${x.de}</span></button>`).join('')}</div>`:''}
-  </section>`;
+    </div>
+  </details>`;
 }
 function agregarSugerido(sku, cant, modo){
   const p = prod(sku); if (!p || !p.precio) return false;
