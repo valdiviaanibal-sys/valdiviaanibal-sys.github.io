@@ -866,6 +866,36 @@ html,body{overflow-x:clip}
 .trx-c details .tr-its{margin-top:8px}
 .trx-meta{font-size:.78rem;color:var(--muted)}
 
+
+/* 2.99: compras anteriores */
+.sc-rit{display:grid;gap:6px}
+.sc-bar{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:visible}
+.sc-bar i{display:block;height:100%;border-radius:5px}
+.sc-bar em{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink,currentColor);opacity:.55;border-radius:1px}
+.sc-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sc-kpi>div{display:grid;gap:1px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#2563EB 7%,transparent);min-width:0}
+.sc-kpi b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-up{color:#12a150;font-weight:700}.sc-dn{color:#D92D20;font-weight:700}
+.sc-ch{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:4px}
+.sc-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.sc-b i{display:block;width:100%;max-width:30px;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,#2563EB 35%,transparent)}
+.sc-b.ult i{background:#2563EB}
+.sc-b span{font-size:.62rem;color:var(--muted);white-space:nowrap}
+.sc-acc{display:flex;gap:8px;flex-wrap:wrap}.sc-acc .btn{flex:1 1 140px}
+.sc-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--line);overflow-x:auto}
+.sc-tabs button{flex:1;min-width:0;border:0;background:none;border-radius:9px;padding:8px 6px;font:inherit;font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.sc-tabs button span{font-size:.72rem;opacity:.8}
+.sc-tabs button.on{background:var(--card,var(--bg));color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sc-tabs button:disabled{opacity:.4}
+.sc-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sc-it{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.sc-it.en{opacity:.6}
+.sc-in{flex:1;min-width:0;display:grid;gap:2px}.sc-in b{font-size:.88rem;line-height:1.2}
+.sc-dots{display:inline-flex;gap:2px;vertical-align:middle}.sc-dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.sc-dots i.on{background:#2563EB}
+.sc-tag{justify-self:start;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:8px}
+.sc-tag.no{background:#D92D2022;color:#D92D20}.sc-tag.po{background:#EF9F2722;color:#B26A00}
+.sc-add{flex:none;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:.8rem;font-weight:700;background:#2563EB;color:#fff;cursor:pointer;white-space:nowrap}
+.sc-ok{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#12a15022;color:#12a150;font-weight:800}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1158,7 +1188,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.98.0';
+const VERSION = '2.99.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3242,19 +3272,57 @@ function pedidoSugerido(cid){
     return {sku, desc:p.desc, cant, modo, n:x.n, de:hs.length};
   }).sort((a,b)=>b.n-a.n || a.desc.localeCompare(b.desc,'es'));
 }
+let sugTab = 'suele';
+/* Productos que llevaba seguido y dejó de llevar en sus últimos 2 pedidos (oportunidad de recuperar). */
+function dejoDeLlevar(hs){
+  if (hs.length<4) return [];
+  const rec = new Set(hs.slice(0,2).flatMap(p=>p.items.map(l=>l.sku))), f = {};
+  hs.slice(2,12).forEach(p=>{ const v = new Set(); p.items.forEach(l=>{ if (rec.has(l.sku) || v.has(l.sku)) return; v.add(l.sku); const x = (f[l.sku] ||= {n:0, ult:p.fecha, cant:l.cant, modo:l.modo}); x.n++; }); });
+  return Object.entries(f).filter(([sku,x])=>x.n>=2 && prod(sku)?.precio>0).map(([sku,x])=>({sku, desc:prod(sku).desc, ...x})).sort((a,b)=>b.n-a.n).slice(0,12);
+}
 function sugerenciaPedido(){
   if (!carro || carro.editId) return '';
   const H = habitoCliente(carro.clienteId), hs = H.hs; if (!hs.length) return '';
   const ult = hs[0], sug = pedidoSugerido(carro.clienteId), faltan = sug.filter(x=>!carro.items[x.sku]?.cant);
   const vacio = !Object.values(carro.items).some(i=>i.cant>0);
   const atraso = H.cada && H.dias!==null && H.dias > Math.round(H.cada*1.5);
+  const dejo = dejoDeLlevar(hs), r12 = hs.slice(0,12);
+  const ticket = Math.round(r12.reduce((t,p)=>t+(p.total||0),0)/r12.length);
+  const mk = mesClave(new Date()), mes = hs.filter(p=>mesClave(p.fecha)===mk), totMes = mes.reduce((t,p)=>t+(p.total||0),0);
+  /* Ritmo de compra */
+  let ritmo = '';
+  if (H.cada && H.dias!==null){
+    const falta = H.cada - H.dias, pct = Math.min(100, Math.round(H.dias/(H.cada*1.5)*100));
+    const col = atraso ? '#D92D20' : falta<=0 ? '#EF9F27' : '#12a150';
+    const txt = falta>0 ? 'Le tocaría comprar en '+plural(falta,'día') : falta===0 ? 'Hoy le toca comprar' : (atraso?'Atrasado ':'Pasado ')+plural(-falta,'día');
+    ritmo = `<div class="sc-rit"><div class="row between"><b style="color:${col}">${txt}</b><span class="xs muted">compra cada ~${plural(H.cada,'día')}</span></div>
+      <div class="sc-bar" role="img" aria-label="${H.dias} de ${H.cada} días"><i style="width:${pct}%;background:${col}"></i><em style="left:${Math.round(100/1.5)}%" title="Día habitual"></em></div>
+      <div class="row between xs muted"><span>Último: ${fechaCorta(ult.fecha)}</span><span>Día ${H.dias}</span></div></div>`;
+  }
+  /* Montos de los últimos pedidos */
+  const ul = hs.slice(0,8).reverse(), mx = Math.max(...ul.map(p=>p.total||0), 1);
+  const barras = ul.length>1 ? `<div class="sc-ch" aria-label="Montos de los últimos pedidos">${ul.map((p,i)=>`<button type="button" class="sc-b${i===ul.length-1?' ult':''}" data-a="doc-ver" data-id="${esc(p.id)}" title="${esc(fechaCorta(p.fecha)+' · '+clp(p.total))}"><i style="height:${Math.max(6,Math.round((p.total||0)/mx*100))}%"></i><span>${fechaDM(p.fecha)}</span></button>`).join('')}</div>` : '';
+  const stockTag = (sku, cant, modo) => { const pr = prod(sku), st = stkVenta(sku).fisico, need = unidadesItem(cant, modo, pr.disp);
+    return st<=0 ? '<span class="sc-tag no">Sin stock</span>' : st<need ? '<span class="sc-tag po">Stock justo</span>' : ''; };
+  const filaP = (x, extra) => { const pr = prod(x.sku), en = carro.items[x.sku]?.cant;
+    return `<li class="sc-it${en?' en':''}">${fotoHtml(x.sku,44)}<div class="sc-in"><b>${esc(x.desc)}</b><div class="xs muted">${extra}</div>${stockTag(x.sku,x.cant,x.modo)}</div>
+      ${en?'<span class="sc-ok" title="Ya está en el pedido">✓</span>':`<button type="button" class="sc-add" data-a="sug-add" data-sku="${esc(x.sku)}" data-c="${x.cant}" data-m="${esc(x.modo)}" aria-label="Agregar ${esc(x.desc)}">+ ${x.cant} ${x.modo==='display'?envAb(envDe(pr),x.cant):'un'}</button>`}</li>`; };
+  const pts = (n,de) => `<span class="sc-dots" aria-label="${n} de ${de} pedidos">${Array.from({length:Math.min(de,8)},(_,i)=>`<i class="${i<Math.round(n/de*Math.min(de,8))?'on':''}"></i>`).join('')}</span> ${n} de ${de}`;
+  const tabs = [['suele','Suele llevar',sug.length],['dejo','Dejó de llevar',dejo.length],['hist','Historial',Math.min(hs.length,5)]];
+  const tab = (tabs.find(t=>t[0]===sugTab && t[2]) || tabs.find(t=>t[2]) || tabs[2])[0];
+  let cuerpo = '';
+  if (tab==='suele') cuerpo = `<ul class="sc-l">${sug.slice(0,14).map(x=>filaP(x, pts(x.n,x.de))).join('')}</ul>`;
+  else if (tab==='dejo') cuerpo = `<p class="xs muted" style="margin:0">Los llevaba seguido y no aparecen en sus últimos 2 pedidos. Buena oportunidad para ofrecerlos.</p><ul class="sc-l">${dejo.map(x=>filaP(x, 'Lo llevó '+plural(x.n,'vez','veces')+' · último '+fechaCorta(x.ult))).join('')}</ul>`;
+  else cuerpo = `<ul class="deuda-l">${hs.slice(0,5).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><b class="tnum">${clp(p.total)}</b></div><div class="xs muted">${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${p.pagado||saldoPed(p)<=0?'pagado':'<b>pendiente '+clp(saldoPed(p))+'</b>'}</div><div class="xs">${p.items.slice(0,4).map(l=>esc(l.cant+' × '+l.desc)).join(' · ')}${p.items.length>4?' · …':''}</div><div class="row"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul>`;
   return `<details class="card vc sug" data-pl="sugcli" ${plegAbierto('sugcli')?'open':''}>
     <summary class="vc-sum"><span class="vc-ic" style="--c:#2563EB" aria-hidden="true">🕘</span><span class="vc-t"><b>Compras anteriores</b><span class="xs muted">${plural(hs.length,'pedido')} · último ${H.dias!==null?(H.dias===0?'hoy':'hace '+plural(H.dias,'día')):fechaCorta(ult.fecha)} · ${clp(ult.total)}${faltan.length?' · '+plural(faltan.length,'sugerido'):''}</span></span>${atraso?'<span class="vc-alerta" style="background:#EF9F27" title="Está atrasado">!</span>':''}<span class="vc-fl" aria-hidden="true">›</span></summary>
     <div class="vc-cuerpo">
-    <p class="small">Último pedido: <b>${fechaCorta(ult.fecha)}</b>${H.dias!==null?' ('+(H.dias===0?'hoy':'hace '+plural(H.dias,'día'))+')':''} · ${plural(ult.items.length,'producto')} · <b>${clp(ult.total)}</b>${H.cada?`<br><span class="${atraso?'':'muted'}">Suele comprar cada ${plural(H.cada,'día')}${atraso?' · <b>está atrasado</b>':''}</span>`:''}</p>
-    <details class="deuda-det"><summary>Ver ${hs.length===1?'el pedido':'los últimos '+Math.min(hs.length,5)+' pedidos'} con su detalle</summary><ul class="deuda-l">${hs.slice(0,5).map(p=>`<li><div class="row between"><b>${esc(docEtiqueta(p))}</b><b class="tnum">${clp(p.total)}</b></div><div class="xs muted">${fechaCorta(p.fecha)} · ${plural(p.items.length,'producto')} · ${p.pagado||saldoPed(p)<=0?'pagado':'<b>pendiente '+clp(saldoPed(p))+'</b>'}</div><div class="xs">${p.items.slice(0,4).map(l=>esc(l.cant+' × '+l.desc)).join(' · ')}${p.items.length>4?' · …':''}</div><div class="row"><button class="btn sm" type="button" data-a="doc-ver" data-id="${esc(p.id)}">Ver detalle</button></div></li>`).join('')}</ul></details>
-    <div class="row">${faltan.length?`<button class="btn primary sm" type="button" data-a="sug-todo">Cargar pedido sugerido (${plural(faltan.length,'producto')})</button>`:''}${vacio?`<button class="btn sm" type="button" data-a="repetir-ult">Repetir último pedido</button>`:''}</div>
-    ${faltan.length?`<p class="xs muted" style="margin-top:6px">Lo que suele llevar, con su cantidad habitual (toca uno para agregarlo solo):</p><div class="chips">${faltan.slice(0,10).map(x=>`<button type="button" class="chip" data-a="sug-add" data-sku="${esc(x.sku)}" data-c="${x.cant}" data-m="${esc(x.modo)}">+ ${esc(x.desc)} <span class="muted">· ${x.cant} ${x.modo==='display'?envAb(envDe(prod(x.sku)),x.cant):'un'} · ${x.n} de ${x.de}</span></button>`).join('')}</div>`:''}
+      ${ritmo}
+      <div class="sc-kpi"><div><span class="xs muted">Ticket promedio</span><b class="tnum">${clp(ticket)}</b></div><div><span class="xs muted">Este mes</span><b class="tnum">${clp(totMes)}</b><span class="xs muted">${plural(mes.length,'pedido')}</span></div><div><span class="xs muted">Último</span><b class="tnum">${clp(ult.total)}</b><span class="xs ${ult.total>=ticket?'sc-up':'sc-dn'}">${ticket?(ult.total>=ticket?'▲ ':'▼ ')+Math.abs(Math.round((ult.total-ticket)/ticket*100))+'%':''}</span></div></div>
+      ${barras}
+      <div class="sc-acc">${faltan.length?`<button class="btn primary" type="button" data-a="sug-todo">Cargar sugerido (${plural(faltan.length,'producto')})</button>`:'<span class="small muted">Todo lo que suele llevar ya está en el pedido ✓</span>'}${vacio?`<button class="btn" type="button" data-a="repetir-ult">Repetir último</button>`:''}</div>
+      <div class="sc-tabs" role="tablist">${tabs.map(([k,t,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-a="sug-tab" data-k="${k}" ${n?'':'disabled'}>${t} <span>${n}</span></button>`).join('')}</div>
+      ${cuerpo}
     </div>
   </details>`;
 }
@@ -7514,6 +7582,7 @@ document.addEventListener('click', async e=>{
     case 'cob-tramo': cobTramo = cobTramo===el.dataset.v ? '' : el.dataset.v; render(); break;
     case 'sug-todo': { let ok = 0; const no = []; pedidoSugerido(carro.clienteId).filter(x=>!carro.items[x.sku]?.cant).forEach(x=>{ agregarSugerido(x.sku, x.cant, x.modo) ? ok++ : no.push(x.desc); }); persistirBorrador(); render(); toast(ok ? plural(ok,'producto')+' del pedido sugerido agregado'+(ok>1?'s':'')+(no.length?' · sin stock: '+no.slice(0,3).join(', ')+(no.length>3?'…':''):'')+'. Revisa las cantidades.' : 'Ningún producto sugerido tiene stock.', 6000); break; }
     case 'repetir-ult': { const u = historialCliente(carro.clienteId)[0]; if (!u) break; let ok = 0, no = 0; u.items.forEach(l=>{ agregarSugerido(l.sku, l.cant, l.modo) ? ok++ : no++; }); persistirBorrador(); render(); toast(ok ? plural(ok,'producto')+' agregado'+(ok>1?'s':'')+' del último pedido'+(no?' · '+no+' sin stock o sin precio':'')+'.' : 'Ningún producto del último pedido tiene stock.', 5000); break; }
+    case 'sug-tab': sugTab = el.dataset.k; render(); break;
     case 'sug-add': { const ok = agregarSugerido(el.dataset.sku, Number(el.dataset.c)||1, el.dataset.m||'display'); persistirBorrador(); render(); if (!ok) toast('Sin stock suficiente para ese producto.'); break; }
     case 'imp-otro': DB.impresora.protocolo = DB.impresora.protocolo==='cpcl' ? 'escpos' : 'cpcl'; guardar(); await imprimir(id); break;
     case 'doc-imprimir-sis': imprimirSistema(id); break;
