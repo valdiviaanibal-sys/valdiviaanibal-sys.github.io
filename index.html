@@ -890,6 +890,62 @@ html,body{overflow-x:clip}
 .vc-info{display:grid;gap:2px;min-width:0}.vc-info b{overflow-wrap:anywhere}
 .vc-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .vc-add{border:1px dashed var(--line);border-radius:12px;padding:10px}
+/* 2.94: pedido sugerido de abastecimiento */
+.sg{padding:0;overflow:hidden;border:0}
+.sg>summary::after{display:none!important;content:none!important}
+.sg-h{list-style:none;background:#0C2D5E;color:#E6F1FB;padding:16px;display:grid;gap:12px;cursor:pointer}
+.sg-h::-webkit-details-marker{display:none}
+.sg-ht{display:flex;align-items:center;gap:12px}
+.sg-ht b{display:block;font-size:1.15rem;color:#fff}.sg-ht span{font-size:.78rem;color:#B5D4F4}
+.sg-ico{width:42px;height:42px;border-radius:12px;background:#1E4F94;display:grid;place-items:center;font-size:1.3rem;flex:none}
+.sg-h .vc-fl{color:#B5D4F4}.sg[open] .sg-h .vc-fl{transform:rotate(90deg)}
+.sg-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:420px){.sg-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sg-k div{background:#17437F;border-radius:10px;padding:8px 10px;min-width:0}
+.sg-k span{display:block;font-size:.68rem;color:#B5D4F4;text-transform:uppercase;letter-spacing:.05em}
+.sg-k b{font-size:1.3rem;color:#fff;display:block;line-height:1.2}.sg-k small{font-size:.68rem;color:#9CC0EC}
+.sg-cuerpo{display:grid;gap:14px;padding:14px 16px 16px;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px}
+.sg-ctl{display:grid;gap:10px}.sg-ctl .lbl{display:block;margin-bottom:4px}
+.sg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sg-chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 11px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.sg-chips button[aria-pressed="true"]{background:#0C2D5E;border-color:#0C2D5E;color:#fff}
+.sg-graf{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.sg-graf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sg-graf section{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.sg-graf h3{margin:0;font-size:.95rem}.sg-graf p{margin:2px 0 6px}
+.sg-cat{display:grid;gap:6px;margin-top:6px}
+.sg-cf{display:grid;gap:3px;border:0;background:none;padding:4px 6px;border-radius:8px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sg-cf[aria-pressed="true"]{background:color-mix(in srgb,#2563EB 12%,transparent)}
+.sg-ct{display:flex;justify-content:space-between;gap:8px;font-size:.8rem}.sg-ct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-cb{position:relative;height:9px;border-radius:5px;background:var(--line)}
+.sg-cb i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.sg-cb b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.sg-capas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sg-capa{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:5px 11px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.sg-capa i{width:12px;height:12px;border-radius:3px;background:var(--k);opacity:.35}
+.sg-capa[aria-pressed="true"]{color:var(--ink);border-color:var(--k)}.sg-capa[aria-pressed="true"] i{opacity:1}
+.sg-capa.s{--k:#475569}.sg-capa.c{--k:#60A5FA}.sg-capa.g{--k:#7C3AED}.sg-capa.m{--k:#111827}.sg-capa.p{--k:#DC2626}
+.sg-fil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sg-ord{display:flex;align-items:center;gap:6px}.sg-ord select{min-height:36px;padding:4px 32px 4px 10px;width:auto}
+.sg-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sg-it{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px 14px 14px 4px;padding:10px 12px;display:grid;gap:8px;background:var(--surface)}
+.sg-it.off{opacity:.55}
+.sg-l1{display:flex;gap:10px;align-items:center}.sg-inf{flex:1;min-width:0;display:grid}.sg-inf b{overflow-wrap:anywhere}
+.sg-est{display:grid;justify-items:end;font-size:.75rem;font-weight:800;color:var(--c);white-space:nowrap}.sg-est small{font-weight:600;color:var(--muted)}
+.sg-abc{display:inline-block;font-size:.65rem;font-weight:800;border-radius:5px;padding:0 5px;margin-right:2px;color:#fff}
+.sg-abc.aA{background:#0C2D5E}.sg-abc.aB{background:#2563EB}.sg-abc.aC{background:#94A3B8}
+.sg-bar{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);display:flex;overflow:visible}
+.sg-bar i{height:100%;display:block}.sg-bar i:first-child{border-radius:7px 0 0 7px}.sg-bar i:last-of-type{border-radius:0 7px 7px 0}
+.sg-s{background:#475569}.sg-c{background:repeating-linear-gradient(45deg,#60A5FA 0 5px,#93C5FD 5px 10px)}.sg-g{background:#7C3AED}
+.sg-m{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
+.sg-p{position:absolute;right:4px;top:-16px;font-style:normal;font-size:.65rem;font-weight:800;color:#DC2626}
+.sg-l3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sg-q{display:flex;align-items:center;gap:6px}
+.sg-inc{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:800;color:#16A34A;cursor:pointer}
+.sg-inc[aria-pressed="false"]{color:var(--muted)}
+.sg-n{display:grid;justify-items:center;min-width:52px;line-height:1.1}.sg-n b{font-size:1.1rem}.sg-n small{font-size:.65rem;color:var(--muted)}
+.sg-pie{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.sg-pie>div:first-child{display:grid}
 /* 2.93: solicitudes de oferta */
 .vc-est{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 75%,#000)}
 :root[data-theme="dark"] .vc-est{color:color-mix(in srgb,var(--c) 55%,#fff)}
@@ -1088,7 +1144,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.93.0';
+const VERSION = '2.94.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5320,6 +5376,130 @@ function guiaEntrada(){
   </section>`;
 }
 
+/* ===== 2.94: Pedido sugerido de abastecimiento (por días o meses, con capas) ===== */
+let sgSt = {cubrir:7, base:60, seg:10, filtro:'pedir', orden:'urg', cat:'', capas:{stock:true, camino:true, sug:true, perdida:true, meta:true}, edit:{}, off:{}};
+try { const g = JSON.parse(localStorage.getItem(KEY+'_sg')||'null'); if (g) sgSt = {...sgSt, ...g, edit:{}, off:{}}; } catch(_){}
+const sgGuardarCfg = () => { try { localStorage.setItem(KEY+'_sg', JSON.stringify({cubrir:sgSt.cubrir, base:sgSt.base, seg:sgSt.seg, filtro:sgSt.filtro, orden:sgSt.orden, capas:sgSt.capas})); } catch(_){} };
+const SG_CUBRIR = [[3,'3 días'],[7,'1 semana'],[15,'15 días'],[30,'1 mes'],[60,'2 meses']], SG_BASE = [[30,'30 días'],[60,'60 días'],[90,'90 días']], SG_SEG = [0,10,20,30];
+const SG_COL = {quiebre:'#DC2626', pedir:'#EA580C', justo:'#D97706', ok:'#16A34A', sin:'#94A3B8'};
+const SG_TXT = {quiebre:'Se agota', pedir:'Pedir', justo:'Justo', ok:'Alcanza', sin:'Sin venta'};
+
+function sgCalcular(){
+  const vid = DB.actual, desde = new Date(Date.now() - sgSt.base*DIA_MS), dDesde = fechaLocal(desde.toISOString());
+  const vend = {}, valor = {};
+  DB.pedidos.forEach(p=>{
+    if (!vigente(p) || p.anterior || p.vendedorId!==vid || new Date(p.fecha) < desde) return;
+    (p.items||[]).forEach(l=>{ const u = unidadesItem(l.cant, l.modo, l.disp || prod(l.sku)?.disp); vend[l.sku] = (vend[l.sku]||0) + u; valor[l.sku] = (valor[l.sku]||0) + u*(Number(prod(l.sku)?.precio)||0); });
+  });
+  const perd = {}; perdidasDe(vid, dDesde).forEach(x=>{ perd[x.sku] = (perd[x.sku]||0) + (x.uds||0); });
+  const b = abastBorrador(), enBorr = {}; (b?.lineas||[]).forEach(l=>{ enBorr[l.sku] = l.cant*abU(l); });
+  const skus = new Set([...Object.keys(vend), ...Object.keys(perd)]);
+  /* ABC por valor vendido */
+  const ord = [...skus].sort((a,c)=>(valor[c]||0)-(valor[a]||0)), totV = ord.reduce((a,s)=>a+(valor[s]||0),0) || 1; let acc = 0; const abc = {};
+  ord.forEach(s=>{ acc += valor[s]||0; abc[s] = acc/totV <= .8 ? 'A' : acc/totV <= .95 ? 'B' : 'C'; });
+  const L = [];
+  skus.forEach(sku=>{
+    const p = prod(sku); if (!p || p.baja) return;
+    const s = stkVer(vid, sku), fis = Math.max(0, s.fisico||0), cam = Math.max(0, s.transito||0);
+    const dem = (vend[sku]||0) + (perd[sku]||0), v = dem / sgSt.base;
+    const meta = Math.ceil(v * sgSt.cubrir * (1 + sgSt.seg/100));
+    const env = p.disp>1, paso = env ? p.disp : 1;
+    const falta = Math.max(0, meta - fis - cam - (enBorr[sku]||0));
+    const sugAuto = falta>0 ? Math.ceil(falta/paso) : 0;
+    const sug = sgSt.edit[sku]!=null ? sgSt.edit[sku] : sugAuto;
+    const dias = v>0 ? (fis+cam)/v : Infinity, diasFis = v>0 ? fis/v : Infinity;
+    const est = v<=0 ? 'sin' : diasFis < Math.min(3, sgSt.cubrir) ? 'quiebre' : dias < sgSt.cubrir*.6 ? 'pedir' : falta>0 ? 'justo' : 'ok';
+    L.push({sku, p, desc:p.desc, cat:catDe(p), fis, cam, v, meta, env, paso, sug, sugAuto, uSug:sug*paso, dias, est, perd:perd[sku]||0, abc:abc[sku]||'C', valSug:sug*paso*(Number(p.precio)||0), enBorr:enBorr[sku]||0, off:!!sgSt.off[sku]});
+  });
+  return L;
+}
+const sgDias = d => d===Infinity ? '—' : d>=99 ? '99+' : d<1 ? numTxt(d,1) : String(Math.round(d));
+
+function sgChips(k, ops, fmt){ return `<div class="sg-chips" role="group">${ops.map(o=>{ const [v,t] = Array.isArray(o) ? o : [o, fmt?fmt(o):o]; return `<button type="button" data-a="sg-set" data-k="${k}" data-v="${v}" aria-pressed="${String(sgSt[k])===String(v)}">${t}</button>`; }).join('')}</div>`; }
+
+function sgBarra(x, esc0){
+  const C = sgSt.capas, tot = Math.max(1, x.meta, (C.stock?x.fis:0) + (C.camino?x.cam:0) + (C.sug?x.uSug:0)) * 1.08, pc = n => (n/tot*100).toFixed(1)+'%';
+  let h = '';
+  if (C.stock && x.fis) h += `<i class="sg-s" style="width:${pc(x.fis)}" title="En el camión: ${x.fis} un"></i>`;
+  if (C.camino && x.cam) h += `<i class="sg-c" style="width:${pc(x.cam)}" title="En camino: ${x.cam} un"></i>`;
+  if (C.sug && x.uSug && !x.off) h += `<i class="sg-g" style="width:${pc(x.uSug)}" title="Sugerido: ${x.uSug} un"></i>`;
+  const meta = C.meta && x.meta ? `<b class="sg-m" style="left:${pc(x.meta)}" title="Necesitas ${x.meta} un para ${sgSt.cubrir} días"></b>` : '';
+  const per = C.perdida && x.perd ? `<em class="sg-p" title="Venta perdida: ${x.perd} un">−${x.perd}</em>` : '';
+  return `<div class="sg-bar">${h}${meta}${per}</div>`;
+}
+
+function sgGraficoQuiebres(L){
+  const N = Math.max(7, sgSt.cubrir), act = L.filter(x=>x.v>0), sin = [], con = [];
+  for (let t=0; t<=N; t++){ sin.push(act.filter(x=>x.fis + x.cam - x.v*t <= 0).length); con.push(act.filter(x=>x.fis + x.cam + (x.off?0:x.uSug) - x.v*t <= 0).length); }
+  const et = [0, Math.round(N/2), N].map(i=>({i, t: i===0?'hoy':'+'+i+' d'}));
+  return svgLinea({n:N+1, etiquetas:et, max:Math.max(4, act.length*.6, ...sin), fmt:v=>String(Math.round(v)), aria:'Productos agotados en los próximos días',
+    series:[{v:sin, col:'#DC2626', area:true, nombre:'Sin pedir', punto:true}, {v:con, col:'#16A34A', w:3, nombre:'Con el sugerido', punto:true}]});
+}
+function sgGraficoCat(L){
+  const m = {}; L.filter(x=>x.v>0).forEach(x=>{ const r = (m[x.cat] ||= {t:x.cat, st:0, v:0, n:0}); r.st += x.fis + x.cam; r.v += x.v; r.n++; });
+  const R = Object.values(m).map(r=>({...r, d:r.st/r.v})).sort((a,b)=>a.d-b.d).slice(0,8); if (!R.length) return '<p class="small muted">Sin ventas en el período.</p>';
+  const max = Math.max(sgSt.cubrir*1.6, ...R.map(r=>Math.min(r.d, sgSt.cubrir*3)));
+  return `<div class="sg-cat">${R.map(r=>{ const d = Math.min(r.d, max), col = r.d < sgSt.cubrir*.6 ? SG_COL.quiebre : r.d < sgSt.cubrir ? SG_COL.justo : SG_COL.ok;
+    return `<button type="button" class="sg-cf" data-a="sg-cat" data-v="${esc(r.t)}" aria-pressed="${sgSt.cat===r.t}"><span class="sg-ct"><span>${esc(r.t)}</span><b style="color:${col}">${sgDias(r.d)} d</b></span><span class="sg-cb"><i style="width:${(d/max*100).toFixed(1)}%;background:${col}"></i><b style="left:${(sgSt.cubrir/max*100).toFixed(1)}%"></b></span></button>`; }).join('')}
+    <p class="xs muted" style="margin:4px 0 0">Días que alcanza el stock (camión + en camino). La raya negra marca los ${sgSt.cubrir} días que quieres cubrir. Toca una categoría para filtrar.</p></div>`;
+}
+
+function cardSugerido(){
+  if (!DB.productos.length) return '';
+  const L = sgCalcular(), activos = L.filter(x=>x.v>0);
+  const abierto = (()=>{ try { return localStorage.getItem(KEY+'_pl_sug')!=='0'; } catch(_){ return true; } })();
+  if (!activos.length) return `<details class="card sg" id="sug" data-pl="sug" ${abierto?'open':''}><summary class="vc-sum"><span class="vc-ic" style="--c:#2563EB" aria-hidden="true">✨</span><span class="vc-t"><b>Pedido sugerido</b><span class="xs muted">Necesita ventas de los últimos ${sgSt.base} días</span></span><span class="vc-fl" aria-hidden="true">›</span></summary><div class="vc-cuerpo"><p class="small muted" style="margin:0">Cuando tengas ventas registradas en la app, aquí aparece cuánto pedir de cada producto para cubrir los días que elijas.</p>${sgChips('base', SG_BASE)}</div></details>`;
+  const ped = L.filter(x=>x.sug>0 && !x.off), cnt = e => L.filter(x=>x.est===e).length;
+  const envs = ped.reduce((a,x)=>a+(x.env?x.sug:0),0), uns = ped.reduce((a,x)=>a+(x.env?0:x.sug),0), val = ped.reduce((a,x)=>a+x.valSug,0);
+  const cobAct = (()=>{ const s = activos.reduce((a,x)=>a+x.fis+x.cam,0), v = activos.reduce((a,x)=>a+x.v,0); return v ? s/v : 0; })();
+  const F = {quiebre:x=>x.est==='quiebre', pedir:x=>x.sug>0, ok:x=>x.est==='ok', todos:x=>x.v>0, sin:x=>x.est==='sin'};
+  let ver = L.filter(F[sgSt.filtro]||F.pedir); if (sgSt.cat) ver = ver.filter(x=>x.cat===sgSt.cat);
+  const ORD = {urg:(a,b)=>a.dias-b.dias, valor:(a,b)=>b.valSug-a.valSug, venta:(a,b)=>b.v-a.v, abc:(a,b)=>a.abc.localeCompare(b.abc)||a.dias-b.dias};
+  ver.sort(ORD[sgSt.orden]||ORD.urg);
+  const C = sgSt.capas, capa = (k,t,cl) => `<button type="button" class="sg-capa ${cl}" data-a="sg-capa" data-k="${k}" aria-pressed="${!!C[k]}"><i></i>${t}</button>`;
+  return `<details class="card sg" id="sug" data-pl="sug" ${abierto?'open':''}>
+  <summary class="sg-h"><div class="sg-ht"><span class="sg-ico" aria-hidden="true">✨</span><div style="min-width:0;flex:1"><b>Pedido sugerido</b><span>${sgSt.cubrir>=30?'Para '+(sgSt.cubrir/30===1?'1 mes':sgSt.cubrir/30+' meses'):'Para '+sgSt.cubrir+' días'} · ventas de ${sgSt.base} días · +${sgSt.seg}% seguridad</span></div>${cnt('quiebre')?`<span class="vc-alerta">${cnt('quiebre')}</span>`:''}<span class="vc-fl" aria-hidden="true">›</span></div>
+    <div class="sg-k"><div><span>A pedir</span><b>${ped.length}</b><small>productos</small></div><div><span>Cantidad</span><b>${envs}</b><small>disp/cajas${uns?' + '+uns+' un':''}</small></div><div><span>Valor</span><b>${clpK(val)}</b><small>a precio lista</small></div><div><span>Hoy alcanza</span><b>${sgDias(cobAct)}</b><small>días promedio</small></div></div></summary>
+  <div class="sg-cuerpo">
+    <div class="sg-ctl"><div><span class="lbl">Cubrir</span>${sgChips('cubrir', SG_CUBRIR)}</div><div><span class="lbl">Basado en ventas de</span>${sgChips('base', SG_BASE)}</div><div><span class="lbl">Margen de seguridad</span>${sgChips('seg', SG_SEG, v=>v+'%')}</div></div>
+    <div class="sg-graf">
+      <section class="sg-g1"><h3>Quiebres de stock proyectados</h3><p class="xs muted">Cuántos productos se quedarían sin stock día a día, sin pedir y con el sugerido.</p>${sgGraficoQuiebres(L)}</section>
+      <section class="sg-g2"><h3>Cobertura por categoría</h3>${sgGraficoCat(L)}</section>
+    </div>
+    <div class="sg-capas"><span class="lbl">Capas</span>${capa('stock','En camión','s')}${capa('camino','En camino','c')}${capa('sug','Sugerido','g')}${capa('meta','Necesario','m')}${capa('perdida','Venta perdida','p')}</div>
+    <div class="sg-fil"><div class="seg" role="group" aria-label="Filtrar">${[['quiebre','Se agotan ('+cnt('quiebre')+')'],['pedir','A pedir ('+L.filter(F.pedir).length+')'],['ok','Alcanza ('+cnt('ok')+')'],['todos','Todos ('+activos.length+')']].map(([v,t])=>`<button type="button" data-a="sg-set" data-k="filtro" data-v="${v}" aria-pressed="${sgSt.filtro===v}">${t}</button>`).join('')}</div>
+      <label class="sg-ord"><span class="xs muted">Ordenar</span><select class="input" id="sg-orden"><option value="urg" ${sgSt.orden==='urg'?'selected':''}>Más urgente</option><option value="valor" ${sgSt.orden==='valor'?'selected':''}>Mayor valor</option><option value="venta" ${sgSt.orden==='venta'?'selected':''}>Más vendido</option><option value="abc" ${sgSt.orden==='abc'?'selected':''}>Clase A-B-C</option></select></label></div>
+    ${sgSt.cat?`<p class="small" style="margin:0">Categoría: <b>${esc(sgSt.cat)}</b> <button class="btn sm ghost" type="button" data-a="sg-cat" data-v="${esc(sgSt.cat)}">Quitar filtro</button></p>`:''}
+    <ul class="sg-lista">${ver.slice(0,80).map(x=>`<li class="sg-it ${x.off?'off':''}" style="--c:${SG_COL[x.est]}">
+      <div class="sg-l1">${fotoHtml(x.sku,44)}<div class="sg-inf"><b>${esc(x.desc)}</b><span class="xs muted"><span class="sg-abc a${x.abc}">${x.abc}</span> SKU ${esc(x.sku)} · vende <b>${numTxt(x.v, x.v<10?1:0)}</b> un/día</span></div>
+        <span class="sg-est">${SG_TXT[x.est]}<small>${x.dias===Infinity?'':'alcanza '+sgDias(x.dias)+' d'}</small></span></div>
+      ${sgBarra(x)}
+      <div class="sg-l3"><span class="xs muted">Camión <b>${x.fis}</b> · camino <b>${x.cam}</b> · necesitas <b>${x.meta}</b> un para ${sgSt.cubrir} d${x.perd?` · <span style="color:#DC2626">perdiste ${x.perd}</span>`:''}${x.enBorr?` · <span class="pill info" style="font-size:.7rem">ya en el pedido: ${x.enBorr} un</span>`:''}</span>
+        <div class="sg-q"><button type="button" class="sg-inc" data-a="sg-off" data-sku="${esc(x.sku)}" aria-pressed="${!x.off}" aria-label="Incluir ${esc(x.desc)}">${x.off?'○':'✓'}</button>
+          <div class="stepper"><button type="button" data-a="sg-q" data-sku="${esc(x.sku)}" data-d="-1" aria-label="Menos">−</button><span class="sg-n"><b>${x.sug}</b><small>${x.env?envAb(envDe(x.p),x.sug):'un'}</small></span><button type="button" data-a="sg-q" data-sku="${esc(x.sku)}" data-d="1" aria-label="Más">+</button></div></div></div>
+    </li>`).join('') || '<li class="small muted" style="list-style:none">Nada en este grupo. Prueba con «Todos».</li>'}</ul>
+    ${ver.length>80?`<p class="xs muted">Se muestran 80 de ${ver.length}. Usa los filtros para ver el resto.</p>`:''}
+    <div class="sg-pie"><div><b>${ped.length} productos · ${envs} disp/cajas${uns?' + '+uns+' un':''}</b><span class="xs muted">${clp(val)} a precio de lista · ${Object.keys(sgSt.edit).length?'con tus ajustes':'cálculo automático'}</span></div>
+      <div class="row" style="gap:6px">${Object.keys(sgSt.edit).length||Object.keys(sgSt.off).length?`<button class="btn sm ghost" type="button" data-a="sg-reset">Deshacer ajustes</button>`:''}<button class="btn primary" type="button" data-a="sg-cargar" ${ped.length?'':'disabled'}>Cargar al pedido (${ped.length})</button></div></div>
+  </div></details>`;
+}
+
+function sgAccion(a, el){
+  switch(a){
+    case 'sg-set': { const k = el.dataset.k, v = el.dataset.v; sgSt[k] = ['cubrir','base','seg'].includes(k) ? Number(v) : v; if (k!=='filtro') sgSt.edit = {}; sgGuardarCfg(); render(); return true; }
+    case 'sg-capa': sgSt.capas[el.dataset.k] = !sgSt.capas[el.dataset.k]; sgGuardarCfg(); render(); return true;
+    case 'sg-cat': sgSt.cat = sgSt.cat===el.dataset.v ? '' : el.dataset.v; render(); return true;
+    case 'sg-off': { const s = el.dataset.sku; if (sgSt.off[s]) delete sgSt.off[s]; else sgSt.off[s] = 1; render(); return true; }
+    case 'sg-q': { const s = el.dataset.sku, x = sgCalcular().find(y=>y.sku===s); if (!x) return true; sgSt.edit[s] = Math.max(0, x.sug + Number(el.dataset.d)); delete sgSt.off[s]; render(); return true; }
+    case 'sg-reset': sgSt.edit = {}; sgSt.off = {}; render(); return true;
+    case 'sg-cargar': { const L = sgCalcular().filter(x=>x.sug>0 && !x.off); if (!L.length) return true;
+      L.forEach(x=>abastLinea(x.sku, x.sug, x.env?'display':'unidad'));
+      sgSt.edit = {}; sgSt.off = {}; guardar(); render(); toast(plural(L.length,'producto')+' cargados al pedido nuevo. Revísalo y envíalo a la central.', 6000);
+      setTimeout(()=>document.getElementById('ab-pedido')?.scrollIntoView({behavior:'smooth', block:'start'}), 80); return true; }
+  }
+  return false;
+}
+
 function vAbast(){
   const u = yo(); if (!u) return sinVendedor();
   if (abSel){ const a = DB.abast.find(x=>x.id===abSel); if (a) return vAbastDetalle(a); abSel=null; }
@@ -5336,7 +5516,8 @@ function vAbast(){
     ${falt.map(l=>`<div class="total-line"><span>${esc(l.desc)} <span class="xs muted">SKU ${esc(l.sku)}</span></span><span class="num">Faltó ${plural(l.falta,'display')}</span></div>`).join('')}
     <div class="row"><button class="btn primary" type="button" data-a="agregar-faltantes" data-id="${esc(ultRec.id)}">Agregar al pedido nuevo</button><button class="btn" type="button" data-a="descartar-faltantes" data-id="${esc(ultRec.id)}">No pedirlos</button></div></section>`:''}
   ${(()=>{ const R = resumenPerdidas(perdidasDe(DB.actual, desdeDias(7)).filter(x=>!x.alAbast)); return R.length?`<section class="card"><div class="row between"><h2>Venta perdida (7 días)</h2><span class="pill warn">${clp(R.reduce((a,r)=>a+r.monto,0))}</span></div><p class="xs muted">Lo que tus clientes pidieron y no tenías. Súmalo para no volver a quedarte corto.</p>${R.slice(0,6).map(r=>`<div class="total-line"><span>${esc(r.desc)}</span><span class="num">${r.uds.toLocaleString('es-CL')} un</span></div>`).join('')}${R.length>6?`<p class="xs muted">y ${plural(R.length-6,'producto')} más.</p>`:''}<div class="row"><button class="btn primary" type="button" data-a="vp-abast" data-v="7">Agregar al pedido nuevo</button><a class="btn ghost" href="#perdidas">Ver detalle</a></div></section>`:''; })()}
-  <section class="card">
+  ${cardSugerido()}
+  <section class="card" id="ab-pedido">
     <div class="row between"><h2>Pedido nuevo</h2>${b&&b.lineas.length?`<span class="small muted">${plural(b.lineas.length,'producto')} · ${resumenAb(b.lineas)}</span>`:''}</div>
     ${DB.productos.length?`<div class="field"><label for="ab-q">Buscar producto (código o nombre)</label><input class="input" id="ab-q" type="search" value="${esc(abQ)}" placeholder="Mínimo 2 letras" autocomplete="off"></div>
     <div id="ab-res">${resultadosAbast()}</div>`:'<div class="empty"><p>Carga primero el catálogo de productos.</p><a class="btn primary" href="#productos">Cargar productos</a></div>'}
@@ -7098,6 +7279,7 @@ document.addEventListener('click', async e=>{
   }
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
+  if (a.startsWith('sg-') && sgAccion(a, el)) return;
   switch(a){
     case 'caja-tipo': cajSt.tipo = el.dataset.k; cajSt.numero = ''; cajSt.terminal = ''; cajSt.foto = null; cajSt.cuponId = null; render(); break;
     case 'caja-via': cajSt.via = el.dataset.v; cajSt.cuponId = null; render(); break;
@@ -7697,6 +7879,7 @@ document.addEventListener('input', e=>{
 document.addEventListener('focusin', e=>{ if (e.target.classList && e.target.classList.contains('qty')) setTimeout(()=>{ try{ e.target.select(); }catch(_){ } },0); });
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.id==='pp-in'){ e.preventDefault(); document.querySelector('[data-a=pp-ok]')?.click(); return; } if (e.key==='Escape' && pdPrecio){ document.querySelector('[data-a=pp-cerrar]')?.click(); return; } if (e.key==='Enter' && e.target.classList && e.target.classList.contains('qty')){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener('change', e=>{
+  if (e.target.id==='sg-orden'){ sgSt.orden = e.target.value; sgGuardarCfg(); render(); return; }
   if (e.target.id==='mapa-ruta'){ mapaRuta = e.target.value; mapaSel = null; if (mapaObj){ try { mapaObj.remove(); } catch(_){} mapaObj = null; } render(); return; }
   if (e.target.id==='trz-dia'){ trzDia = e.target.value || hoy(); render(); return; }
   if (e.target.id==='trz-vend'){ trzVend = e.target.value; render(); return; }
