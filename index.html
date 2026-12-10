@@ -902,6 +902,8 @@ html,body{overflow-x:clip}
 .bot-it{list-style:none;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px 12px 12px 4px;padding:10px;display:grid;gap:8px}
 .bot-id{display:inline-block;font-family:ui-monospace,monospace;font-size:.8rem;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px 8px;justify-self:start}
 .bot-pegar{display:flex;gap:6px;flex-wrap:wrap}.bot-pegar .input{flex:1;min-width:180px;min-height:38px}
+.mes-ls li .cob-pq{grid-column:1/-1;display:grid;gap:4px;font-size:.78rem;color:#9A3412;background:color-mix(in srgb,#EA580C 9%,transparent);border-radius:10px;padding:8px 10px;margin-top:4px}
+.cob-pq .btn{justify-self:start}
 /* 2.94: pedido sugerido de abastecimiento */
 .sg{padding:0;overflow:hidden;border:0}
 .sg>summary::after{display:none!important;content:none!important}
@@ -1156,7 +1158,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.96.0';
+const VERSION = '2.97.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4304,8 +4306,25 @@ const cobMesTxt = k => { const [y,m] = k.split('-').map(Number); return new Date
 const cobMesMover = (k,d) => { const [y,m] = k.split('-').map(Number); return mesClave(new Date(y,m-1+d,1)); };
 function cobEstado(c, k){
   const ped = DB.pedidos.filter(p=>p.clienteId===c.id && vigente(p) && !p.anterior && mesClave(p.fecha)===k);
-  const auto = ped.length>0, ov = (DB.cobMes||{})[k]?.[c.id];
+  const auto = ped.length>0, raw = (DB.cobMes||{})[k]?.[c.id];
+  /* 2.97: una venta hecha después de desmarcar a mano vuelve a marcar al cliente (antes el desmarcado ganaba siempre) */
+  let ov = raw && typeof raw==='object' ? raw.v : raw;
+  if (ov===false && auto){ const t = raw && typeof raw==='object' ? raw.t : ''; const ult = ped.map(p=>p.fecha).sort().pop(); if (!t || ult > t) ov = undefined; }
   return {ped, auto, ov, marcado: ov!==undefined ? ov : auto, manual: ov!==undefined};
+}
+/* 2.97: explica por qué un cliente no aparece con compra */
+function cobPorQue(c, k){
+  const n = norm(c.nombre).split(' ').filter(w=>w.length>2).slice(0,2).join(' ');
+  const mes = p => mesClave(p.fecha)===k;
+  const anul = DB.pedidos.filter(p=>p.clienteId===c.id && mes(p) && !vigente(p));
+  const ant = DB.pedidos.filter(p=>p.clienteId===c.id && mes(p) && vigente(p) && p.anterior);
+  const dup = DB.clientes.filter(x=>x.id!==c.id && n && norm(x.nombre).includes(n) && DB.pedidos.some(p=>p.clienteId===x.id && vigente(p) && !p.anterior && mes(p)));
+  const L = [];
+  anul.forEach(p=>L.push('Tiene el pedido '+nroDoc(p)+' del '+fechaDM(fechaLocal(p.fecha))+' anulado: no cuenta.'));
+  ant.forEach(p=>L.push('El documento '+nroDoc(p)+' se cargó como deuda anterior (Cobranza → Agregar factura): no cuenta como venta.'));
+  dup.forEach(x=>L.push('La venta quedó en otro cliente con nombre parecido: «'+x.nombre+'»'+(x.codigo?' ('+x.codigo+')':'')+(x.ruta!==c.ruta?' · ruta '+x.ruta:'')+'.'));
+  if (!L.length) L.push('No hay ninguna venta de este cliente en este teléfono este mes. Si la hiciste en otro teléfono, o en la app instalada y no en Chrome, la venta está guardada allá.');
+  return `<div class="cob-pq">${L.map(t=>'<span>• '+esc(t)+'</span>').join('')}${dup.length?`<button class="btn sm" type="button" data-a="cta-cli" data-id="${esc(dup[0].id)}">Ver «${esc(dup[0].nombre)}»</button>`:''}</div>`;
 }
 function panelMes(base){
   const k = cobMesActual(), actual = k===mesClave(new Date());
@@ -4329,7 +4348,7 @@ function panelMes(base){
     <ul class="mes-ls">${ver.length ? ver.map(({c,e})=>{ const ult = e.ped.map(p=>p.fecha).sort().pop();
       return `<li><button type="button" class="mes-ck" data-a="cob-toggle" data-id="${esc(c.id)}" aria-pressed="${e.marcado}" aria-label="${e.marcado?'Desmarcar':'Marcar'} ${esc(c.nombre)}">${e.marcado?'✓':''}</button>
       <div><span class="nm">${esc(c.nombre)}</span><small>${e.manual ? (e.marcado?'Marcado a mano':'Desmarcado a mano')+(e.auto?' · tiene '+plural(e.ped.length,'pedido'):'') : e.auto ? 'Automático · '+plural(e.ped.length,'pedido')+' · último '+new Date(ult).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit'}) : 'Sin compras este mes'}${todasRutas?' · Ruta '+esc(c.ruta):''}</small></div>
-      <span class="mt tnum">${e.ped.length?clp(e.ped.reduce((a,p)=>a+p.total,0)):''}</span></li>`; }).join('') : `<li style="display:block;padding:18px 0;color:var(--muted)">${cobFiltro==='faltan'?'No falta ningún cliente.':'Sin clientes en esta lista.'}</li>`}</ul>
+      <span class="mt tnum">${e.ped.length?clp(e.ped.reduce((a,p)=>a+p.total,0)):''}</span>${q&&!e.marcado?cobPorQue(c,k):''}</li>`; }).join('') : `<li style="display:block;padding:18px 0;color:var(--muted)">${cobFiltro==='faltan'?'No falta ningún cliente.':'Sin clientes en esta lista.'}</li>`}</ul>
     <p class="xs muted">Se marca solo cuando el cliente tiene un pedido en el mes. Toca la casilla para marcarlo o desmarcarlo a mano (por ejemplo, si compró por otro medio).</p>
   </section>`;
 }
@@ -7514,7 +7533,7 @@ document.addEventListener('click', async e=>{
     case 'cob-mes': cobMesSel = cobMesMover(cobMesActual(), Number(el.dataset.d)); render(); break;
     case 'cob-filtro': cobFiltro = el.dataset.v; render(); break;
     case 'cob-toggle': { const c = cli(id); if (!c) break; const k = cobMesActual(), e = cobEstado(c,k); DB.cobMes = DB.cobMes || {}; const m = DB.cobMes[k] = DB.cobMes[k] || {};
-      const nuevo = !e.marcado; if (nuevo===e.auto) delete m[c.id]; else m[c.id] = nuevo; if (!Object.keys(m).length) delete DB.cobMes[k];
+      const nuevo = !e.marcado; if (nuevo===e.auto) delete m[c.id]; else m[c.id] = {v:nuevo, t:new Date().toISOString()}; if (!Object.keys(m).length) delete DB.cobMes[k];
       guardar(); render(); break; }
     case 'dia': diaSel = ['todos','riesgo','mes'].includes(el.dataset.d) ? el.dataset.d : Number(el.dataset.d); motivoPara=null; ordenMode=false; render(); break;
     case 'ver-riesgo': diaSel = 'riesgo'; break;
