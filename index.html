@@ -1008,6 +1008,36 @@ div.tl-c{cursor:default}
 .tl-ch.ok{background:#12a15022;color:#0d7a3c}.tl-ch.po{background:#EF9F2722;color:#B26A00}.tl-ch.no{background:#D92D2022;color:#D92D20}.tl-ch.mu{color:var(--muted)}.tl-ch.ws{background:#25D36622;color:#128C4A}
 .tl-tr{display:grid;grid-template-columns:62px minmax(0,1fr);padding:2px 0 2px 0}
 .tl-tr span:last-child{padding-left:10px;border-left:2px dashed color-mix(in srgb,var(--fg) 22%,transparent);margin-left:-11px;padding:4px 0 4px 18px}
+
+/* 2.106: catálogo del pedido — íconos, stock y agotados oscurecidos */
+.pd-foto.vacio{color:var(--tc,var(--muted));background:color-mix(in srgb,var(--tc,#888) 10%,var(--surface))!important;border-color:color-mix(in srgb,var(--tc,#888) 25%,var(--line))!important}
+.cat-h{color:color-mix(in srgb,var(--tc,var(--muted)) 75%,var(--fg))}
+.fam-h svg{vertical-align:-2px;margin-right:6px}
+.cat-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;font-style:normal;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.prod{position:relative}
+.prod.cf>.pd-fw{grid-column:1!important;grid-row:1/span 2!important;position:relative;width:84px;height:84px}
+.pd-fw>.pd-foto{width:84px;height:84px}
+.pd-qb{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;background:#12a150;color:#fff;font-size:.78rem;font-weight:800;box-shadow:0 0 0 2px var(--surface);z-index:2}
+.pd-cinta{position:absolute;left:-4px;right:-4px;top:50%;transform:translateY(-50%) rotate(-12deg);z-index:2;text-align:center;padding:3px 0;font-size:.62rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#1f1f1f;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.prod.agotado .pd-fw .pd-foto::after{display:none!important}
+.stk2{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.sk{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:10px;font-size:.74rem;font-weight:600;line-height:1.2}
+.sk b{font-weight:800}
+.sk-ok{background:color-mix(in srgb,#12a150 13%,transparent);color:color-mix(in srgb,#12a150 80%,var(--fg))}
+.sk-bajo{background:color-mix(in srgb,#EF9F27 18%,transparent);color:color-mix(in srgb,#B26A00 85%,var(--fg))}
+.sk-cero{background:#1f1f1f;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.sk-tr{background:color-mix(in srgb,#2563EB 13%,transparent);color:color-mix(in srgb,#2563EB 85%,var(--fg))}
+.seg button svg{vertical-align:-2px;margin-right:5px}
+/* agotado: tarjeta oscurecida */
+.prod.agotado{background:color-mix(in srgb,#000 13%,var(--surface))!important;border-radius:14px;padding-left:10px;padding-right:10px;border:1px dashed color-mix(in srgb,var(--fg) 20%,transparent)!important;margin:4px 0}
+.prod.agotado .pd-foto{filter:grayscale(1) brightness(.55)!important;opacity:1!important}
+.prod.agotado .pd-desc{color:color-mix(in srgb,var(--fg) 55%,transparent)!important}
+.prod.agotado .pd-info>div:not(.stk2),.prod.agotado .tag{opacity:.6}
+.prod.agotado .stk2{opacity:1!important}
+.prod.agotado .row{opacity:.5}
+.prod.agotado .vp-row{opacity:1}
+:root[data-theme="dark"] .prod.agotado{background:color-mix(in srgb,#000 45%,var(--surface))!important}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prod.agotado{background:color-mix(in srgb,#000 45%,var(--surface))!important} }
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1367,7 +1397,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.108.1';
+const VERSION = '2.109.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -1617,11 +1647,33 @@ async function fpCargaMasiva(archivos){
   }
   fpSt.fin = true; render(); toast(fpSt.ok+' fotos cargadas.');
 }
+/* 2.106: íconos por categoría (se usan cuando el producto no tiene foto y en las cabeceras) */
+const ICO_CAT = [
+  [/galleta|cookie|oblea|wafer|biscoch/, '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r=".9" fill="currentColor"/><circle cx="14.5" cy="9" r=".9" fill="currentColor"/><circle cx="13" cy="14" r=".9" fill="currentColor"/><circle cx="8.5" cy="14.5" r=".9" fill="currentColor"/>'],
+  [/pasta|fideo|codo|spagh|tallar|corbata|cabell|espiral/, '<path d="M4 7c2-2 4 2 6 0s4 2 6 0 4 2 4 2M4 12c2-2 4 2 6 0s4 2 6 0 4 2 4 2M4 17c2-2 4 2 6 0s4 2 6 0 4 2 4 2"/>'],
+  [/caf|t[eé]\b|infusi|nescaf/, '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>'],
+  [/bebid|jugo|agua|n[eé]ctar|gaseos|refresc|energ/, '<path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"/><path d="M8 12h8"/>'],
+  [/chocol|confit|dulce|caramel|golosin|chupa|mentos|chicle|bomb[oó]n|gomit/, '<path d="M8 8l8 8M7.5 12.5a3.5 3.5 0 0 1 5-5l4 4a3.5 3.5 0 0 1-5 5z"/><path d="M6 10L3 7l1-3 3 1M18 14l3 3-1 3-3-1"/>'],
+  [/leche|l[aá]cte|yogur|queso|mantequ/, '<path d="M8 2h8v4l2 3v13H6V9l2-3z"/><path d="M6 9h12M10 14h4"/>'],
+  [/aceite|vinagr/, '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'],
+  [/arroz|harina|az[uú]car|legumbr|poroto|lenteja|sal\b/, '<path d="M7 4h10l-1 3 2 4v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8l2-4z"/><path d="M7 7h10"/>'],
+  [/cereal|avena|granola|krispi|zucarit|chocapic/, '<path d="M3 11h18a9 9 0 0 1-18 0z"/><circle cx="9" cy="8" r="1.2"/><circle cx="13" cy="7" r="1.2"/><circle cx="16" cy="9" r="1.2"/>'],
+  [/snack|papas|ram[ií]t|man[ií]|chips|suflé|doritos/, '<path d="M6 3h12l-1 3 1 3-1 3 1 3-1 3 1 3H6l1-3-1-3 1-3-1-3 1-3z"/>'],
+  [/conserv|salsa|ketchup|mayon|mostaz|at[uú]n|sopa|caldo/, '<rect x="5" y="7" width="14" height="14" rx="2"/><path d="M7 3h10v4H7zM5 12h14"/>'],
+  [/limpie|deterg|cloro|jab[oó]n|lavaloz|suaviz|desinf/, '<path d="M9 8h6v13H9z"/><path d="M10 8V5h4l3-2M15 5h2"/>'],
+  [/papel|higi|pañal|toall|servillet/, '<circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="2"/><path d="M9 6h10v12H9"/>'],
+];
+const ICO_PAL = ['#2563EB','#0F9F78','#D85A30','#7C3AED','#CA8A04','#0891B2','#DB2777','#65A30D'];
+function iconoCat(cat, px=24){
+  const n = norm(cat||''), m = ICO_CAT.find(([re])=>re.test(n));
+  return `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m?m[1]:'<path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.5 8.7 5 8.7-5M12 22.5v-10"/>'}</svg>`;
+}
+const colorCat = cat => { let h = 0; for (const ch of String(cat||'')) h = (h*31 + ch.charCodeAt(0))>>>0; return ICO_PAL[h % ICO_PAL.length]; };
 function fotoHtml(sku, px=64){
   if (!verFotos()) return '';
   const p = prod(sku); const d = FP[sku];
   return d ? `<button type="button" class="pd-foto" style="--px:${px}px" data-a="foto-ver" data-sku="${esc(sku)}" aria-label="Ver foto de ${esc(p?p.desc:sku)}"><img src="${d}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async"></button>`
-    : `<span class="pd-foto vacio" style="--px:${px}px" aria-hidden="true"><svg width="${Math.round(px*.45)}" height="${Math.round(px*.45)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.5 8.7 5 8.7-5M12 22.5v-10"/></svg></span>`;
+    : (()=>{ const c = p ? catDe(p) : '', k = p ? [famDe(p)||'', c, p.desc].join(' ') : ''; return `<span class="pd-foto vacio" style="--px:${px}px;--tc:${colorCat(c)}" aria-hidden="true">${iconoCat(k, Math.round(px*.46))}</span>`; })();
 }
 function verFoto(sku){
   const p = prod(sku); if (!p || !FP[sku]) return; const o = document.createElement('div'); o.className = 'fp-zoom'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Foto de '+p.desc);
@@ -5642,15 +5694,17 @@ function filaProd(p){
   const precioMostrado = it.modo==='display' ? p.disp*pv : pv;
   const st = stkVenta(p.sku), libre = st.fisico - unidadesItem(it.cant, it.modo, p.disp);
   const sinFis = stockEstricto() && st.fisico < unidadesItem(1, it.modo, p.disp);
-  const lineaStock = `<div class="stk"><span class="${st.fisico>0?'':'cero'}">Stock <b class="tnum">${stockDU(st.fisico,p.disp,envDe(p))}</b></span>${st.transito?`<span class="tr">En tránsito <b class="tnum">${stockDU(st.transito,p.disp,envDe(p))}</b></span>`:''}</div>`;
+  const env1 = unidadesItem(1, 'display', p.disp), stE = st.fisico<=0 ? 'cero' : st.fisico < Math.max(2*env1, 6) ? 'bajo' : 'ok';
+  const IC = {ok:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.5 8.7 5 8.7-5"/></svg>', bajo:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>', cero:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>', tr:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'};
+  const lineaStock = `<div class="stk2"><span class="sk sk-${stE}">${IC[stE]}${stE==='cero'?'Sin stock':(stE==='bajo'?'Quedan ':'Stock ')+'<b class="tnum">'+stockDU(st.fisico,p.disp,envDe(p))+'</b>'}</span>${st.transito?`<span class="sk sk-tr">${IC.tr}En camino <b class="tnum">${stockDU(st.transito,p.disp,envDe(p))}</b></span>`:''}</div>`;
   const cf = verFotos(), vol = pcl.tipo==='volumen';
   const vpHtml = carro.clienteId && !carro.editId && libre < unidadesItem(1, it.modo, p.disp) ? (()=>{ const x = perdidaHoy(carro.clienteId, p.sku);
     return `<div class="vp-row"><button type="button" class="btn sm ghost" data-a="vp-anotar" data-sku="${esc(p.sku)}" data-m="${it.modo}" title="El cliente lo quería y no tienes stock">Lo pidió (sin stock)${x?' · '+stockDU(x.uds,p.disp,envDe(p)):''}</button>${x?`<button type="button" class="btn sm ghost" data-a="vp-quitar" data-sku="${esc(p.sku)}" aria-label="Quitar venta perdida de ${esc(p.desc)}">Quitar</button>`:''}</div>`; })() : '';
   const eanHtml = eanPend ? `<div class="vp-row"><button type="button" class="btn sm" data-a="ean-asignar" data-sku="${esc(p.sku)}">Asignar código ${esc(eanPend)}</button></div>` : '';
-  return `<div class="prod ${sinFis?'sin-stock':''}${it.cant>0?' en-carro':''}${esNuevo(p)?' es-nuevo':''}${cf?' cf':''}${st.fisico<=0?' agotado':''}" data-sku="${esc(p.sku)}">${cf?fotoHtml(p.sku,84):''}
-    <div class="pd-info" style="min-width:0;flex:1 1 200px"><b class="pd-desc">${esc(p.desc)}${nuevoTag(p)}${promoTag(p)}</b>${(()=>{ const o = carro.editId && carro.orig && carro.orig[p.sku]; if (!o && carro.editId && it.cant>0) return '<span class="tag ok xs pd-cambio">Nuevo en el pedido</span>'; if (!o) return ''; const un = l=>unidadesItem(l.cant,l.modo,p.disp); if (un(o)===un(it)) return ''; return `<span class="tag ${it.cant?'debe':'venc'} xs pd-cambio">${it.cant?'Antes':'Se quita · antes'}: ${o.cant} ${o.modo==='display'?envTit(p).toLowerCase()+(o.cant===1?'':'s'):(o.cant===1?'unidad':'unidades')}</span>`; })()}<div class="xs muted tnum">SKU ${esc(p.sku)} · ${envTit(p)} ×${p.disp} · ${(of||esp||man||vol)&&pv!==p.precio?`<s>${clp(p.precio)}</s> `:''}${clp(pv)} c/u ${lblIva()}</div>${man?`<span class="tag man">Precio de este pedido${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):pv>p.precio?' +'+pctTxt(Math.round((pv/p.precio-1)*1000)/10):''}</span>`:''}${esp?`<span class="tag esp">Precio especial${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):''}</span>`:''}${vol?`<span class="tag oferta">Precio por volumen −${pctTxt(pctDesc(p.precio,pv))}</span>`:''}${of?`<span class="tag oferta">Oferta −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta '+fechaDMA(p.ofertaHasta).slice(0,5):''}</span>`:''}${lineaStock}${(()=>{ const v = vencSku(p.sku); return v?`<span class="tag fuera">${vencDias(v.fecha)<0?'Vencido':'Véndelo primero · '+txtVence(v.fecha)}</span>`:''; })()}${st.fisico<=0?'<span class="tag agot">Sin stock</span>':''}${sinFis&&st.transito>0?'<span class="tag transito">En tránsito · aún no disponible</span>':''}</div>
+  return `<div class="prod ${sinFis?'sin-stock':''}${it.cant>0?' en-carro':''}${esNuevo(p)?' es-nuevo':''}${cf?' cf':''}${st.fisico<=0?' agotado':''}" data-sku="${esc(p.sku)}">${cf?`<div class="pd-fw">${fotoHtml(p.sku,84)}${st.fisico<=0?`<span class="pd-cinta">${st.transito?'En camino':'Sin stock'}</span>`:''}${it.cant>0?`<span class="pd-qb tnum">${it.cant}</span>`:''}</div>`:''}
+    <div class="pd-info" style="min-width:0;flex:1 1 200px"><b class="pd-desc">${esc(p.desc)}${nuevoTag(p)}${promoTag(p)}</b>${(()=>{ const o = carro.editId && carro.orig && carro.orig[p.sku]; if (!o && carro.editId && it.cant>0) return '<span class="tag ok xs pd-cambio">Nuevo en el pedido</span>'; if (!o) return ''; const un = l=>unidadesItem(l.cant,l.modo,p.disp); if (un(o)===un(it)) return ''; return `<span class="tag ${it.cant?'debe':'venc'} xs pd-cambio">${it.cant?'Antes':'Se quita · antes'}: ${o.cant} ${o.modo==='display'?envTit(p).toLowerCase()+(o.cant===1?'':'s'):(o.cant===1?'unidad':'unidades')}</span>`; })()}<div class="xs muted tnum">SKU ${esc(p.sku)} · ${envTit(p)} ×${p.disp} · ${(of||esp||man||vol)&&pv!==p.precio?`<s>${clp(p.precio)}</s> `:''}${clp(pv)} c/u ${lblIva()}</div>${man?`<span class="tag man">Precio de este pedido${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):pv>p.precio?' +'+pctTxt(Math.round((pv/p.precio-1)*1000)/10):''}</span>`:''}${esp?`<span class="tag esp">Precio especial${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):''}</span>`:''}${vol?`<span class="tag oferta">Precio por volumen −${pctTxt(pctDesc(p.precio,pv))}</span>`:''}${of?`<span class="tag oferta">Oferta −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta '+fechaDMA(p.ofertaHasta).slice(0,5):''}</span>`:''}${lineaStock}${(()=>{ const v = vencSku(p.sku); return v?`<span class="tag fuera">${vencDias(v.fecha)<0?'Vencido':'Véndelo primero · '+txtVence(v.fecha)}</span>`:''; })()}</div>
     <div class="row" style="gap:10px">
-      <div class="seg" role="group" aria-label="Vender por"> ${vd!=='ambos'?`<span class="pill neutral">Solo ${vd==='unidad'?'unidades':envPl(p)}</span>`:['display','unidad'].map(m=>`<button type="button" data-a="modo" data-sku="${esc(p.sku)}" data-m="${m}" aria-pressed="${it.modo===m}">${m==='display'?envTit(p):'Unidad'}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Vender por"> ${vd!=='ambos'?`<span class="pill neutral">Solo ${vd==='unidad'?'unidades':envPl(p)}</span>`:['display','unidad'].map(m=>`<button type="button" data-a="modo" data-sku="${esc(p.sku)}" data-m="${m}" aria-pressed="${it.modo===m}">${m==='display'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3.3 7.5 8.7 5 8.7-5M12 22.5v-10"/></svg>':'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 8h10"/></svg>'}${m==='display'?envTit(p):'Unidad'}</button>`).join('')}</div>
       ${puedePrecio()?`<button type="button" class="pd-pr num" data-a="pd-precio" data-sku="${esc(p.sku)}" aria-expanded="${pdPrecio===p.sku}" aria-label="Cambiar precio de ${esc(p.desc)}: ${clp(precioMostrado)}">${clp(precioMostrado)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`:`<span class="num" style="min-width:76px;text-align:right;font-weight:600">${clp(precioMostrado)}</span>`}
       <div class="stepper"><button type="button" data-a="menos" data-sku="${esc(p.sku)}" aria-label="Quitar uno de ${esc(p.desc)}">−</button><input class="qty" type="number" inputmode="numeric" min="0" step="1" data-qty="${esc(p.sku)}" value="${it.cant}" aria-label="Cantidad de ${esc(p.desc)} en ${it.modo==='display'?(envDe(p)==='caja'?'cajas':'displays'):'unidades'}"><button type="button" class="plus" data-a="mas" data-sku="${esc(p.sku)}" ${stockEstricto()&&libre<unidadesItem(1,it.modo,p.disp)?'aria-disabled="true"':''} aria-label="Agregar uno de ${esc(p.desc)}">+</button></div>
     </div>${vpHtml}${eanHtml}${pdPrecio===p.sku?editorPrecio(p, pcl, it):''}</div>`;
@@ -6230,7 +6284,7 @@ function setFiltroCat(pre, tipo, v){
   else { if (tipo==='cat'){ stkCat = v; stkFam = ''; } else stkFam = v; }
   render();
 }
-function cabeceraCat(c, n){ return `<h3 class="cat-h">${esc(c)} <span>${n}</span></h3>`; }
+function cabeceraCat(c, n){ return `<h3 class="cat-h" style="--tc:${colorCat(c)}"><i class="cat-ic">${iconoCat(c,16)}</i>${esc(c)} <span>${n}</span></h3>`; }
 /* productos del pedido: los que tiene en el carro y, al editar, también los originales aunque se hayan bajado a 0 */
 function enPedidoSkus(){ const o = carro.orig || {}; const k = [...Object.keys(o), ...Object.keys(carro.items||{}).filter(s=>!o[s] && (carro.items[s]?.cant||0)>0)]; return [...new Set(k)].filter(s=>prod(s)); }
 function listaPedidoHtml(){
@@ -6245,7 +6299,7 @@ function listaPedidoHtml(){
   const lim = carro.lim || 150, l = todos.slice(0, lim), mas = todos.length - l.length;
   const n = {}; l.forEach(p=>{ const c = catDe(p); n[c] = (n[c]||0)+1; });
   let ult = null, ultF = null;
-  return l.map(p=>{ const c = catDe(p), fm = famDe(p); let h = c!==ult ? cabeceraCat(c, n[c]) : ''; if (c!==ult || fm!==ultF){ if (fm) h += `<h4 class="fam-h">${esc(fm)}</h4>`; } ult = c; ultF = fm; return h + filaProd(p); }).join('')
+  return l.map(p=>{ const c = catDe(p), fm = famDe(p); let h = c!==ult ? cabeceraCat(c, n[c]) : ''; if (c!==ult || fm!==ultF){ if (fm) h += `<h4 class="fam-h">${iconoCat(fm,15)}${esc(fm)}</h4>`; } ult = c; ultF = fm; return h + filaProd(p); }).join('')
     + (mas>0 ? `<button type="button" class="btn soft pd-agregar" data-a="ped-mas">Ver ${plural(Math.min(mas,150),'producto')} más (quedan ${mas}) · o busca por nombre o SKU</button>` : '');
 }
 
