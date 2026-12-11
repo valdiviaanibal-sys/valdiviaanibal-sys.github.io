@@ -1099,6 +1099,10 @@ div.tl-c{cursor:default}
 .vp-reg{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-left:4px solid var(--k);border-radius:12px}
 .vp-oc{flex:none;writing-mode:horizontal-tb;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--k);width:62px;line-height:1.2;padding-top:2px}
 .vp-del{flex:none;width:32px;height:32px;border-radius:16px;border:0;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--muted);cursor:pointer}
+.pk-it.pend{background:color-mix(in srgb,#2563EB 7%,transparent);border-color:color-mix(in srgb,#2563EB 35%,var(--line))}
+.pk-it.pend .pk-chk{background:#2563EB;color:#fff;border-color:#2563EB}
+.pk-pend{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#2563EB}
+.pk-acc{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1458,7 +1462,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.111.1';
+const VERSION = '2.111.2';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5535,7 +5539,8 @@ function carroNuevo(){ if (carro && carro.clienteId && !carro.editId) delete BOR
    Cada línea se marca cuando el producto está físicamente separado. Si cambia la cantidad o la forma
    de venta, la marca se pierde y hay que volver a revisarla. Sin todo marcado no se confirma el pedido. */
 const pickClave = l => l.cant+'|'+l.modo;
-const pickOk = l => (carro.pick||{})[l.sku]===pickClave(l);
+const pickOk = l => (carro.pick||{})[l.sku]===pickClave(l) || !!(carro.pendEnt||{})[l.sku];
+const pickPend = l => !!(carro.pendEnt||{})[l.sku];
 const pickFaltan = its => its.filter(l=>!pickOk(l)).length;
 // Monto en palabras (como la orden de picking de ICB): 101098 -> CIENTO UN MIL NOVENTA Y OCHO
 function numLetras(n){
@@ -5621,17 +5626,17 @@ function quitarNoMarcados(){
   persistirBorrador(); return n;
 }
 function pickingHtml(its){
-  const n = its.length, ok = n - pickFaltan(its);
-  const uds = its.reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
-  return `<section class="card pick" aria-labelledby="pk-t"><div class="row between" style="align-items:flex-start"><div><h2 id="pk-t">Picking</h2><p class="xs muted" style="margin:2px 0 0">Marca los productos que tienes físicamente. Lo que no marques se quita del pedido y se vende el resto.</p></div><span class="pill ${ok===n?'ok':'warn'}">${ok} de ${n}</span></div>
+  const n = its.length, ok = n - pickFaltan(its), nPe = its.filter(pickPend).length;
+  const uds = its.filter(l=>!pickPend(l)).reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
+  return `<section class="card pick" aria-labelledby="pk-t"><div class="row between" style="align-items:flex-start"><div><h2 id="pk-t">Picking</h2><p class="xs muted" style="margin:2px 0 0">Marca lo que tienes físicamente. Lo que no tengas: «Entregar después» si lo llevarás otro día (queda pendiente de entrega), o déjalo sin marcar y se quita del pedido como venta perdida.</p></div><span class="pill ${ok===n?'ok':'warn'}">${ok-nPe} de ${n}${nPe?' · '+nPe+' pendiente'+(nPe>1?'s':''):''}</span></div>
     <div class="pk-bar" aria-hidden="true"><i style="width:${n?Math.round(ok/n*100):0}%"></i></div>
-    <ul class="pk-list">${its.map(l=>{ const p = prod(l.sku), m = pickOk(l), ed = carro.pickEd===l.sku;
+    <ul class="pk-list">${its.map(l=>{ const p = prod(l.sku), pe = pickPend(l), m = pickOk(l) && !pe, ed = carro.pickEd===l.sku;
       const cantTx = l.modo==='display' ? `${l.cant} ${envAb(envDe(p),l.cant)} ×${l.disp}` : `${l.cant} un`;
-      return `<li class="pk-it ${m?'ok':'no-esta'}">
-        <button type="button" class="pk-chk" data-a="pk-marca" data-sku="${esc(l.sku)}" aria-pressed="${m}" aria-label="${m?'Desmarcar':'Marcar'} ${esc(l.desc)}">${m?'✓':''}</button>
-        <div class="pk-tx"><b>${esc(l.desc)}</b><span class="xs muted">SKU ${esc(l.sku)} · <b class="pk-q">${cantTx}</b>${l.modo==='display'&&l.disp>1?' = '+unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un':''}</span>${!m&&ok>0&&!ed?'<span class="pk-quita">No está · se quita del pedido</span>':''}
+      return `<li class="pk-it ${pe?'pend':m?'ok':'no-esta'}">
+        <button type="button" class="pk-chk" data-a="pk-marca" data-sku="${esc(l.sku)}" aria-pressed="${m}" aria-label="${m?'Desmarcar':'Marcar'} ${esc(l.desc)}">${pe?'⏳':m?'✓':''}</button>
+        <div class="pk-tx"><b>${esc(l.desc)}</b><span class="xs muted">SKU ${esc(l.sku)} · <b class="pk-q">${cantTx}</b>${l.modo==='display'&&l.disp>1?' = '+unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un':''}</span>${pe?'<span class="pk-pend">⏳ Pendiente de entrega · se entrega después</span>':!m&&ok>0&&!ed?'<span class="pk-quita">No está · se quita del pedido y queda en Venta perdida</span>':''}
           ${ed?`<div class="pk-ed"><span class="xs">¿Cuántos tienes?</span><div class="stepper"><button type="button" data-a="pk-menos" data-sku="${esc(l.sku)}" aria-label="Quitar uno">−</button><span class="qty tnum" style="display:grid;place-items:center">${l.cant}</span><button type="button" data-a="pk-mas" data-sku="${esc(l.sku)}" aria-label="Agregar uno">+</button></div><button type="button" class="btn sm" data-a="pk-falta" data-sku="">Listo</button></div>`:''}</div>
-        ${ed?'':`<button type="button" class="btn sm ghost pk-f" data-a="pk-falta" data-sku="${esc(l.sku)}">Falta</button>`}
+        ${ed?'':`<div class="pk-acc">${m?'':`<button type="button" class="btn sm ${pe?'':'ghost'} pk-f" data-a="pk-pend" data-sku="${esc(l.sku)}" aria-pressed="${pe}">${pe?'Deshacer':'Entregar después'}</button>`}${pe?'':`<button type="button" class="btn sm ghost pk-f" data-a="pk-falta" data-sku="${esc(l.sku)}">Falta</button>`}</div>`}
       </li>`; }).join('')}</ul>
     <div class="row between" style="align-items:center"><p class="xs muted" style="margin:0">Total a separar: <b>${uds.toLocaleString('es-CL')} unidades</b></p><button type="button" class="btn sm" data-a="pk-imprimir">🖨 Imprimir lista</button></div>${ok>0&&ok<n?`<button type="button" class="btn sm block" data-a="pk-quitar">Quitar ${plural(n-ok,'producto no marcado','productos no marcados')}</button>`:''}</section>`;
 }
@@ -8398,6 +8403,8 @@ document.addEventListener('click', async e=>{
       render(); break; }
     case 'pk-quitar': { const n = quitarNoMarcados(); render(); toast(plural(n,'producto quitado','productos quitados')+' del pedido'+(carro.clienteId&&!carro.editId&&DB.vpAuto!==false?' y anotados como venta perdida.':'.')); break; }
     case 'pk-falta': carro.pickEd = el.dataset.sku || null; render(); break;
+    case 'pk-pend': { const sku = el.dataset.sku; carro.pendEnt ||= {}; if (carro.pendEnt[sku]) delete carro.pendEnt[sku]; else { carro.pendEnt[sku] = true; if (carro.pick) delete carro.pick[sku]; }
+      persistirBorrador(); render(); toast(carro.pendEnt[sku] ? 'Queda pendiente de entrega. No cuenta como venta perdida.' : 'Ya no queda pendiente.'); break; }
     case 'pk-mas': case 'pk-menos': { const p = prod(el.dataset.sku), it = carro.items[el.dataset.sku]; if (!p || !it) break;
       if (a==='pk-mas'){ const av = avisoStock(p, it.cant+1, it.modo); if (av){ toast(av); break; } }
       const antes = it.cant; it.cant = Math.max(0, it.cant + (a==='pk-mas'?1:-1));
@@ -8599,7 +8606,7 @@ document.addEventListener('click', async e=>{
         if (no.length===its.length){ toast('No hay productos marcados. Marca los que tienes físicamente.'); $('.pick')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
         confirmar('Quitar lo que no está', plural(no.length,'producto no está','productos no están')+' marcados en el picking y se quitarán del pedido: '+no.map(l=>l.desc).slice(0,6).join(', ')+(no.length>6?' y '+(no.length-6)+' más':'')+'. Se venderá solo lo marcado'+(carro.clienteId&&DB.vpAuto!==false?' y lo que falta quedará en Venta perdida.':'.'), ()=>{ quitarNoMarcados(); render(); setTimeout(()=>document.querySelector('[data-a="confirmar-pedido"]')?.click(), 60); }, 'Quitar y confirmar');
         return; }
-      for (const l of its){ const p = prod(l.sku); const av = p && avisoStock(p, l.cant, l.modo); if (av){ toast(av+' Corrige el pedido.'); carro.paso = 2; render(); return; } }
+      for (const l of its){ if (!carro.editId && pickPend(l)) continue; const p = prod(l.sku); const av = p && avisoStock(p, l.cant, l.modo); if (av){ toast(av+' Corrige el pedido.'); carro.paso = 2; render(); return; } }
       if (!carro.editId && carro.pago==='credito' && !carro.creditoOk){ const ac = avisoCredito(carro.clienteId, t.total); if (ac){ confirmar('Crédito del cliente', ac+' ¿Vender a crédito de todas formas?', ()=>{ carro.creditoOk = true; setTimeout(()=>document.querySelector('[data-a="confirmar-pedido"]')?.click(), 60); }, 'Vender igual'); return; } }
       const err = validarPago(carro, t.total, carro.editId); if (err){ toast(err); return; }
       if (carro.editId){
@@ -8622,7 +8629,8 @@ document.addEventListener('click', async e=>{
       DB.seq = (DB.seq||0) + 1;
       const fV = carro.distancia && carro.fVenta && carro.fVenta<hoy() ? carro.fVenta : '', fechaP = fV ? new Date(fV+'T12:00:00').toISOString() : ahora;
       if (DB.vpAuto!==false) vpHabituales(carro.clienteId, carro.items);
-      DB.pedidos.push({id:pid,nro:DB.seq,fecha:fechaP,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
+      const pendSk = Object.keys(carro.pendEnt||{}).filter(k=>carro.items[k]?.cant>0);
+      DB.pedidos.push({id:pid,nro:DB.seq,fecha:fechaP,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : pendSk.length ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual, pend:pendSk} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
