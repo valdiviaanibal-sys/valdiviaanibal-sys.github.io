@@ -1039,6 +1039,49 @@ div.tl-c{cursor:default}
 .prod.agotado .vp-row{opacity:1}
 :root[data-theme="dark"] .prod.agotado{background:color-mix(in srgb,#000 22%,var(--surface))!important}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prod.agotado{background:color-mix(in srgb,#000 22%,var(--surface))!important} }
+
+/* 2.110: cámara con recuadro guía */
+.ccam{position:fixed;inset:0;z-index:400;background:#000;color:#fff;overflow:hidden;font-family:inherit}
+.cc-ui{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:auto 1fr auto auto auto auto;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ccam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cc-ui>*{position:relative}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.65),transparent)}
+.cc-top b{font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cc-b{width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.cc-b.on{background:#FFD43B;color:#111}
+.cc-b.big{width:64px;height:58px;border-radius:16px;gap:2px;font:inherit}.cc-b.big small{font-size:10px;font-weight:700}
+.cc-zona{display:grid;place-items:center;padding:8px 22px;min-height:0}
+.cc-marco{--r:.62;--p:0;--c:#fff;position:relative;width:min(78vw, calc(52vh * var(--r)));aspect-ratio:var(--r);max-height:100%;border-radius:14px;
+  box-shadow:0 0 0 200vmax rgba(0,0,0,.55);transition:box-shadow .3s,width .3s}
+.cc-marco[data-ok="1"]{--c:#FFD43B}.cc-marco[data-ok="2"]{--c:#2BD576}
+.cc-marco i{position:absolute;width:34px;height:34px;border:5px solid var(--c);transition:border-color .2s}
+.cc-marco .c1{top:-3px;left:-3px;border-right:0;border-bottom:0;border-top-left-radius:16px}
+.cc-marco .c2{top:-3px;right:-3px;border-left:0;border-bottom:0;border-top-right-radius:16px}
+.cc-marco .c3{bottom:-3px;left:-3px;border-right:0;border-top:0;border-bottom-left-radius:16px}
+.cc-marco .c4{bottom:-3px;right:-3px;border-left:0;border-top:0;border-bottom-right-radius:16px}
+.cc-marco::before{content:"";position:absolute;inset:0;border:1.5px dashed color-mix(in srgb,var(--c) 70%,transparent);border-radius:12px}
+.cc-scan{position:absolute;left:6%;right:6%;height:2px;top:8%;background:linear-gradient(90deg,transparent,var(--c),transparent);box-shadow:0 0 12px var(--c);animation:ccScan 2.2s ease-in-out infinite alternate;opacity:.9}
+.cc-marco[data-ok="2"] .cc-scan{animation-duration:.9s}
+@keyframes ccScan{to{top:90%}}
+.cc-etq{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.55)}
+.cc-anillo{position:absolute;left:50%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%) rotate(-90deg);opacity:calc(var(--p) * 1.4)}
+.cc-anillo circle{fill:rgba(0,0,0,.35);stroke:#2BD576;stroke-width:8;stroke-linecap:round;stroke-dasharray:276.5;stroke-dashoffset:calc(276.5 * (1 - var(--p)))}
+.cc-med{display:flex;justify-content:center;gap:8px;padding:6px 12px;flex-wrap:wrap}
+.cc-ind{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:14px;background:rgba(0,0,0,.55)}
+.cc-ind i{width:9px;height:9px;border-radius:5px;background:#FF5A4E;box-shadow:0 0 6px #FF5A4E}
+.cc-ind[data-k="1"] i{background:#FFD43B;box-shadow:0 0 6px #FFD43B}.cc-ind[data-k="2"] i{background:#2BD576;box-shadow:0 0 6px #2BD576}
+.cc-msg{margin:0;padding:4px 18px;text-align:center;font-size:15px;font-weight:600;min-height:2.6em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.cc-fmt{display:flex;justify-content:center;gap:6px;padding:4px 12px}
+.cc-fmt button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:16px;cursor:pointer}
+.cc-fmt button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+.cc-bot{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:14px 16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.cc-shut{width:78px;height:78px;border-radius:39px;border:5px solid #fff;background:transparent;padding:5px;cursor:pointer}
+.cc-shut span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}.cc-shut:active span{transform:scale(.88)}
+.cc-rev{display:grid;place-items:center;padding:10px 20px;min-height:0;background:#111}
+.cc-rev img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.6);background:#fff}
+.cc-btn{flex:1;max-width:200px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.cc-btn.pri{background:#2BD576;color:#062;border-color:#2BD576}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1398,7 +1441,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.109.2';
+const VERSION = '2.110.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -8742,6 +8785,126 @@ document.addEventListener('input', e=>{
 });
 document.addEventListener('focusin', e=>{ if (e.target.classList && e.target.classList.contains('qty')) setTimeout(()=>{ try{ e.target.select(); }catch(_){ } },0); });
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.id==='pp-in'){ e.preventDefault(); document.querySelector('[data-a=pp-ok]')?.click(); return; } if (e.key==='Escape' && pdPrecio){ document.querySelector('[data-a=pp-cerrar]')?.click(); return; } if (e.key==='Enter' && e.target.classList && e.target.classList.contains('qty')){ e.preventDefault(); e.target.blur(); } });
+/* 2.110: cámara propia para comprobantes, con recuadro guía, medidor de nitidez/luz y disparo automático */
+const CC_FMT = {voucher:{t:'Voucher',r:0.62}, doc:{t:'Documento',r:0.72}, ancho:{t:'Ancho',r:1.45}};
+let ccSt = null;
+let ccPref = (()=>{ try{ return Object.assign({fmt:'voucher', auto:true, realce:false}, JSON.parse(localStorage.getItem(KEY+'_cc')||'{}')); }catch(e){ return {fmt:'voucher', auto:true, realce:false}; } })();
+const ccGuardarPref = () => { try{ localStorage.setItem(KEY+'_cc', JSON.stringify(ccPref)); }catch(e){} };
+const ccIco = {
+  x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  flash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  gal:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+  auto:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m9 12 2 2 4-4"/></svg>'
+};
+async function abrirCamComp(input){
+  if (!navigator.mediaDevices?.getUserMedia) return false;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}); }
+  catch(e){ return false; }
+  const el = document.createElement('div'); el.id = 'ccam'; el.className = 'ccam'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Cámara para el comprobante');
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  ccSt = {input, stream, el, track:stream.getVideoTracks()[0], torch:false, okDesde:0, prev:null, timer:null, foto:null, q:{n:0,l:0,m:99}};
+  try { await ccSt.track.applyConstraints({advanced:[{focusMode:'continuous'}]}); } catch(e){}
+  ccPintar();
+  const v = el.querySelector('video'); v.srcObject = stream; try { await v.play(); } catch(e){}
+  ccSt.timer = setInterval(ccAnalizar, 220);
+  return true;
+}
+function ccPintar(){
+  const {el} = ccSt, f = CC_FMT[ccPref.fmt];
+  let caps = {}; try { caps = ccSt.track.getCapabilities?.() || {}; } catch(e){}
+  if (!el.querySelector('video')){ el.innerHTML = '<video playsinline muted autoplay></video><div class="cc-ui"></div>'; }
+  el.querySelector('video').hidden = false;
+  el.querySelector('.cc-ui').innerHTML = `<div class="cc-top"><button type="button" class="cc-b" data-cc="cerrar" aria-label="Cerrar cámara">${ccIco.x}</button><b>Foto del comprobante</b>${caps.torch?`<button type="button" class="cc-b${ccSt.torch?' on':''}" data-cc="flash" aria-label="Linterna" aria-pressed="${ccSt.torch}">${ccIco.flash}</button>`:'<span style="width:44px"></span>'}</div>
+    <div class="cc-zona"><div class="cc-marco" id="cc-marco" style="--r:${f.r}"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="cc-scan"></span><span class="cc-etq">Pon el comprobante dentro del recuadro</span><svg class="cc-anillo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg></div></div>
+    <div class="cc-med"><span class="cc-ind" id="cc-n"><i></i>Nitidez</span><span class="cc-ind" id="cc-l"><i></i>Luz</span><span class="cc-ind" id="cc-m"><i></i>Quieto</span></div>
+    <p class="cc-msg" id="cc-msg" aria-live="polite">Buscando el comprobante…</p>
+    <div class="cc-fmt">${Object.entries(CC_FMT).map(([k,x])=>`<button type="button" data-cc="fmt" data-k="${k}" aria-pressed="${ccPref.fmt===k}">${x.t}</button>`).join('')}</div>
+    <div class="cc-bot"><button type="button" class="cc-b big" data-cc="galeria" aria-label="Elegir de la galería">${ccIco.gal}<small>Galería</small></button>
+      <button type="button" class="cc-shut" data-cc="foto" aria-label="Tomar foto"><span></span></button>
+      <button type="button" class="cc-b big${ccPref.auto?' on':''}" data-cc="auto" aria-pressed="${ccPref.auto}" aria-label="Disparo automático">${ccIco.auto}<small>Auto ${ccPref.auto?'sí':'no'}</small></button></div>`;
+  el.onclick = ccClick;
+}
+/* rectángulo del marco en coordenadas del video (el video se muestra con object-fit:cover) */
+function ccRect(){
+  const v = ccSt.el.querySelector('video'), m = ccSt.el.querySelector('#cc-marco'); if (!v || !m || !v.videoWidth) return null;
+  const vr = v.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  const sc = Math.max(vr.width/v.videoWidth, vr.height/v.videoHeight), ox = (vr.width - v.videoWidth*sc)/2, oy = (vr.height - v.videoHeight*sc)/2;
+  const x = Math.max(0,(mr.left-vr.left-ox)/sc), y = Math.max(0,(mr.top-vr.top-oy)/sc);
+  return {v, x, y, w:Math.min(v.videoWidth-x, mr.width/sc), h:Math.min(v.videoHeight-y, mr.height/sc)};
+}
+function ccAnalizar(){
+  if (!ccSt || ccSt.foto) return; const r = ccRect(); if (!r) return;
+  const W = 120, H = Math.max(40, Math.round(W*r.h/r.w)), cv = ccSt.cv ||= document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', {willReadFrequently:true}); cx.drawImage(r.v, r.x, r.y, r.w, r.h, 0, 0, W, H);
+  const d = cx.getImageData(0,0,W,H).data, g = new Float32Array(W*H); let sum = 0;
+  for (let i=0;i<W*H;i++){ g[i] = d[i*4]*.299 + d[i*4+1]*.587 + d[i*4+2]*.114; sum += g[i]; }
+  const luz = sum/(W*H); let lm = 0, l2 = 0, n = 0;
+  for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){ const i = y*W+x, L = 4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W]; lm += L; l2 += L*L; n++; }
+  const nit = l2/n - (lm/n)**2;
+  let mov = 99; if (ccSt.prev && ccSt.prev.length===g.length){ let t = 0; for (let i=0;i<g.length;i+=3) t += Math.abs(g[i]-ccSt.prev[i]); mov = t/(g.length/3); } ccSt.prev = g;
+  ccSt.q = {n:nit, l:luz, m:mov};
+  const okN = nit>=55 ? 2 : nit>=22 ? 1 : 0, okL = luz>=70 && luz<=215 ? 2 : luz>=45 && luz<=235 ? 1 : 0, okM = mov<=4 ? 2 : mov<=9 ? 1 : 0;
+  const set = (id, k) => { const e = ccSt.el.querySelector(id); if (e) e.dataset.k = k; };
+  set('#cc-n', okN); set('#cc-l', okL); set('#cc-m', okM);
+  const todo = okN===2 && okL===2 && okM===2, marco = ccSt.el.querySelector('#cc-marco'), msg = ccSt.el.querySelector('#cc-msg');
+  if (marco) marco.dataset.ok = todo ? '2' : (okN && okL ? '1' : '0');
+  const txt = okL===0 ? (luz<70?'Falta luz: busca un lugar más iluminado'+(ccSt.track.getCapabilities?.().torch?' o prende la linterna':''):'Hay mucho brillo: inclina un poco el teléfono') : okM===0 ? 'Mantén el teléfono quieto' : okN===0 ? 'Acércate o aléjate un poco hasta que se vea nítido' : todo ? (ccPref.auto?'¡Perfecto! No te muevas…':'¡Listo! Toca el botón para tomar la foto') : 'Casi… mantén quieto un momento';
+  if (msg && msg.textContent!==txt) msg.textContent = txt;
+  if (todo){ ccSt.okDesde ||= Date.now(); const p = Math.min(1,(Date.now()-ccSt.okDesde)/1100); if (marco) marco.style.setProperty('--p', ccPref.auto ? p : 0); if (ccPref.auto && p>=1) ccCapturar(); }
+  else { ccSt.okDesde = 0; if (marco) marco.style.setProperty('--p', 0); }
+}
+function ccCapturar(){
+  const r = ccRect(); if (!r) return;
+  const pad = 0.04, x = Math.max(0, r.x - r.w*pad), y = Math.max(0, r.y - r.h*pad), w = Math.min(r.v.videoWidth - x, r.w*(1+2*pad)), h = Math.min(r.v.videoHeight - y, r.h*(1+2*pad));
+  const k = Math.min(1, 1800/Math.max(w,h)), cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+  cv.getContext('2d').drawImage(r.v, x, y, w, h, 0, 0, cv.width, cv.height);
+  ccSt.foto = cv; navigator.vibrate?.(40); ccRevisar();
+}
+function ccRevisar(){
+  const {el, foto} = ccSt, q = ccSt.q;
+  const url = ccFinal().toDataURL('image/jpeg', .85);
+  el.querySelector('video').hidden = true;
+  el.querySelector('.cc-ui').innerHTML = `<div class="cc-top"><button type="button" class="cc-b" data-cc="repetir" aria-label="Volver a la cámara">${ccIco.x}</button><b>Revisa la foto</b><span style="width:44px"></span></div>
+    <div class="cc-rev"><img src="${url}" alt="Foto del comprobante tomada"></div>
+    <p class="cc-msg">¿Se leen bien el monto y el número? ${q.n<40?'<b style="color:#FFB020">La foto quedó algo borrosa.</b>':''}</p>
+    <div class="cc-fmt"><button type="button" data-cc="realce" aria-pressed="${ccPref.realce}">Realzar texto ${ccPref.realce?'sí':'no'}</button></div>
+    <div class="cc-bot"><button type="button" class="cc-btn" data-cc="repetir">Repetir</button><button type="button" class="cc-btn pri" data-cc="usar">Usar esta foto</button></div>`;
+}
+function ccFinal(){
+  const src = ccSt.foto; if (!ccPref.realce) return src;
+  const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const cx = cv.getContext('2d');
+  cx.filter = 'grayscale(1) contrast(1.7) brightness(1.08)'; cx.drawImage(src,0,0); return cv;
+}
+function ccCerrar(){
+  if (!ccSt) return; clearInterval(ccSt.timer); try { ccSt.stream.getTracks().forEach(t=>t.stop()); } catch(e){}
+  ccSt.el.remove(); document.body.style.overflow = ''; ccSt = null;
+}
+async function ccClick(e){
+  const b = e.target.closest('[data-cc]'); if (!b || !ccSt) return; const k = b.dataset.cc;
+  if (k==='cerrar'){ ccCerrar(); }
+  else if (k==='flash'){ ccSt.torch = !ccSt.torch; try { await ccSt.track.applyConstraints({advanced:[{torch:ccSt.torch}]}); } catch(err){ ccSt.torch = false; } ccPintar(); }
+  else if (k==='fmt'){ ccPref.fmt = b.dataset.k; ccGuardarPref(); ccSt.okDesde = 0; ccPintar(); }
+  else if (k==='auto'){ ccPref.auto = !ccPref.auto; ccGuardarPref(); ccSt.okDesde = 0; ccPintar(); }
+  else if (k==='foto'){ ccCapturar(); }
+  else if (k==='galeria'){ const id = ccSt.input.id.replace(/-cam$/,''), alt = document.getElementById(id); ccCerrar(); (alt||document.getElementById(id))?.click(); }
+  else if (k==='repetir'){ ccSt.foto = null; ccSt.okDesde = 0; ccPintar(); }
+  else if (k==='realce'){ ccPref.realce = !ccPref.realce; ccGuardarPref(); ccRevisar(); }
+  else if (k==='usar'){
+    const input = ccSt.input, cv = ccFinal();
+    const blob = await new Promise(r=>cv.toBlob(r, 'image/jpeg', .88)); ccCerrar();
+    try { const dt = new DataTransfer(); dt.items.add(new File([blob], 'comprobante.jpg', {type:'image/jpeg'})); input.files = dt.files; input.dispatchEvent(new Event('change', {bubbles:true})); }
+    catch(err){ toast('No se pudo pasar la foto. Usa «Subir de galería».', 6000); }
+  }
+}
+/* las etiquetas «Tomar foto» de comprobantes abren esta cámara; si el teléfono no la permite, se usa la cámara normal */
+document.addEventListener('click', async e=>{
+  const lb = e.target.closest('label[for$="-foto-cam"]'); if (!lb) return;
+  const input = document.getElementById(lb.htmlFor); if (!input || DB.camGuia===false) return;
+  e.preventDefault();
+  const ok = await abrirCamComp(input);
+  if (!ok) input.click();
+}, true);
 document.addEventListener('change', e=>{
   if (e.target.id==='sg-orden'){ sgSt.orden = e.target.value; sgGuardarCfg(); render(); return; }
   if (e.target.id==='mapa-ruta'){ mapaRuta = e.target.value; mapaSel = null; if (mapaObj){ try { mapaObj.remove(); } catch(_){} mapaObj = null; } render(); return; }
