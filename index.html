@@ -988,6 +988,26 @@ html,body{overflow-x:clip}
 .abr-cant{font-weight:800;font-size:1rem;color:#2563EB}
 .abr-tot{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 0;border-top:1px solid var(--line);font-size:.9rem}
 .trz-dir{display:block;margin:2px 0 0 18px;font-size:12px;color:var(--muted)}
+
+/* 2.105: línea de tiempo del recorrido */
+.tl-card{display:grid;gap:12px}
+.tl{list-style:none;margin:0;padding:0;display:grid;position:relative}
+.tl::before{content:"";position:absolute;left:51px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl-it{display:grid;grid-template-columns:42px 20px minmax(0,1fr);align-items:start;gap:0;padding:4px 0}
+.tl-h{font-weight:800;font-size:.86rem;padding-top:12px;text-align:right;padding-right:2px}
+.tl-dot{width:14px;height:14px;border-radius:7px;background:var(--k);border:3px solid var(--card,var(--bg));box-shadow:0 0 0 1px var(--k);margin:13px 0 0 2px;position:relative;z-index:1}
+.tl-c{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--k);border-radius:12px;background:none;text-align:left;color:inherit;font:inherit;width:100%;cursor:pointer;margin-left:4px}
+div.tl-c{cursor:default}
+.tl-r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tl-pl{font-size:.7rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 85%,var(--fg))}
+.tl-m{font-size:.95rem}
+.tl-n{font-size:.95rem;line-height:1.25;overflow-wrap:break-word}
+.tl-d{font-size:.8rem;color:var(--muted);line-height:1.3;overflow-wrap:break-word}
+.tl-chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.tl-ch{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.tl-ch.ok{background:#12a15022;color:#0d7a3c}.tl-ch.po{background:#EF9F2722;color:#B26A00}.tl-ch.no{background:#D92D2022;color:#D92D20}.tl-ch.mu{color:var(--muted)}.tl-ch.ws{background:#25D36622;color:#128C4A}
+.tl-tr{display:grid;grid-template-columns:62px minmax(0,1fr);padding:2px 0 2px 0}
+.tl-tr span:last-child{padding-left:10px;border-left:2px dashed color-mix(in srgb,var(--fg) 22%,transparent);margin-left:-11px;padding:4px 0 4px 18px}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1280,7 +1300,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.104.1';
+const VERSION = '2.105.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4299,6 +4319,56 @@ const CDN_LEAF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.j
 const TRZ_TIPO = {v:['Pedido','#16A34A'], n:['No compró','#7C3AED'], c:['Cobro','#CA8A04'], '':['Recorrido','#2563EB']};
 function trzDatos(d, vid){ return ((DB.trazas||{})[d]||{})[vid] || []; }
 function trzKm(L){ let k = 0; for (let i=1;i<L.length;i++){ const a = {lat:L[i-1][1],lng:L[i-1][2]}, b = {lat:L[i][1],lng:L[i][2]}, x = distKm(a,b); if (x < 5) k += x; } return k; }
+/* 2.105: detalle del día como línea de tiempo con dirección, montos, distancia al local y tiempos */
+let trzF = 'todos';
+let trzCap = (()=>{ try{ return Object.assign({dir:true, monto:true, dist:true, tiempo:true}, JSON.parse(localStorage.getItem(KEY+'_trzcap')||'{}')); }catch(e){ return {dir:true, monto:true, dist:true, tiempo:true}; } })();
+function trzEventoInfo(p, d, vid){
+  const c = p[5] && cli(p[5]), t = p[0], r = {c};
+  if (p[4]==='v' && c){ const ps = DB.pedidos.filter(x=>x.clienteId===c.id && !x.anulado && !x.anterior && (fechaLocal(x.fecha)===d || (x.ingresado && fechaLocal(x.ingresado)===d)));
+    const pd = ps.sort((a,b)=>Math.abs(new Date(a.ingresado||a.fecha)-t)-Math.abs(new Date(b.ingresado||b.fecha)-t))[0]; if (pd) r.ped = pd; }
+  if (p[4]==='n' && c){ const v = (DB.visitas[d]||{})[c.id]; if (v?.motivo) r.motivo = v.motivo; }
+  if (p[4]==='c' && c){ let m = 0, med = ''; DB.pedidos.filter(x=>x.clienteId===c.id).forEach(x=>(x.abonos||[]).forEach(ab=>{ if (Math.abs(new Date(ab.fecha)-t) < 20*60000){ m += ab.monto; med = ab.pago; } })); if (m) { r.cobro = m; r.medio = med; } }
+  if (c?.geo){ r.dist = distKm({lat:p[1],lng:p[2]}, c.geo)*1000; }
+  return r;
+}
+function trzDetalle(d, vid, L, ev){
+  if (!ev.length) return '<section class="card"><h2>Detalle del día</h2><p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p></section>';
+  const hh = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const X = ev.map(p=>({p, ...trzEventoInfo(p, d, vid)}));
+  const nV = X.filter(x=>x.p[4]==='v').length, nN = X.filter(x=>x.p[4]==='n').length, nC = X.filter(x=>x.p[4]==='c').length;
+  const vendido = X.reduce((t,x)=>t+(x.ped?.total||0),0), cobrado = X.reduce((t,x)=>t+(x.cobro||0),0), efect = nV+nN ? Math.round(nV/(nV+nN)*100) : 0;
+  const lejos = X.filter(x=>x.dist!==undefined && x.dist>300).length;
+  const tot = X.length || 1;
+  const F = {todos:['Todos',()=>true], v:['Pedidos',x=>x.p[4]==='v'], n:['No compró',x=>x.p[4]==='n'], c:['Cobros',x=>x.p[4]==='c'], lejos:['Lejos del local',x=>x.dist!==undefined && x.dist>300]};
+  const vis = X.filter((F[trzF]||F.todos)[1]);
+  const cap = (k,t,col) => `<button type="button" class="cv-cap" data-a="trz-cap" data-k="${k}" aria-pressed="${!!trzCap[k]}"><i style="--k:${col}"></i>${t}</button>`;
+  const distTx = m => m<1000 ? Math.round(m)+' m' : numTxt(m/1000,1)+' km';
+  const tramo = (a, b) => { const km = trzKm(L.filter(q=>q[0]>=a.p[0] && q[0]<=b.p[0])), min = Math.round((b.p[0]-a.p[0])/60000);
+    return `<li class="tl-tr" aria-label="Traslado"><span></span><span class="xs muted">🚗 ${km>=0.05?numTxt(km,1)+' km · ':''}${min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min'}</span></li>`; };
+  const item = x => { const [k,col] = [x.p[4], TRZ_TIPO[x.p[4]][1]], c = x.c;
+    const chips = [];
+    if (trzCap.monto && x.ped) chips.push(`<span class="tl-ch">${esc(({factura:'Factura',boleta:'Boleta',guia:'Guía',nota:'Nota de venta'})[x.ped.doc]||'Venta')}${x.ped.nro?' N° '+esc(x.ped.nro):''} · ${x.ped.pago==='credito'?'Crédito':esc(MEDIOS[x.ped.pago]||'Contado')}</span>`);
+    if (x.motivo) chips.push(`<span class="tl-ch">${esc(x.motivo)}</span>`);
+    if (trzCap.monto && x.cobro) chips.push(`<span class="tl-ch">${esc(MEDIOS[x.medio]||'Abono')}</span>`);
+    if (x.ped?.distancia) chips.push('<span class="tl-ch ws">📱 A distancia</span>');
+    if (trzCap.dist && c) chips.push(x.dist===undefined ? '<span class="tl-ch mu">Sin ubicación guardada</span>' : x.dist<=150 ? `<span class="tl-ch ok">✓ En el local · ${distTx(x.dist)}</span>` : x.dist<=300 ? `<span class="tl-ch po">Cerca · ${distTx(x.dist)}</span>` : `<span class="tl-ch no">⚠ A ${distTx(x.dist)} del local</span>`);
+    const monto = trzCap.monto ? (x.ped ? clp(x.ped.total) : x.cobro ? clp(x.cobro) : '') : '';
+    return `<li class="tl-it" style="--k:${col}"><span class="tl-h tnum">${hh(x.p[0])}</span><span class="tl-dot" aria-hidden="true"></span>
+      <${c?`button type="button" data-a="cta-cli" data-id="${esc(c.id)}"`:'div'} class="tl-c"><span class="tl-r1"><span class="tl-pl">${TRZ_TIPO[k][0]}</span>${monto?`<b class="tnum tl-m">${monto}</b>`:''}</span>
+        <b class="tl-n">${c?esc(c.nombre):'<span class="muted">Cliente no identificado</span>'}</b>
+        ${trzCap.dir&&c?`<span class="tl-d">📍 ${dirCli(c)?esc(dirCli(c)):'<i>Sin dirección en la ficha</i>'}</span>`:''}
+        ${chips.length?`<span class="tl-chs">${chips.join('')}</span>`:''}</${c?'button':'div'}></li>`; };
+  const filas = vis.map((x,i)=>(trzCap.tiempo && i>0 && trzF==='todos' ? tramo(vis[i-1], x) : '')+item(x)).join('');
+  const seg = (n,col,t) => n ? `<i style="width:${(n/tot*100).toFixed(1)}%;background:${col}" title="${t}: ${n}"></i>` : '';
+  return `<section class="card tl-card"><div class="row between"><h2>Detalle del día</h2><span class="xs muted">${plural(X.length,'evento')}</span></div>
+    <div class="sc-kpi"><div><span class="xs muted">Vendido</span><b class="tnum">${clp(vendido)}</b><span class="xs muted">${plural(nV,'pedido')}</span></div><div><span class="xs muted">Efectividad</span><b class="tnum" style="color:${efect>=60?'#12a150':efect>=40?'#B26A00':'#D92D20'}">${efect}%</b><span class="xs muted">${nV} de ${nV+nN} visitas</span></div><div><span class="xs muted">Cobrado</span><b class="tnum">${clp(cobrado)}</b><span class="xs muted">${plural(nC,'cobro')}</span></div></div>
+    <div class="uv-bar" role="img" aria-label="${nV} pedidos, ${nN} no compró, ${nC} cobros">${seg(nV,TRZ_TIPO.v[1],'Pedidos')}${seg(nN,TRZ_TIPO.n[1],'No compró')}${seg(nC,TRZ_TIPO.c[1],'Cobros')}</div>
+    <div class="uv-ley"><span style="--k:${TRZ_TIPO.v[1]}">Pedidos <b>${nV}</b></span><span style="--k:${TRZ_TIPO.n[1]}">No compró <b>${nN}</b></span><span style="--k:${TRZ_TIPO.c[1]}">Cobros <b>${nC}</b></span>${lejos?`<span style="--k:#D92D20">Lejos del local <b>${lejos}</b></span>`:''}</div>
+    <div class="sc-tabs" role="tablist">${Object.entries(F).map(([k,[t,f]])=>{ const n = X.filter(f).length; return (k==='lejos'&&!n)?'':`<button type="button" role="tab" aria-selected="${k===trzF}" class="${k===trzF?'on':''}" data-a="trz-f" data-k="${k}" ${n||k==='todos'?'':'disabled'}>${t}${k!=='todos'&&n?' <span>'+n+'</span>':''}</button>`; }).join('')}</div>
+    <div class="cv-capas"><span class="xs muted">Capas</span>${cap('dir','Dirección','#2563EB')}${cap('monto','Montos','#16A34A')}${cap('dist','Distancia al local','#D92D20')}${cap('tiempo','Traslados','#64748B')}</div>
+    ${vis.length?`<ol class="tl">${filas}</ol>`:'<p class="small muted">Nada en este filtro.</p>'}
+  </section>`;
+}
 function vRecorrido(){
   const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || trzYo()) : trzYo();
   const L = trzDatos(d, vid), ev = L.filter(p=>p[4]), km = trzKm(L);
@@ -4323,7 +4393,7 @@ function vRecorrido(){
   ${L.length ? `<section class="card" style="padding:0;overflow:hidden"><div id="trz-mapa" style="height:340px;background:var(--surface-2,#e9edf3)"><p class="small muted" style="padding:16px">Cargando mapa… (necesita internet)</p></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;padding:10px 14px" aria-label="Leyenda">${['v','n','c',''].map(k=>`<span class="xs"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TRZ_TIPO[k][1]};margin-right:5px"></span>${TRZ_TIPO[k][0]}</span>`).join('')}</div></section>
     ${urlG?`<a class="btn" href="${urlG}" target="_blank" rel="noopener">Abrir visitas en Google Maps${ev.length>10?' (últimas 10)':''}</a>`:''}
-    <section class="card"><h2>Detalle del día</h2>${ev.length ? `<ol class="trz-lista">${ev.map(p=>{ const c = p[5] && cli(p[5]); return `<li><span class="trz-dot" style="background:${TRZ_TIPO[p[4]][1]}"></span><b class="num">${hh(p[0])}</b> ${TRZ_TIPO[p[4]][0]}${c?' · '+esc(c.nombre):''}${c?`<span class="trz-dir">📍 ${esc(dirCli(c)||'Sin dirección en la ficha')}</span>`:''}</li>`; }).join('')}</ol>` : '<p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p>'}</section>`
+    ${trzDetalle(d, vid, L, ev)}`
   : `<div class="card"><div class="empty"><h3>Sin recorrido para este día</h3><p>${d===hoy()?esc(estado):'No hay puntos GPS guardados ese día.'}</p></div></div>`}
   <section class="card"><div class="row between"><h2>Registrar recorrido</h2><button class="btn sm ${DB.trazaOn!==false?'primary':''}" type="button" data-a="trz-on" aria-pressed="${DB.trazaOn!==false}">${DB.trazaOn!==false?'Activado':'Activar'}</button></div>
     <button class="btn sm" type="button" data-a="trz-recuperar" style="justify-self:start">Buscar recorridos en las copias automáticas</button>
@@ -7898,6 +7968,8 @@ document.addEventListener('click', async e=>{
     case 'fp-todas-quitar': confirmar('Quitar todas las fotos', 'Se borran las '+Object.keys(FP).length+' fotos de este teléfono. Los productos no cambian.', async ()=>{ for (const k of Object.keys(FP)) await fpQuitar(k); fpSt = null; render(); toast('Fotos quitadas.'); }, 'Quitar todas'); break;
     case 'ficha-docs': document.getElementById('ficha-docs')?.scrollIntoView({behavior:'smooth', block:'start'}); break;
     case 'cta-hist-mas': ctaHistN += 15; { const y = window.scrollY; render(); window.scrollTo(0,y); } break;
+    case 'trz-f': trzF = el.dataset.k; render(); break;
+    case 'trz-cap': trzCap[el.dataset.k] = !trzCap[el.dataset.k]; try{ localStorage.setItem(KEY+'_trzcap', JSON.stringify(trzCap)); }catch(e){} render(); break;
     case 'cta-cli': ctaHistN = 15; menuCli = null; ctaCli = id; ctaForm = false; if (vistaActual()!=='clientes') irA('clientes'); else render(); setTimeout(()=>window.scrollTo(0,0), 0); break;
     case 'cta-volver': ctaCli = null; ctaForm = false; render(); break;
     case 'cta-abonar': cobroSt = {cliente:id, id:null, pago:'efectivo', numero:'', foto:null, recibido:'', monto:''}; renderCobro(); break;
