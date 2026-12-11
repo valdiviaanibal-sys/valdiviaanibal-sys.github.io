@@ -1103,6 +1103,19 @@ div.tl-c{cursor:default}
 .pk-it.pend .pk-chk{background:#2563EB;color:#fff;border-color:#2563EB}
 .pk-pend{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#2563EB}
 .pk-acc{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
+
+/* 2.112: autorización de traspasos */
+.tra-box{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#7C3AED 10%,transparent);border:1px solid color-mix(in srgb,#7C3AED 35%,transparent);color:color-mix(in srgb,#7C3AED 80%,var(--fg))}
+.tra-box.dif{background:color-mix(in srgb,#D92D20 8%,transparent);border-color:color-mix(in srgb,#D92D20 35%,transparent);color:color-mix(in srgb,#D92D20 85%,var(--fg))}
+.tra-ok{color:color-mix(in srgb,#7C3AED 70%,var(--fg));font-weight:600}
+.tra-in{display:inline-flex;gap:6px;align-items:center}.tra-in .input{width:104px;min-height:36px;padding:6px 10px;letter-spacing:.1em}
+.tra-pill{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,#7C3AED 14%,transparent);color:#7C3AED}
+.tra-ext,.tra-sol{display:grid;gap:10px}
+.tra-sol{padding:12px;border-radius:12px;border:1px dashed color-mix(in srgb,#7C3AED 45%,var(--line))}
+.tra-cod{display:grid;justify-items:center;padding:10px;border-radius:12px;background:#7C3AED;color:#fff}.tra-cod .muted{color:#e9ddff!important}.tra-cod b{font-size:2rem;letter-spacing:.12em}
+.tra-sw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.tra-sw input{width:22px;height:22px;flex:none;margin-top:2px}
+.tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
+.tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1462,7 +1475,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.111.2';
+const VERSION = '2.112.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -2961,6 +2974,7 @@ function vInicio(){
   const ckFalta = u && u.ruta && ckObligatorio() && !checklistSemana();
   const ckPrueba = u && u.ruta && !ckObligatorio() && !checklistSemana();
   if (u && !ja && !ckFalta) tareas.push(['', 'No has abierto la jornada de hoy.', '#jornada', 'Abrir jornada']);
+  { const na = u ? (DB.traspasos||[]).filter(t=>t.estado==='porautorizar' && (esAdmin() || t.origenId===DB.actual)) : []; if (na.length) tareas.unshift(['', esAdmin() ? plural(na.length,'traspaso espera','traspasos esperan')+' tu autorización ('+clp(na.reduce((a,t)=>a+trTot(t).total,0))+').' : plural(na.length,'traspaso tuyo espera','traspasos tuyos esperan')+' autorización del administrador.', '#traspasos', esAdmin()?'Autorizar':'Ver']); }
   const enCam = u ? abastEnTransito(DB.actual) : []; if (enCam.length) tareas.unshift(['info', plural(enCam.length,'pedido')+' a la central en tránsito para entrega. Confirma la recepción cuando llegue para poder venderlo.', '#stock', 'Ver']);
   { const vp = u ? resumenPerdidas(perdidasDe(DB.actual, desdeDias(7)).filter(x=>!x.alAbast)) : []; if (vp.length) tareas.push(['info', 'Venta perdida esta semana: '+clp(vp.reduce((a,r)=>a+r.monto,0))+' en '+plural(vp.length,'producto')+' sin stock. Súmala a tu pedido a la central.', '#abastecimiento', 'Ver']); }
   { const pf = u ? DB.pedidos.filter(x=>pendFact(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; const urg = pf.filter(pendMesAnt);
@@ -4186,7 +4200,7 @@ function trMover(t, items, signo, nota){
 const trPrecio = x => x.precio!=null ? x.precio : (prod(x.sku)?.precio || 0);
 const trSub = x => x.uds * trPrecio(x);
 const trTot = t => totales(t.items.map(x=>({cant:x.uds, modo:'unidad', precio:trPrecio(x)})));
-const TR_COLOR = {enviado:'#EF9F27', recibido:'#12a150', rechazado:'#9a988f', anulado:'#9a988f'};
+const TR_COLOR = {porautorizar:'#7C3AED', enviado:'#EF9F27', recibido:'#12a150', rechazado:'#9a988f', anulado:'#9a988f'};
 const TR_RUTA_FIJO = {C88:'#D85A30', C89:'#2563EB', C90:'#0F9F78'}, TR_RUTA_PAL = ['#D4537E','#B45309','#0891B2','#65A30D','#DC2626','#0E7490','#A16207','#BE185D'];
 function trColorRuta(r){ r = String(r||'').toUpperCase().trim(); if (TR_RUTA_FIJO[r]) return TR_RUTA_FIJO[r]; let h = 0; for (const c of r) h = (h*31 + c.charCodeAt(0))>>>0; return TR_RUTA_PAL[h % TR_RUTA_PAL.length]; }
 const trChip = r => `<span class="trr" style="--h:${trColorRuta(r)}">${esc(r||'—')}</span>`;
@@ -4202,13 +4216,16 @@ function trLinea(t){
   const off = t.estado==='anulado' || t.estado==='rechazado', rec = t.estado==='recibido';
   const paso = (ok,ic,txt) => `<span class="${ok?'ok':''}">${ic} ${txt}</span>`;
   if (off) return `<div class="trx-tl">${paso(true,'✓','Creado')}<i class="ok"></i>${paso(true,'✕',t.estado==='anulado'?'Anulado':'Rechazado')}</div>`;
-  return `<div class="trx-tl">${paso(true,'✓','Creado')}<i class="ok"></i>${paso(true,'✓','Enviado')}<i class="${rec?'ok':''}"></i>${paso(rec, rec?'✓':'◷', rec?'Recibido':'Por recibir')}</div>`;
+  if (t.estado==='porautorizar') return `<div class="trx-tl">${paso(true,'✓','Creado')}<i></i>${paso(false,'🛡️','Por autorizar')}<i></i>${paso(false,'◷','Enviado')}</div>`;
+  const au = t.aut && !t.aut.pend && t.aut.modo!=='auto';
+  return `<div class="trx-tl">${paso(true,'✓','Creado')}<i class="ok"></i>${au?paso(true,'✓','Autorizado')+'<i class="ok"></i>':''}${paso(true,'✓','Enviado')}<i class="${rec?'ok':''}"></i>${paso(rec, rec?'✓':'◷', rec?'Recibido':'Por recibir')}</div>`;
 }
 function trResumen(){
   const L = trVisibles().filter(t=>t.estado!=='anulado' && t.estado!=='rechazado'), h = hoy(), m = h.slice(0,7);
   const hoyL = L.filter(t=>fechaLocal(t.fecha)===h), pend = trLista().filter(t=>t.estado==='enviado' && (t.destinoId===DB.actual || (esAdmin() && trLocal(t.destinoId)))).length;
   const uds = hoyL.reduce((a,t)=>a+t.items.reduce((b,x)=>b+x.uds,0),0), mesL = L.filter(t=>fechaLocal(t.fecha).slice(0,7)===m);
-  return `<div class="trx-k"><div><span>Por recibir</span><b class="${pend?'am':''}">${pend}</b></div><div><span>Hoy</span><b>${hoyL.length} <small>${uds.toLocaleString('es-CL')} un</small></b><small>${clp(hoyL.reduce((a,t)=>a+trTot(t).total,0))}</small></div><div><span>Este mes</span><b>${mesL.length}</b><small>${clp(mesL.reduce((a,t)=>a+trTot(t).total,0))}</small></div></div>`;
+  const nAutK = trLista().filter(t=>t.estado==='porautorizar' && (esAdmin() || t.origenId===DB.actual)).length;
+  return `<div class="trx-k">${nAutK?`<div><span>Por autorizar</span><b style="color:#7C3AED">${nAutK}</b></div>`:''}<div><span>Por recibir</span><b class="${pend?'am':''}">${pend}</b></div><div><span>Hoy</span><b>${hoyL.length} <small>${uds.toLocaleString('es-CL')} un</small></b><small>${clp(hoyL.reduce((a,t)=>a+trTot(t).total,0))}</small></div><div><span>Este mes</span><b>${mesL.length}</b><small>${clp(mesL.reduce((a,t)=>a+trTot(t).total,0))}</small></div></div>`;
 }
 function trBorrador(){
   if (trEdTr()) return '';
@@ -4221,7 +4238,7 @@ function trBorrador(){
 }
 function trTotHtml(t){ const T = trTot(t); return `<div class="tr-tot"><div><span>Neto</span><b>${clp(T.neto)}</b></div><div><span>IVA 19%</span><b>${clp(T.iva)}</b></div><div class="g"><span>Total</span><b>${clp(T.total)}</b></div></div>`; }
 const trPend = () => trLista().filter(t=>t.estado==='enviado' && t.destinoId===DB.actual);
-const TR_EST = {enviado:['warn','Por recibir'], recibido:['ok','Recibido'], rechazado:['neutral','Rechazado'], anulado:['neutral','Anulado']};
+const TR_EST = {porautorizar:['warn','Por autorizar'], enviado:['warn','Por recibir'], recibido:['ok','Recibido'], rechazado:['neutral','Rechazado'], anulado:['neutral','Anulado']};
 function codigoTraspaso(t){
   const o = {v:1, id:t.id, n:t.nro, f:t.fecha, o:t.origen, d:t.destino, i:t.items.map(x=>[x.sku, x.uds, x.desc]), t:t.nota||''};
   return '#RT:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -4271,6 +4288,70 @@ function trDestino(){
   if (trSt.destino==='__ext'){ const e = trSt.ext||{}; const nombre = String(e.nombre||'').trim(); if (!nombre) return null; return {id:'', nombre, ruta:String(e.ruta||'').trim().toUpperCase(), rut:String(e.rut||'').trim()}; }
   const d = vend(trSt.destino); return d ? {id:d.id, nombre:d.nombre, ruta:d.ruta||'', rut:d.rut||''} : null;
 }
+/* 2.112: autorización de traspasos. Reglas automáticas; si no se cumplen queda «Por autorizar» (sin mover stock) hasta que el administrador lo apruebe
+   aquí mismo o con un código de 6 dígitos enviado por WhatsApp. */
+const TR_AUT0 = {on:true, monto:150000, mismaRuta:true, rutas:[], diario:0};
+const trAut = () => Object.assign({}, TR_AUT0, DB.trAut||{});
+function trReglaAuto(t){
+  const R = trAut(), tot = trTot(t).total, ro = norm(t.origen?.ruta), rd = norm(t.destino?.ruta);
+  if (!R.on) return {ok:true, regla:'Autorización automática siempre'};
+  if (esAdmin()) return {ok:true, regla:'Creado por el administrador'};
+  if (t.ajuste) return {ok:true, regla:'Ajuste del administrador'};
+  if (R.mismaRuta && ro && ro===rd) return {ok:true, regla:'Misma ruta ('+t.origen.ruta+')'};
+  if ((R.rutas||[]).some(par=>{ const [a,b] = par.split('-').map(norm); return (a===ro && b===rd) || (a===rd && b===ro); })) return {ok:true, regla:'Rutas autorizadas '+t.origen.ruta+' ↔ '+t.destino.ruta};
+  if (R.diario){ const hoyTot = trLista().filter(x=>x.origenId===t.origenId && x.id!==t.id && fechaLocal(x.fecha)===hoy() && ['enviado','recibido'].includes(x.estado)).reduce((a,x)=>a+trTot(x).total,0);
+    if (hoyTot + tot > R.diario) return {ok:false, motivo:'Supera el tope diario de '+clp(R.diario)+' (hoy lleva '+clp(hoyTot)+')'}; }
+  if (R.monto && tot <= R.monto) return {ok:true, regla:'Bajo '+clp(R.monto)};
+  return {ok:false, motivo:'Supera '+clp(R.monto)+' (vale '+clp(tot)+')'};
+}
+/* código de autorización: depende del número, el total y las unidades, así cualquier cambio lo invalida */
+function trCodigoAut(t){ const base = 'RA-AUT|'+t.nro+'|'+Math.round(trTot(t).total)+'|'+t.items.map(x=>x.sku+':'+x.uds).join(','); let h = 2166136261; for (let i=0;i<base.length;i++){ h ^= base.charCodeAt(i); h = Math.imul(h, 16777619)>>>0; } return String(h % 1000000).padStart(6,'0'); }
+function trAutorizar(t, modo){
+  if (t.estado!=='porautorizar') return 'Este traspaso ya no está por autorizar.';
+  const falta = t.items.find(x=>trLocal(t.origenId) && x.uds > (stkVer(t.origenId,x.sku).fisico||0));
+  if (falta) return 'Ya no hay stock suficiente de «'+falta.desc+'» en el camión de '+t.origen.nombre+'. Edita el traspaso.';
+  t.estado = 'enviado'; t.aut = {modo, por:DB.actual, fecha:new Date().toISOString(), regla: modo==='codigo'?'Código del administrador':'Autorizado por '+(yo()?.nombre||'administrador'), motivo:t.aut?.motivo};
+  trMover(t, t.items, 1, 'autorizado'); guardar(); return '';
+}
+function trTextoSolicitud(t){
+  const T = trTot(t);
+  return ['*SOLICITUD DE AUTORIZACIÓN · TRASPASO '+t.nro+'*', t.origen.ruta+' '+t.origen.nombre+' → '+t.destino.ruta+' '+t.destino.nombre, 'Motivo: '+(t.motivo||'—')+(t.nota?' · '+t.nota:''), '',
+    ...t.items.map(x=>'• '+x.desc+' · '+x.uds.toLocaleString('es-CL')+' un · '+clp(trSub(x))), '', 'Total: '+clp(T.total)+' · '+(t.aut?.motivo||''), '',
+    'Para autorizar: en Ruta App → Traspasos → Recibir, pega este mensaje.', '#RTA:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:t.nro, i:t.items.map(x=>[x.sku,x.uds,x.desc,trPrecio(x)]), o:t.origen, d:t.destino, t:Math.round(T.total)}))))].join('\n');
+}
+function trLeerSolicitud(txt){
+  const m = String(txt||'').match(/#RTA:([A-Za-z0-9+/=]+)/); if (!m) return null;
+  try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return {nro:o.n, origen:o.o, destino:o.d, items:o.i.map(([sku,uds,desc,precio])=>({sku,uds,desc,precio}))}; } catch(e){ return null; }
+}
+const trAdminFono = () => { const a = DB.vendedores.find(v=>v.rol==='admin' && v.fono && esCelular(v.fono)); return a ? fonoDig(a.fono) : ''; };
+let trSolSt = null;
+function cardTrAutorizarExt(){
+  if (!esAdmin()) return '';
+  const o = trSolSt;
+  return `<section class="card tra-ext"><div class="row between"><h2>Autorizar un traspaso de otro teléfono</h2><span class="tra-pill">Administrador</span></div>
+    <p class="xs muted" style="margin:0">Pega la solicitud que te llegó por WhatsApp. La app te da un código de 6 dígitos para responder.</p>
+    <textarea class="input" id="tra-pegar" rows="3" placeholder="Pega aquí el mensaje que empieza con «SOLICITUD DE AUTORIZACIÓN»"></textarea>
+    <button class="btn" type="button" data-a="tra-leer">Leer solicitud</button>
+    ${o?`<div class="tra-sol">${trRutaHtml(o.origen?.ruta, o.destino?.ruta)}<div class="trx-meta">${esc(o.origen?.nombre||'')} → ${esc(o.destino?.nombre||'')} · ${esc(o.nro)}</div>
+      <ul class="tr-its">${o.items.map(x=>`<li>${fotoHtml(x.sku,36)}<span class="tr-it-d">${esc(x.desc)}</span><span class="tr-it-v"><b>${x.uds.toLocaleString('es-CL')} un</b><span>${clp(x.uds*(x.precio||0))}</span></span></li>`).join('')}</ul>
+      <div class="trx-val"><span>Total</span><b>${clp(trTot(o).total)}</b></div>
+      <div class="tra-cod"><span class="xs muted">Código de autorización</span><b class="tnum">${trCodigoAut(o).replace(/(\d{3})(\d{3})/,'$1 $2')}</b></div>
+      <div class="row"><a class="btn primary" href="https://wa.me/?text=${encodeURIComponent('✅ Traspaso '+o.nro+' AUTORIZADO. Código: '+trCodigoAut(o))}" target="_blank" rel="noopener">Enviar código por WhatsApp</a><button class="btn ghost" type="button" data-a="tra-limpiar">Listo</button></div></div>`:''}
+  </section>`;
+}
+function cardTrReglas(){
+  if (!esAdmin()) return '';
+  const R = trAut();
+  return `<details class="card vc" data-pl="tr-reglas" ${plegAbierto('tr-reglas')?'open':''}><summary class="vc-sum"><span class="vc-ic" style="--c:#7C3AED" aria-hidden="true">🛡️</span><span class="vc-t"><b>Reglas de autorización</b><span class="xs muted">${R.on?'Automático '+[R.monto?'bajo '+clp(R.monto):'', R.mismaRuta?'misma ruta':'', (R.rutas||[]).length?plural(R.rutas.length,'par de rutas','pares de rutas'):'', R.diario?'tope diario '+clp(R.diario):''].filter(Boolean).join(' · '):'Apagado: todo se autoriza solo'}</span></span><span class="vc-fl" aria-hidden="true">›</span></summary>
+    <div class="vc-cuerpo">
+      <label class="tra-sw"><input type="checkbox" id="tra-on" ${R.on?'checked':''}><span><b>Pedir autorización</b><br><span class="xs muted">Los traspasos de vendedores que no cumplan las reglas quedan «Por autorizar» y no mueven stock hasta que los apruebes.</span></span></label>
+      <div class="field"><label for="tra-monto">Se autoriza solo si vale hasta</label><input class="input num" id="tra-monto" inputmode="numeric" value="${R.monto||''}" placeholder="Ej: 150000"></div>
+      <label class="tra-sw"><input type="checkbox" id="tra-misma" ${R.mismaRuta?'checked':''}><span><b>Siempre dentro de la misma ruta</b><br><span class="xs muted">Ej: C92 → C92 (otro camión o teléfono).</span></span></label>
+      <div class="field"><label for="tra-rutas">Rutas que se autorizan siempre entre sí</label><input class="input" id="tra-rutas" value="${esc((R.rutas||[]).join(', '))}" placeholder="Ej: C88-C89, C89-C90"></div>
+      <div class="field"><label for="tra-diario">Tope diario por vendedor (opcional)</label><input class="input num" id="tra-diario" inputmode="numeric" value="${R.diario||''}" placeholder="Sin tope"></div>
+      <p class="xs muted" style="margin:0">El administrador siempre se autoriza solo. En los teléfonos de los vendedores, entra una vez como administrador para que tomen estas reglas.</p>
+    </div></details>`;
+}
 function enviarTraspaso(){
   const ted = trEdTr(), oid = trOri(), u = vend(oid) || yo(), d = ted && ted.estado==='recibido' ? {id:ted.destinoId, nombre:ted.destino.nombre, ruta:ted.destino.ruta||'', rut:ted.destino.rut||''} : trDestino();
   if (!d) return toast(trSt.destino==='__ext' ? 'Escribe el nombre del vendedor que recibe.' : 'Elige el vendedor que recibe.');
@@ -4295,16 +4376,24 @@ function enviarTraspaso(){
   DB.seqTr = (DB.seqTr||0)+1;
   const ahora = new Date(), ymd = ahora.getFullYear()+String(ahora.getMonth()+1).padStart(2,'0')+String(ahora.getDate()).padStart(2,'0');
   const t = {id:uid(), nro:'TR-'+ymd+'-'+String(DB.seqTr).padStart(4,'0'), fecha:ahora.toISOString(), origenId:oid, origen:{nombre:u.nombre, ruta:u.ruta||'', rut:u.rut||''}, destinoId:d.id, destino:{nombre:d.nombre, ruta:d.ruta, rut:d.rut}, items:its, ajuste:!!(trSt.ajuste&&esAdmin()), motivo:trSt.motivo||TR_MOTIVOS[0], nota:String(trSt.nota||'').trim(), estado:'enviado'};
+  const ra = trReglaAuto(t);
+  if (!ra.ok){ t.estado = 'porautorizar'; t.aut = {pend:true, motivo:ra.motivo}; trLista().push(t); guardar();
+    trSt = {tab:'historial', destino:'', q:'', items:{}, nota:'', motivo:TR_MOTIVOS[0], ultimo:t.id};
+    render(); toast('Traspaso '+t.nro+' queda POR AUTORIZAR: '+ra.motivo+'. El stock no se mueve hasta que el administrador lo apruebe.', 8000); return; }
+  t.aut = {modo:'auto', regla:ra.regla, fecha:t.fecha};
   trMover(t, its, 1, d.id ? 'a '+d.nombre : 'a '+d.nombre+' (otro teléfono)');
   trLista().push(t); guardar();
   const directo = trDirecto(); if (directo) cerrarTraspaso(t,'recibido');
   trSt = {tab:'historial', destino:'', q:'', items:{}, nota:'', motivo:TR_MOTIVOS[0], ultimo:t.id};
   render(); toast(directo ? 'Traspaso '+t.nro+' listo: el stock ya pasó de '+(u.ruta||u.nombre)+' a '+(d.ruta||d.nombre)+'.' : 'Traspaso '+t.nro+' registrado. Envíalo por WhatsApp a '+d.nombre+'.', 6000);
 }
-function cerrarTraspaso(t, estado){
+function cerrarTraspaso(t, estado, rec){
   if (t.estado!=='enviado') return;
   const dl = trLocal(t.destinoId);
-  if (estado==='recibido'){ if (dl) t.items.forEach(x=>movStock(t.destinoId, x.sku, 'traspaso-entrada', x.uds, -x.uds, t.id, 'recibido')); }
+  if (estado==='recibido'){ t.items.forEach(x=>{ const r = rec && rec[x.sku]!=null ? Math.max(0, Math.min(x.uds, Math.floor(rec[x.sku]))) : x.uds, dif = x.uds - r;
+      if (dl) movStock(t.destinoId, x.sku, 'traspaso-entrada', r, -x.uds, t.id, dif?'recibido '+r+' de '+x.uds:'recibido');
+      if (dif && trLocal(t.origenId)) movStock(t.origenId, x.sku, 'traspaso-diferencia', dif, 0, t.id, 'no llegó al destino: vuelve'); });
+    if (rec){ t.recibido = Object.fromEntries(t.items.map(x=>[x.sku, rec[x.sku]!=null ? Math.max(0, Math.min(x.uds, Math.floor(rec[x.sku]))) : x.uds])); t.dif = t.items.filter(x=>t.recibido[x.sku]<x.uds).length; } }
   else t.items.forEach(x=>{ if (dl) movStock(t.destinoId, x.sku, 'traspaso-'+estado, 0, -x.uds, t.id, estado); movStock(t.origenId, x.sku, 'traspaso-'+estado, x.uds, 0, t.id, 'devuelto'); });
   t.estado = estado; t.fin = {fecha:new Date().toISOString(), por:DB.actual}; guardar();
 }
@@ -4375,13 +4464,19 @@ function filaTraspaso(t){
     ${trRutaHtml(t.origen.ruta, t.destino.ruta)}
     <div class="trx-meta">${esc(t.origen.nombre||'—')} → ${esc(t.destino.nombre||'—')} · ${fechaHoraCorta(t.fecha)} · <b>${uds.toLocaleString('es-CL')} un</b> en ${plural(t.items.length,'producto')}</div>
     <div class="trx-val"><span>Valor del traspaso</span><b>${clp(trTot(t).total)}</b></div>
+    ${t.estado==='porautorizar'?`<div class="tra-box"><b>🛡️ Por autorizar</b><span class="xs">${esc(t.aut?.motivo||'Necesita autorización')}. El stock aún no se mueve.</span></div>`:t.aut&&!t.aut.pend?`<div class="tra-ok xs">🛡️ ${t.aut.modo==='auto'?'Autorizado automático':'Autorizado'} · ${esc(t.aut.regla||'')}${t.aut.modo!=='auto'&&t.aut.fecha?' · '+fechaHoraCorta(t.aut.fecha):''}</div>`:''}
+    ${t.dif?`<div class="tra-box dif"><b>⚠ Recepción con diferencias</b><span class="xs">${t.items.filter(x=>t.recibido[x.sku]<x.uds).map(x=>esc(x.desc)+': llegaron '+t.recibido[x.sku]+' de '+x.uds).join(' · ')}. Lo que no llegó volvió a ${esc(t.origen.nombre||'origen')}.</span></div>`:''}
+    ${trSt.recDif===t.id?`<div class="tra-rd"><b class="small">¿Cuánto llegó de cada producto?</b>${t.items.map(x=>`<label class="tra-rdl"><span>${esc(x.desc)} <span class="xs muted">envió ${x.uds}</span></span><input class="input num" type="number" inputmode="numeric" min="0" max="${x.uds}" data-trrec="${esc(x.sku)}" value="${x.uds}"></label>`).join('')}<div class="row"><button class="btn sm primary" type="button" data-a="tr-rec-ok" data-id="${esc(t.id)}">Confirmar lo recibido</button><button class="btn sm ghost" type="button" data-a="tr-rec-dif" data-id="">Cancelar</button></div></div>`:''}
     ${trFotos(t)}
     ${trLinea(t)}
     ${t.estado==='recibido'&&t.fin?`<div class="trx-meta">Recepción confirmada ${fechaHoraCorta(t.fin.fecha)}${vend(t.fin.por)&&t.fin.por!==t.destinoId?' · registrada por '+esc(vend(t.fin.por).nombre):''}</div>`:off&&t.fin?`<div class="trx-meta">${lbl} ${fechaHoraCorta(t.fin.fecha)} · el stock volvió a ${esc(t.origen.nombre||'quien envió')}</div>`:''}
     <details ${t.items.length<=3&&!off?'open':''}><summary>Ver ${t.items.length===1?'el producto':'los '+t.items.length+' productos'}</summary><ul class="tr-its">${t.items.map(x=>`<li>${fotoHtml(x.sku,40)}<span class="tr-it-d">${esc(x.desc)} <span class="xs muted">SKU ${esc(x.sku)} · ${clp(trPrecio(x))} c/u</span></span><span class="tr-it-v"><b>${x.uds.toLocaleString('es-CL')} un</b><span>${clp(trSub(x))}</span></span></li>`).join('')}</ul>${trTotHtml(t)}</details>
     ${t.editado?`<p class="xs" style="margin:0"><span class="pill warn">Corregido ${t.editado>1?t.editado+' veces':''}</span> <span class="muted">Avísale al otro vendedor.</span></p>`:''}${t.motivo||t.nota?`<p class="xs muted" style="margin:0">${[t.motivo?'Motivo: '+esc(t.motivo):'', t.nota?'Nota: '+esc(t.nota):''].filter(Boolean).join(' · ')}</p>`:''}
-    <div class="row">${sale&&!t.externo&&!off?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
-      ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
+    <div class="row">${sale&&!t.externo&&!off&&t.estado!=='porautorizar'?`<a class="btn sm ${t.id===trSt.ultimo?'primary':''}" href="${esc(urlWaTraspaso(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}<button class="btn sm ${t.id===trSt.ultimo?'primary':''}" type="button" data-a="tr-pdf" data-id="${esc(t.id)}">Compartir PDF</button><button class="btn sm ghost" type="button" data-a="tr-pdf-bajar" data-id="${esc(t.id)}">Descargar PDF</button>
+      ${t.estado==='porautorizar'&&esAdmin()?`<button class="btn sm primary" type="button" data-a="tra-ok" data-id="${esc(t.id)}">Autorizar</button><button class="btn sm" type="button" data-a="tra-no" data-id="${esc(t.id)}">Rechazar</button>`:''}
+      ${t.estado==='porautorizar'&&!esAdmin()&&sale?`<a class="btn sm primary" href="https://wa.me/${trAdminFono()}?text=${encodeURIComponent(trTextoSolicitud(t))}" target="_blank" rel="noopener">Pedir autorización</a><span class="tra-in"><input class="input" id="tra-c-${esc(t.id)}" inputmode="numeric" maxlength="7" placeholder="Código"><button class="btn sm" type="button" data-a="tra-cod" data-id="${esc(t.id)}">Validar</button></span>`:''}
+      ${t.estado==='porautorizar'&&(sale||esAdmin())?`<button class="btn sm ghost" type="button" data-a="tra-anular" data-id="${esc(t.id)}">Anular</button>`:''}
+      ${t.estado==='enviado'&&(t.destinoId===DB.actual||(esAdmin()&&trLocal(t.destinoId)))?`<button class="btn sm" type="button" data-a="tr-rec-dif" data-id="${esc(t.id)}">Llegó distinto</button><button class="btn sm primary" type="button" data-a="tr-recibir" data-id="${esc(t.id)}">Confirmar recepción</button><button class="btn sm" type="button" data-a="tr-rechazar" data-id="${esc(t.id)}">Rechazar</button>`:''}
       ${trEditable(t)?`<button class="btn sm" type="button" data-a="tr-editar" data-id="${esc(t.id)}">${t.estado==='recibido'?'Corregir (administrador)':'Editar'}</button>`:''}
       ${t.estado==='enviado'&&sale&&!t.destinoId?`<button class="btn sm" type="button" data-a="tr-entregado" data-id="${esc(t.id)}">Marcar como recibido</button>`:''}
       ${t.estado==='enviado'&&(sale||esAdmin())?`<button class="btn sm ghost" type="button" data-a="tr-anular" data-id="${esc(t.id)}">Anular y devolver stock</button>`:''}</div>
@@ -4391,7 +4486,8 @@ function vTraspasos(){
   const u = yo(); if (!u) return sinVendedor();
   const otros = DB.vendedores.filter(v=>v.id!==trOri() && (v.activo!==false || v.id===trSt.destino));
   const pend = trPend();
-  const tabs = [['nuevo','Enviar'],['recibir','Recibir'+(pend.length?' ('+pend.length+')':'')],['historial','Historial']];
+  const nAut = trLista().filter(t=>t.estado==='porautorizar' && (esAdmin() || t.origenId===DB.actual)).length;
+  const tabs = [['nuevo','Enviar'],['recibir','Recibir'+(pend.length+nAut?' ('+(pend.length+nAut)+')':'')],['historial','Historial']];
   let cuerpo = '';
   if (trSt.tab==='nuevo'){
     const q = norm(trSt.q), ted = trEdTr();
@@ -4420,7 +4516,10 @@ function vTraspasos(){
       <p class="xs muted">${ted?(ted.estado==='recibido'?'Al guardar, el stock de quien envió y de quien recibió se corrige con las nuevas cantidades.':'Al guardar, el stock se recalcula con los nuevos datos. Después vuelve a enviar el mensaje por WhatsApp.'):(trDirecto()?'Al confirmar, el stock sale de '+esc((vend(trOri())||{}).ruta||'origen')+' y entra de inmediato a '+esc((vend(trSt.destino)||{}).ruta||'destino')+'.':'Al confirmar, el stock sale de tu camión. El otro vendedor lo suma cuando confirma la recepción en su app.')}</p>
       <button class="btn primary block" type="button" data-a="tr-enviar" ${sel.length&&(trSt.destino&&(trSt.destino!=='__ext'||String((trSt.ext||{}).nombre||'').trim()))?'':'disabled'}>${ted?'Guardar cambios':'Confirmar traspaso'}</button></section>`;
   } else if (trSt.tab==='recibir'){
-    cuerpo = `${pend.length?`<section><div class="trx-grp">Por recibir en este teléfono · ${pend.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${pend.map(filaTraspaso).join('')}</ul></section>`:''}
+    const porAut = trLista().filter(t=>t.estado==='porautorizar' && (esAdmin() || t.origenId===DB.actual));
+    cuerpo = `${porAut.length?`<section><div class="trx-grp" style="color:#7C3AED">🛡️ Por autorizar · ${porAut.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${porAut.map(filaTraspaso).join('')}</ul></section>`:''}
+    ${cardTrAutorizarExt()}
+    ${pend.length?`<section><div class="trx-grp">Por recibir en este teléfono · ${pend.length}</div><ul class="cob-lista" style="display:grid;gap:10px;padding:0;margin:0">${pend.map(filaTraspaso).join('')}</ul></section>`:''}
     <section class="card"><h2>Recibir traspaso por WhatsApp</h2><p class="small muted">Pega el mensaje completo que te envió el otro gestor, desde «TRASPASO N°» hasta el final.</p>
       <div class="field"><label for="tr-pegar">Mensaje</label><textarea class="input" id="tr-pegar" rows="4" placeholder="*TRASPASO N° TR-…* … *TOTAL UNIDADES: …*"></textarea></div>
       <button class="btn primary" type="button" data-a="tr-pegar">Revisar y recibir</button><div id="tr-prev"></div></section>`;
@@ -4432,6 +4531,7 @@ function vTraspasos(){
   }
   return `<section class="trx-h"><div><h1><span aria-hidden="true">⇄</span> Traspasos de stock</h1><p>Pasa productos entre camiones, en unidades. El efectivo se traspasa en Caja → Transferencia de vendedor.</p></div>${trResumen()}</section>
   ${trBorrador()}
+  ${trSt.tab==='nuevo'?cardTrReglas():''}
   <div class="seg" role="tablist" aria-label="Traspasos">${tabs.map(([k,t])=>`<button type="button" role="tab" data-a="tr-tab" data-v="${k}" aria-pressed="${trSt.tab===k}" aria-selected="${trSt.tab===k}">${t}</button>`).join('')}</div>
   ${cuerpo}`;
 }
@@ -6862,6 +6962,8 @@ function pdfTraspaso(t){
   const caja = (x,tit,q,col)=>{ rect(x,y,(CW-12)/2,70,'#f3f6fc'); rect(x,y,4,70,col); tx(tit,x+14,y+16,{s:7.5,b:1,c:'#6b7589',tc:0.8}); tx(cortar(q.nombre||'-',(CW-12)/2-26,true,11.5),x+14,y+34,{s:11.5,b:1,c:'#0f1b3d'}); tx('Ruta '+(q.ruta||'-'),x+14,y+50,{s:9.5,c:'#4a5468'}); if (q.rut) tx('RUT '+q.rut,x+14,y+63,{s:8.5,c:'#6b7589'}); };
   caja(M,'ORIGEN · REALIZA EL TRASPASO',t.origen,trColorRuta(t.origen.ruta)); caja(M+(CW-12)/2+12,'DESTINO · RECIBE',t.destino,trColorRuta(t.destino.ruta)); y += 84;
   kv('Motivo', t.motivo||'Reposición de stock'); if (t.nota) kv('Nota', cortar(t.nota,360,false,9.5));
+  if (t.estado==='porautorizar') kv('Autorización', 'PENDIENTE · '+(t.aut?.motivo||''), true); else if (t.aut && !t.aut.pend && !t.aut.rechazo) kv('Autorización', (t.aut.modo==='auto'?'Automática · ':'')+(t.aut.regla||'')+(t.aut.modo!=='auto'&&t.aut.fecha?' · '+fechaHoraCorta(t.aut.fecha):''));
+  if (t.dif) kv('Recepción', 'Con diferencias: '+t.items.filter(x=>t.recibido[x.sku]<x.uds).map(x=>x.desc.slice(0,28)+' '+t.recibido[x.sku]+'/'+x.uds).join(' · ').slice(0,160), true);
   if (t.estado==='recibido' && t.fin) kv('Recepción confirmada', fechaHoraCorta(t.fin.fecha)+(vend(t.fin.por)?' · '+vend(t.fin.por).nombre:''), true);
   else if (t.fin) kv(est, fechaHoraCorta(t.fin.fecha));
   if (t.editado) kv('Corregido', (t.editado>1?t.editado+' veces · ':'')+(t.fechaEdit?fechaHoraCorta(t.fechaEdit):''));
@@ -8332,6 +8434,14 @@ document.addEventListener('click', async e=>{
     case 'stk-vista': stkVista = el.dataset.v; render(); break;
     case 'tr-cant': { const it = trSt.items[el.dataset.sku] || (trSt.items[el.dataset.sku] = {cant:0}); it.cant = Math.max(0, it.cant + Number(el.dataset.d)); render(); break; }
     case 'tr-enviar': enviarTraspaso(); break;
+    case 'tra-ok': { const t = trLista().find(x=>x.id===id); if (!t) break; const err = trAutorizar(t, 'admin'); if (err){ toast(err, 7000); break; } if (trLocal(t.destinoId) && trLocal(t.origenId) && esAdmin() && t.directo) cerrarTraspaso(t,'recibido'); render(); toast('Traspaso '+t.nro+' autorizado. El stock salió de '+t.origen.nombre+'.', 6000); break; }
+    case 'tra-no': { const t = trLista().find(x=>x.id===id); if (!t || t.estado!=='porautorizar') break; t.estado = 'rechazado'; t.fin = {fecha:new Date().toISOString(), por:DB.actual}; t.aut = {...(t.aut||{}), pend:false, rechazo:true}; guardar(); render(); toast('Autorización rechazada. El stock no se movió.'); break; }
+    case 'tra-anular': { const t = trLista().find(x=>x.id===id); if (!t || t.estado!=='porautorizar') break; t.estado = 'anulado'; t.fin = {fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Solicitud anulada.'); break; }
+    case 'tra-cod': { const t = trLista().find(x=>x.id===id), v = String($('#tra-c-'+id)?.value||'').replace(/\D/g,''); if (!t) break; if (v!==trCodigoAut(t)){ toast('Código incorrecto. Revisa que sea el de este traspaso ('+t.nro+') y que no lo hayas editado después de pedirlo.', 7000); break; } const err = trAutorizar(t, 'codigo'); if (err){ toast(err, 7000); break; } render(); toast('Código correcto: traspaso autorizado. Ahora envíalo por WhatsApp a '+t.destino.nombre+'.', 7000); break; }
+    case 'tra-leer': { const o = trLeerSolicitud($('#tra-pegar')?.value); if (!o){ toast('No encontré la solicitud. Pega el mensaje completo, incluida la línea #RTA:.', 6000); break; } trSolSt = o; render(); break; }
+    case 'tra-limpiar': trSolSt = null; render(); break;
+    case 'tr-rec-dif': trSt.recDif = id || null; render(); break;
+    case 'tr-rec-ok': { const t = trLista().find(x=>x.id===id); if (!t) break; const rec = {}; document.querySelectorAll('[data-trrec]').forEach(i=>{ rec[i.dataset.trrec] = Number(i.value)||0; }); cerrarTraspaso(t,'recibido',rec); trSt.recDif = null; render(); toast(t.dif ? 'Recibido con '+plural(t.dif,'diferencia')+'. Lo que no llegó volvió a '+t.origen.nombre+'.' : 'Recepción confirmada completa.', 6000); break; }
     case 'tr-descartar': confirmar('Descartar traspaso en preparación', 'Se quitan los productos que habías elegido. No se movió ningún stock.', ()=>{ trSt.items = {}; render(); toast('Traspaso descartado.'); }, 'Descartar'); break;
     case 'tr-pdf': case 'tr-pdf-bajar': { const t = trLista().find(x=>x.id===id); if (t) await compartirTrPdf(t, a==='tr-pdf-bajar'); break; }
     case 'tr-entregado': { const t = trLista().find(x=>x.id===id); if (t && t.estado==='enviado' && !t.destinoId){ t.estado='recibido'; t.fin={fecha:new Date().toISOString(), por:DB.actual}; guardar(); render(); toast('Traspaso marcado como recibido.'); } break; }
@@ -9006,6 +9116,11 @@ document.addEventListener('change', e=>{
     const n = Math.floor(Number(String(e.target.value).replace(/[^0-9]/g,''))||0);
     abastLinea(e.target.dataset.abqty, n, null, true); render(); if (!n) toast('Producto quitado del pedido.'); return;
   }
+  if (esAdmin() && ['tra-on','tra-monto','tra-misma','tra-rutas','tra-diario'].includes(e.target.id)){ const R = trAut(), v = e.target;
+    if (v.id==='tra-on') R.on = v.checked; else if (v.id==='tra-misma') R.mismaRuta = v.checked;
+    else if (v.id==='tra-monto' || v.id==='tra-diario') R[v.id==='tra-monto'?'monto':'diario'] = Math.max(0, Math.round(Number(String(v.value).replace(/[^0-9]/g,''))||0));
+    else R.rutas = String(v.value).toUpperCase().split(/[,;]+/).map(x=>x.replace(/\s+/g,'').replace(/[→>]/g,'-')).filter(x=>/^[^-]+-[^-]+$/.test(x));
+    DB.trAut = R; guardar(); render(); toast('Reglas de autorización guardadas.'); return; }
   if (e.target.id==='vp-auto'){ DB.vpAuto = e.target.checked; guardar(); toast(e.target.checked?'Se anotará automáticamente.':'Solo se anotará con el botón «Lo pidió».'); return; }
   if (e.target.dataset && e.target.dataset.qty && carro){
     const t = e.target, p = prod(t.dataset.qty); if (!p) return;
