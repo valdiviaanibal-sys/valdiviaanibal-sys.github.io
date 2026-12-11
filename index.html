@@ -1458,7 +1458,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.111.0';
+const VERSION = '2.111.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5616,7 +5616,8 @@ async function imprimirPicking(pid){
 /* Lo que no se marca en el picking no está físicamente: se quita del pedido y se vende el resto. */
 function quitarNoMarcados(){
   const its = carroItems(); let n = 0;
-  its.forEach(l=>{ if (!pickOk(l)){ delete carro.items[l.sku]; if (carro.pick) delete carro.pick[l.sku]; if (carro.precios) delete carro.precios[l.sku]; if (carro.manual) delete carro.manual[l.sku]; n++; } });
+  const vpOn = carro.clienteId && !carro.editId && DB.vpAuto!==false;
+  its.forEach(l=>{ if (!pickOk(l)){ if (vpOn){ const pp = prod(l.sku); if (pp) anotarPerdida(l.sku, l.modo, 'picking', 0, null, unidadesItem(l.cant, l.modo, pp.disp)); } delete carro.items[l.sku]; if (carro.pick) delete carro.pick[l.sku]; if (carro.precios) delete carro.precios[l.sku]; if (carro.manual) delete carro.manual[l.sku]; n++; } });
   persistirBorrador(); return n;
 }
 function pickingHtml(its){
@@ -7535,13 +7536,14 @@ const perdidasDe = (vid, desde) => (DB.perdidas||[]).filter(x=>(!vid || x.vid===
 const perdidaHoy = (cid, sku) => (DB.perdidas||[]).find(x=>x.dia===hoy() && x.cid===cid && x.sku===sku && x.vid===DB.actual);
 /* org: manual (botón «Lo pidió»), intento (quiso agregar sin stock), habitual (lo suele llevar y no había), catalogo (venía en el pedido del catálogo)
    udsMin: para «intento» y «habitual» se guarda la cantidad intentada, no se suma por cada toque */
-const VP_ORG = {intento:['Intento sin stock','#D92D20'], habitual:['Suele llevarlo','#7C3AED'], catalogo:['Pedido del catálogo','#0891B2'], manual:['Lo pidió','#CA8A04']};
-function anotarPerdida(sku, modo, org='manual', udsMin=0, cid=null){
+const VP_ORG = {picking:['Faltó en el picking','#EA580C'], intento:['Intento sin stock','#D92D20'], habitual:['Suele llevarlo','#7C3AED'], catalogo:['Pedido del catálogo','#0891B2'], manual:['Lo pidió','#CA8A04']};
+function anotarPerdida(sku, modo, org='manual', udsMin=0, cid=null, sumar=0){
   const p = prod(sku); cid = cid || carro?.clienteId; if (!p || !cid) return null;
   let x = (DB.perdidas||[]).find(y=>y.dia===hoy() && y.cid===cid && y.sku===sku && y.vid===DB.actual);
   if (!x){ x = {id:uid(), dia:hoy(), fecha:new Date().toISOString(), vid:DB.actual, cid, sku, desc:p.desc, uds:0, precio:precioVigente(p), org}; (DB.perdidas ||= []).push(x); }
   else if (org!=='habitual' && (x.org==='habitual' || !x.org)) x.org = org;
-  if (udsMin) x.uds = Math.max(x.uds, udsMin); else x.uds += unidadesItem(1, modo, p.disp);
+  if (sumar) x.uds = Math.max(0, x.uds + sumar); else if (udsMin) x.uds = Math.max(x.uds, udsMin); else x.uds += unidadesItem(1, modo, p.disp);
+  if (x.uds<=0){ DB.perdidas = DB.perdidas.filter(y=>y!==x); guardar(); return null; }
   x.fecha = new Date().toISOString(); guardar(); return x;
 }
 function vpHabituales(cid, items){
@@ -7585,7 +7587,7 @@ function vPerdidas(){
     return `<li class="vp-reg" style="--k:${o[1]}"><span class="vp-oc">${esc(o[0])}</span><div class="vp-in"><div class="vp-r1"><b>${esc(c?.nombre||'Cliente')}</b><b class="tnum">${clp(mto(x))}</b></div>
       <span class="xs muted">${esc(x.desc)} · ${p&&p.disp>1?stockDU(x.uds,p.disp,envDe(p)):x.uds+' un'} · ${fechaDM(x.fecha||x.dia)} ${new Date(x.fecha||x.dia).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}${x.alAbast?' · ✓ pedido a la central':''}</span></div>
       <button type="button" class="vp-del" data-a="vp-del" data-id="${esc(x.id)}" aria-label="Borrar este registro">✕</button></li>`; };
-  return `<div><h1>Venta perdida</h1><p class="muted small">Lo que dejaste de vender por no tener stock. Se anota solo cuando intentas agregar algo sin stock, cuando el cliente no puede llevar lo que suele comprar, o cuando viene en un pedido del catálogo.</p></div>
+  return `<div><h1>Venta perdida</h1><p class="muted small">Lo que dejaste de vender por no tener stock. Se anota solo cuando en el picking falta un producto, cuando intentas agregar algo sin stock, cuando el cliente no puede llevar lo que suele comprar, o cuando viene en un pedido del catálogo.</p></div>
   <div class="seg" role="group" aria-label="Período">${[[1,'Hoy'],[7,'7 días'],[30,'30 días'],[0,'Todo']].map(([k,t])=>`<button type="button" data-a="vp-per" data-v="${k}" aria-pressed="${perdPer===k}">${t}</button>`).join('')}</div>
   <section class="card vp-card">
     <div class="sc-kpi"><div><span class="xs muted">Dejaste de vender</span><b class="tnum" style="color:${tot?'#D92D20':'inherit'}">${clp(tot)}</b><span class="xs muted">${lblIva()}</span></div><div><span class="xs muted">Productos</span><b class="tnum">${R.length}</b><span class="xs muted">${plural(L.length,'registro')}</span></div><div><span class="xs muted">Clientes</span><b class="tnum">${cli0}</b><span class="xs muted">afectados</span></div></div>
@@ -7597,7 +7599,7 @@ function vPerdidas(){
     ${perdVer==='prod'?`<ul class="vp-l">${R.map(filaP).join('')}</ul>`:`<ul class="vp-l">${[...L].sort((a,b)=>String(b.fecha||b.dia).localeCompare(String(a.fecha||a.dia))).map(filaR).join('')}</ul>`}
     ${pend?`<button class="btn primary" type="button" data-a="vp-abast">Agregar ${plural(R.length,'producto')} al pedido a la central</button>`:'<p class="xs muted">Todo lo de este período ya se sumó a un pedido a la central.</p>'}</section>`
   :'<section class="card"><div class="empty"><h3>Sin ventas perdidas</h3><p>'+(perdOrg?'Nada con este origen en el período.':'No dejaste de vender nada por falta de stock en este período.')+'</p></div></section>'}
-  <section class="card"><label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="vp-auto" ${DB.vpAuto!==false?'checked':''} style="width:22px;height:22px;margin-top:2px;flex:none"><span style="min-width:0"><b>Anotar automáticamente</b><br><span class="small muted">Al intentar agregar algo sin stock, al cerrar un pedido sin lo que el cliente suele llevar y con los pedidos del catálogo.</span></span></label></section>`;
+  <section class="card"><label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="vp-auto" ${DB.vpAuto!==false?'checked':''} style="width:22px;height:22px;margin-top:2px;flex:none"><span style="min-width:0"><b>Anotar automáticamente</b><br><span class="small muted">Lo que falta en el picking, al intentar agregar algo sin stock, al cerrar un pedido sin lo que el cliente suele llevar y con los pedidos del catálogo.</span></span></label></section>`;
 }
 
 /* ================= Código de barras ================= */
@@ -8394,13 +8396,16 @@ document.addEventListener('click', async e=>{
       if (pickOk(l)) delete carro.pick[l.sku]; else carro.pick[l.sku] = pickClave(l);
       if (navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
       render(); break; }
-    case 'pk-quitar': { const n = quitarNoMarcados(); render(); toast(plural(n,'producto quitado','productos quitados')+' del pedido.'); break; }
+    case 'pk-quitar': { const n = quitarNoMarcados(); render(); toast(plural(n,'producto quitado','productos quitados')+' del pedido'+(carro.clienteId&&!carro.editId&&DB.vpAuto!==false?' y anotados como venta perdida.':'.')); break; }
     case 'pk-falta': carro.pickEd = el.dataset.sku || null; render(); break;
     case 'pk-mas': case 'pk-menos': { const p = prod(el.dataset.sku), it = carro.items[el.dataset.sku]; if (!p || !it) break;
       if (a==='pk-mas'){ const av = avisoStock(p, it.cant+1, it.modo); if (av){ toast(av); break; } }
-      it.cant = Math.max(0, it.cant + (a==='pk-mas'?1:-1));
+      const antes = it.cant; it.cant = Math.max(0, it.cant + (a==='pk-mas'?1:-1));
+      if (carro.clienteId && !carro.editId && DB.vpAuto!==false && antes!==it.cant){ const pk = (carro.pkFalta ||= {}); const u = unidadesItem(1, it.modo, p.disp);
+        if (a==='pk-menos'){ pk[p.sku] = (pk[p.sku]||0) + u; anotarPerdida(p.sku, it.modo, 'picking', 0, null, u); }
+        else if (pk[p.sku]>0){ pk[p.sku] -= u; anotarPerdida(p.sku, it.modo, 'picking', 0, null, -u); } }
       if (carro.pick) delete carro.pick[p.sku];
-      if (!it.cant){ carro.pickEd = null; toast('«'+p.desc+'» quedó fuera del pedido.'); if (!carroItems().length){ carro.paso = 2; } }
+      if (!it.cant){ carro.pickEd = null; toast('«'+p.desc+'» quedó fuera del pedido'+(carro.clienteId&&!carro.editId&&DB.vpAuto!==false?' y anotado como venta perdida.':'.')); if (!carroItems().length){ carro.paso = 2; } }
       render(); break; }
     case 'bono-ver': { bonoVid = id || null; bonoMes = mesClave(new Date()); break; }
     case 'bono-mes': bonoMes = el.dataset.k; render(); break;
@@ -8592,7 +8597,7 @@ document.addEventListener('click', async e=>{
       if (!carro.editId && pickFaltan(its)){
         const no = its.filter(l=>!pickOk(l));
         if (no.length===its.length){ toast('No hay productos marcados. Marca los que tienes físicamente.'); $('.pick')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
-        confirmar('Quitar lo que no está', plural(no.length,'producto no está','productos no están')+' marcados en el picking y se quitarán del pedido: '+no.map(l=>l.desc).slice(0,6).join(', ')+(no.length>6?' y '+(no.length-6)+' más':'')+'. Se venderá solo lo marcado.', ()=>{ quitarNoMarcados(); render(); setTimeout(()=>document.querySelector('[data-a="confirmar-pedido"]')?.click(), 60); }, 'Quitar y confirmar');
+        confirmar('Quitar lo que no está', plural(no.length,'producto no está','productos no están')+' marcados en el picking y se quitarán del pedido: '+no.map(l=>l.desc).slice(0,6).join(', ')+(no.length>6?' y '+(no.length-6)+' más':'')+'. Se venderá solo lo marcado'+(carro.clienteId&&DB.vpAuto!==false?' y lo que falta quedará en Venta perdida.':'.'), ()=>{ quitarNoMarcados(); render(); setTimeout(()=>document.querySelector('[data-a="confirmar-pedido"]')?.click(), 60); }, 'Quitar y confirmar');
         return; }
       for (const l of its){ const p = prod(l.sku); const av = p && avisoStock(p, l.cant, l.modo); if (av){ toast(av+' Corrige el pedido.'); carro.paso = 2; render(); return; } }
       if (!carro.editId && carro.pago==='credito' && !carro.creditoOk){ const ac = avisoCredito(carro.clienteId, t.total); if (ac){ confirmar('Crédito del cliente', ac+' ¿Vender a crédito de todas formas?', ()=>{ carro.creditoOk = true; setTimeout(()=>document.querySelector('[data-a="confirmar-pedido"]')?.click(), 60); }, 'Vender igual'); return; } }
