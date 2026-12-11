@@ -987,6 +987,7 @@ html,body{overflow-x:clip}
 .abr-q{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 .abr-cant{font-weight:800;font-size:1rem;color:#2563EB}
 .abr-tot{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 0;border-top:1px solid var(--line);font-size:.9rem}
+.trz-dir{display:block;margin:2px 0 0 18px;font-size:12px;color:var(--muted)}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1279,7 +1280,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.104.0';
+const VERSION = '2.104.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4322,12 +4323,13 @@ function vRecorrido(){
   ${L.length ? `<section class="card" style="padding:0;overflow:hidden"><div id="trz-mapa" style="height:340px;background:var(--surface-2,#e9edf3)"><p class="small muted" style="padding:16px">Cargando mapa… (necesita internet)</p></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;padding:10px 14px" aria-label="Leyenda">${['v','n','c',''].map(k=>`<span class="xs"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TRZ_TIPO[k][1]};margin-right:5px"></span>${TRZ_TIPO[k][0]}</span>`).join('')}</div></section>
     ${urlG?`<a class="btn" href="${urlG}" target="_blank" rel="noopener">Abrir visitas en Google Maps${ev.length>10?' (últimas 10)':''}</a>`:''}
-    <section class="card"><h2>Detalle del día</h2>${ev.length ? `<ol class="trz-lista">${ev.map(p=>{ const c = p[5] && cli(p[5]); return `<li><span class="trz-dot" style="background:${TRZ_TIPO[p[4]][1]}"></span><b class="num">${hh(p[0])}</b> ${TRZ_TIPO[p[4]][0]}${c?' · '+esc(c.nombre):''}</li>`; }).join('')}</ol>` : '<p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p>'}</section>`
+    <section class="card"><h2>Detalle del día</h2>${ev.length ? `<ol class="trz-lista">${ev.map(p=>{ const c = p[5] && cli(p[5]); return `<li><span class="trz-dot" style="background:${TRZ_TIPO[p[4]][1]}"></span><b class="num">${hh(p[0])}</b> ${TRZ_TIPO[p[4]][0]}${c?' · '+esc(c.nombre):''}${c?`<span class="trz-dir">📍 ${esc(dirCli(c)||'Sin dirección en la ficha')}</span>`:''}</li>`; }).join('')}</ol>` : '<p class="small muted">Aún no hay pedidos ni visitas con ubicación este día.</p>'}</section>`
   : `<div class="card"><div class="empty"><h3>Sin recorrido para este día</h3><p>${d===hoy()?esc(estado):'No hay puntos GPS guardados ese día.'}</p></div></div>`}
   <section class="card"><div class="row between"><h2>Registrar recorrido</h2><button class="btn sm ${DB.trazaOn!==false?'primary':''}" type="button" data-a="trz-on" aria-pressed="${DB.trazaOn!==false}">${DB.trazaOn!==false?'Activado':'Activar'}</button></div>
     <button class="btn sm" type="button" data-a="trz-recuperar" style="justify-self:start">Buscar recorridos en las copias automáticas</button>
     <p class="small muted">Con la jornada abierta, la app guarda tu posición cada 40 metros o cada 5 minutos <b>mientras está abierta en pantalla</b>. Si la cierras o apagas la pantalla, se pausa; los pedidos, «No compró» y cobros igual guardan dónde se hicieron. El historial se guarda ${TRZ_DIAS} días en este teléfono.</p></section>`;
 }
+const dirCli = c => [c.dir, c.comuna].filter(Boolean).join(', ');
 async function trzPintarMapa(){
   const el = document.getElementById('trz-mapa'); if (!el) return;
   const d = trzDia || hoy(), vid = esAdmin() ? (trzVend || trzYo()) : trzYo(), L = trzDatos(d, vid);
@@ -4345,7 +4347,7 @@ async function trzPintarMapa(){
     const hh = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     L.forEach((p,i)=>{ if (!p[4] && i!==0 && i!==L.length-1) return; const c = p[5] && cli(p[5]); const col = TRZ_TIPO[p[4]][1];
       window.L.circleMarker([p[1],p[2]], {radius:p[4]?8:6, color:'#fff', weight:2, fillColor:i===0&&!p[4]?'#0F172A':col, fillOpacity:1}).addTo(map)
-        .bindPopup('<b>'+hh(p[0])+'</b> · '+(i===0&&!p[4]?'Inicio':i===L.length-1&&!p[4]?'Último punto':TRZ_TIPO[p[4]][0])+(c?'<br>'+esc(c.nombre):'')); });
+        .bindPopup('<b>'+hh(p[0])+'</b> · '+(i===0&&!p[4]?'Inicio':i===L.length-1&&!p[4]?'Último punto':TRZ_TIPO[p[4]][0])+(c?'<br><b>'+esc(c.nombre)+'</b><br><span style="color:#6b6a64">📍 '+esc(dirCli(c)||'Sin dirección en la ficha')+'</span>':''), {maxWidth:260}); });
     map.fitBounds(window.L.latLngBounds(ll).pad(0.15), {maxZoom:16});
   } catch(e){ el.innerHTML = '<p class="small muted" style="padding:16px">No se pudo cargar el mapa (sin internet). El detalle del día está abajo.</p>'; }
 }
