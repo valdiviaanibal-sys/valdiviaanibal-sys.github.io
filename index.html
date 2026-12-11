@@ -1275,6 +1275,47 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 .cv-wrap:not(.big) .cv-meta{top:-4px;bottom:-4px;width:2px}.cv-wrap:not(.big) .cv-meta i{display:none}
 .cv-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:14px}
 .cv-pill b{font-weight:700}.cv-chev{font-size:22px;color:var(--muted);line-height:1}
+/* 2.106: coberturas por producto foco (paleta verde petróleo) */
+.cbf{--fc-d:#0F3D3E;--fc-p:#1A8C7E;--fc-s:#E3A33B;--fc-a:#B83A4B;--fc-ok:color-mix(in srgb,#1A8C7E 20%,var(--surface));--fc-pace:color-mix(in srgb,#E3A33B 22%,var(--surface));--fc-risk:color-mix(in srgb,#B83A4B 16%,var(--surface))}
+.cbf-head{background:var(--fc-d);color:#fff;border-radius:var(--r);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cbf-head h1{margin:0;font-size:20px;color:#fff}.cbf-head p{margin:2px 0 0;font-size:13px;opacity:.85}
+.cbf-head .seg button,.cbf-head .btn{white-space:nowrap}
+.cbf-mes{display:flex;align-items:center;gap:6px}.cbf-mes b{min-width:120px;text-align:center}
+.cbf-mes button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.cbf-top{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:14px;align-items:stretch}
+.cbf-dona{background:var(--surface-2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.cbf-dona svg{width:150px;height:150px}.cbf-dona small{color:var(--muted)}
+.cbf-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cbf-kpi{border-radius:12px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column}
+.cbf-kpi span{color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:6px 10px;text-transform:uppercase}
+.cbf-kpi b{font-size:24px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.cbf-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cbf-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.cbf-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.cbf-tab{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.cbf-tab th{background:var(--fc-p);color:#fff;font-weight:600;padding:8px;min-width:92px;text-align:center;line-height:1.2}
+.cbf-tab th.fx{background:var(--fc-d)}
+.cbf-tab td{padding:8px;text-align:center;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cbf-tab .fx{position:sticky;left:0;z-index:1;min-width:84px;text-align:left}
+.cbf-tab td.fx{background:var(--surface-2);font-weight:700;color:var(--fg)}.cbf-tab td.fx small{display:block;font-weight:400;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.cbf-tab th.fx{z-index:2}
+.cbf-ok{background:var(--fc-ok);color:var(--fc-p);font-weight:700}
+.cbf-pace{background:var(--fc-pace);color:color-mix(in srgb,#E3A33B 70%,var(--fg))}
+.cbf-risk{background:var(--fc-risk);color:var(--fc-a)}
+.cbf-na{color:var(--muted)}
+.cbf-bar{display:flex;align-items:center;gap:8px}.cbf-bar>div{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:56px}
+.cbf-bar>div>i{display:block;height:100%;background:var(--fc-p);border-radius:4px}.cbf-bar b{min-width:36px;text-align:right;font-size:12px}
+.cbf-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cbf-card{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.cbf-card .r{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.cbf-card .r b{color:var(--fg);font-size:13px}
+.cbf-cfg .cbf-f{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cbf-cfg .cbf-metas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.cbf-cfg .cbf-metas label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.cbf-cfg .cbf-metas input{text-align:right}
+.cbf-fila{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}.cbf-fila>.btn{flex:none;width:auto}.cbf-fila>.input{flex:1;min-width:0}
+.cbf-cfg label.cbf-l{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.cbf-mini{display:flex;align-items:center;gap:14px}.cbf-mini svg{width:84px;height:84px;flex:none}
+@media (max-width:640px){.cbf-top{grid-template-columns:1fr}.cbf-kpis{grid-template-columns:repeat(2,1fr)}.cbf-kpi b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -1300,7 +1341,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.105.0';
+const VERSION = '2.106.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -7182,6 +7223,7 @@ function vDashboard(){
   </section>
   <div class="dgrid">${esAdmin() && dashVend==='todos' ? cardBonoRutas() : cardBono(esAdmin()?dashVend:DB.actual, {wide:true, nombre:esAdmin()})}</div>
   <div class="dgrid">${cardCobertura()}</div>
+  ${cardFocos() ? `<div class="dgrid">${cardFocos()}</div>` : ''}
   <div class="dgrid">
     <section class="card dg-wide"><div class="row between"><h2>Ventas</h2><span class="muted small tnum">Total ${clp(M.v)}</span></div>${graficoVentas(R, ps)}</section>
     <section class="card"><h2>Ventas por forma de pago</h2>${donaPagos(ps)}</section>
@@ -7245,6 +7287,7 @@ function vMas(){
       ['cobranza','Cobranza', cart.length ? plural(cart.length,'cliente')+' · '+clp(cart.reduce((a,r)=>a+r.total,0)) : 'Sin deudas pendientes', 'cobranza','#16A34A', venc?'Vencido '+clp(venc):''],
       ['documentos','Documentos emitidos', 'Buscar, reimprimir y reenviar', 'doc','#0891B2', ''],
       ['perdidas','Venta perdida', (()=>{ const t = resumenPerdidas(perdidasDe(DB.actual, desdeDias(7))).reduce((a,r)=>a+r.monto,0); return t ? 'Últimos 7 días: '+clp(t) : 'Lo que pidieron y no tenías'; })(), 'stock','#E11D48', ''],
+      ['coberturas','Coberturas por producto foco', (()=>{ const X = fcCalc(mesClave(new Date())); return X.total ? X.ok+' de '+X.total+' focos cumplidos · cobertura '+fcPct(X.cob) : 'Clientes por ruta y producto foco'; })(), 'check','#0F3D3E', ''],
       ['competencia','Exhibición y competencia', plural((DB.auditorias||[]).filter(x=>x.dia>=desdeDias(30)).length,'revisión','revisiones')+' en 30 días', 'catalogo','#9333EA', ''],
     ]],
     ['Stock y caja', [
@@ -7705,7 +7748,100 @@ function vAyuda(){
 document.addEventListener('input', e=>{ if (e.target.id==='pd-q-cli'){ filtrarClientesPedido(e.target.value); return; } if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
 function abrirAyuda(k){ ayQ = ''; ayAbrir = k || ''; irA('ayuda'); setTimeout(()=>{ const d = k && document.getElementById('ay-'+k); if (d){ d.open = true; d.scrollIntoView({block:'start'}); } }, 30); }
 
-const RENDER = {panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
+/* 2.106: Coberturas por producto foco.
+   Cada foco tiene un nombre, un texto de búsqueda y una meta de clientes por ruta.
+   Logrados = clientes distintos de la ruta con una venta del mes que incluye un producto del foco. */
+let fcMes = '', fcEdit = false;
+const fcMesAct = () => fcMes || (fcMes = mesClave(new Date()));
+const fcFocos = () => (DB.focos ||= []);
+/* "tic tac, mentos rollo": cada parte separada por coma es una alternativa; todas sus palabras deben estar en el nombre del producto */
+function fcCoincide(f, desc){
+  const d = norm(desc); if (!d) return false;
+  return String(f.q||f.nombre||'').split(/[,;]/).map(a=>a.trim().split(/\s+/).map(norm).filter(Boolean)).filter(a=>a.length).some(a=>a.every(w=>d.includes(w)));
+}
+const fcProdsDe = f => DB.productos.filter(p=>fcCoincide(f, p.desc));
+function fcRutas(){
+  const s = new Set(DB.vendedores.filter(v=>v.activo!==false && v.ruta && v.rol!=='admin').map(v=>v.ruta));
+  fcFocos().forEach(f=>Object.keys(f.metas||{}).forEach(r=>{ if (Number(f.metas[r])>0) s.add(r); }));
+  return [...s].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+}
+function fcCalc(k){
+  const focos = fcFocos(), u = yo(), rutaProp = esAdmin() ? null : (u?.ruta||null);
+  const rutas = fcRutas().filter(r=>!rutaProp || r===rutaProp);
+  const ped = DB.pedidos.filter(p=>vigente(p) && !p.anterior && mesClave(p.fecha)===k);
+  const logr = {}; /* foco -> ruta -> Set(clientes) */
+  const dias = new Set();
+  ped.forEach(p=>{
+    const c = cli(p.clienteId), r = c?.ruta; if (!r || !rutas.includes(r)) return;
+    dias.add(new Date(p.fecha).toDateString());
+    focos.forEach(f=>{ if ((p.items||[]).some(l=>fcCoincide(f, l.desc || prod(l.sku)?.desc))) ((logr[f.id] ||= {})[r] ||= new Set()).add(c.id); });
+  });
+  const [y,m] = k.split('-').map(Number), nDias = new Date(y,m,0).getDate();
+  const salMes = Number((DB.focoSalidas||{})[k])||0, salHechas = dias.size;
+  const esHoy = k===mesClave(new Date()), dHoy = esHoy ? new Date().getDate() : (k < mesClave(new Date()) ? nDias : 0);
+  const ritmo = salMes ? Math.min(1, salHechas/salMes) : dHoy/nDias;
+  let total=0, ok=0, bajo=0, sL=0, sM=0;
+  const porF = {};
+  const filas = rutas.map(r=>{
+    let fOk=0, rl=0, rm=0;
+    const celdas = focos.map(f=>{
+      const meta = Number(f.metas?.[r])||0, l = logr[f.id]?.[r]?.size||0;
+      const P = (porF[f.id] ||= {l:0,m:0,ok:0,n:0});
+      if (!meta) return {t:'—', c:'cbf-na'};
+      const x = l/meta, c = x>=1 ? 'cbf-ok' : x>=ritmo ? 'cbf-pace' : 'cbf-risk';
+      total++; P.n++; if (x>=1){ ok++; fOk++; P.ok++; } if (c==='cbf-risk') bajo++;
+      sL += Math.min(l,meta); sM += meta; rl += Math.min(l,meta); rm += meta; P.l += l; P.m += meta;
+      return {t:l+' / '+meta, c};
+    });
+    const v = DB.vendedores.find(v=>v.ruta===r && v.activo!==false && v.rol!=='admin');
+    return {r, v, celdas, fOk, cob: rm ? rl/rm : 0};
+  });
+  return {focos, rutas, filas, porF, total, ok, bajo, cob: sM ? sL/sM : 0, ritmo, salMes, salHechas, nDias, dHoy};
+}
+function fcDona(fr, txt, sub, size=150){
+  const R = 60, C = 2*Math.PI*R;
+  return `<svg viewBox="0 0 160 160" role="img" aria-label="${esc(txt)} ${esc(sub||'')}" style="width:${size}px;height:${size}px"><circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--line)" stroke-width="22"/>
+    <circle cx="80" cy="80" r="${R}" fill="none" stroke="#1A8C7E" stroke-width="22" stroke-dasharray="${(Math.min(1,fr)*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>
+    <text x="80" y="${sub?82:90}" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor">${esc(txt)}</text>${sub?`<text x="80" y="104" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(sub)}</text>`:''}</svg>`;
+}
+const fcPct = x => Math.round(x*100)+'%';
+const fcBarra = x => `<div class="cbf-bar"><div><i style="width:${Math.min(100,Math.round(x*100))}%"></i></div><b>${fcPct(x)}</b></div>`;
+function cardFocos(){
+  if (!fcFocos().length && !esAdmin()) return '';
+  const k = mesClave(new Date()), X = fcCalc(k);
+  return `<section class="card cbf"><div class="row between"><h2>Coberturas por producto foco</h2><a class="link" href="#coberturas">Ver detalle →</a></div>
+    ${X.total ? `<div class="cbf-mini">${fcDona(X.total?X.ok/X.total:0, fcPct(X.total?X.ok/X.total:0), '', 84)}<div class="small"><b>${X.ok} de ${X.total}</b> focos cumplidos<br><span class="muted">Cobertura ${fcPct(X.cob)} · ${X.bajo} bajo el ritmo del mes</span></div></div>`
+      : `<p class="small muted" style="margin:0">Aún no hay productos foco con metas. <a class="link" href="#coberturas">Configurarlos</a></p>`}
+  </section>`;
+}
+function vCoberturas(){
+  const k = fcMesAct(), X = fcCalc(k), adm = esAdmin();
+  const fr = X.total ? X.ok/X.total : 0;
+  const kpi = (t, v, col) => `<div class="cbf-kpi"><span style="background:${col}">${t}</span><b style="color:${col}">${v}</b></div>`;
+  const sal = X.salMes ? `${X.salHechas} de ${X.salMes} salidas (${fcPct(X.ritmo)} del mes)` : `${plural(X.salHechas,'día','días')} con ventas · ritmo ${fcPct(X.ritmo)} del mes`;
+  const tabla = X.focos.length && X.rutas.length ? `<div class="cbf-leg"><span><i style="background:var(--fc-ok);border:1px solid var(--fc-p)"></i>Cumplido</span><span><i style="background:var(--fc-pace);border:1px solid var(--fc-s)"></i>Va al ritmo del mes</span><span><i style="background:var(--fc-risk);border:1px solid var(--fc-a)"></i>Bajo el ritmo</span><span>Celda = clientes logrados / meta</span></div>
+    <div class="cbf-scroll"><table class="cbf-tab"><thead><tr><th class="fx">Ruta</th>${X.focos.map(f=>`<th>${esc(f.nombre||'Sin nombre')}</th>`).join('')}<th>Focos cumplidos</th><th>Cobertura ruta</th></tr></thead>
+    <tbody>${X.filas.map(F=>`<tr><td class="fx">${esc(F.r)}${F.v?`<small>${esc(F.v.nombre)}</small>`:''}</td>${F.celdas.map(c=>`<td class="${c.c}">${c.t}</td>`).join('')}<td class="${F.fOk?'cbf-ok':''}">${F.fOk}</td><td>${fcBarra(F.cob)}</td></tr>`).join('')}</tbody></table></div>
+    <h2 style="margin:4px 0 0">Resumen por producto foco</h2>
+    <div class="cbf-sum">${X.focos.map(f=>{ const P = X.porF[f.id]||{l:0,m:0,ok:0,n:0}; return `<div class="cbf-card"><div class="r"><b>${esc(f.nombre||'Sin nombre')}</b><span>${P.ok}/${P.n} rutas</span></div>${fcBarra(P.m?P.l/P.m:0)}<div class="r"><span>${plural(P.l,'cliente')}</span><span>meta ${P.m}</span></div></div>`; }).join('')}</div>`
+    : `<div class="empty"><h3>Sin productos foco</h3><p>${adm?'Agrega los productos foco del mes y la meta de clientes de cada ruta.':'El administrador todavía no carga los productos foco del mes.'}</p>${adm?'<button class="btn primary" type="button" data-a="fc-edit">Configurar productos foco</button>':''}</div>`;
+  const cfg = adm && fcEdit ? `<section class="card cbf cbf-cfg"><div class="cbf-fila" style="justify-content:space-between"><h2 style="margin:0">Productos foco y metas</h2><button class="btn primary sm" type="button" data-a="fc-edit">Listo</button></div>
+    <div class="row" style="align-items:center;gap:8px"><label class="small" for="fc-salidas">Salidas del mes (${esc(cobMesTxt(k))})</label><input class="input num" id="fc-salidas" inputmode="numeric" value="${X.salMes||''}" placeholder="${X.nDias}" style="max-width:90px;text-align:right"><span class="xs muted">Vacío: se usa el avance de días del mes.</span></div>
+    ${X.focos.map(f=>{ const ps = fcProdsDe(f); return `<div class="cbf-f">
+      <div class="cbf-fila"><input class="input" data-fcnom="${esc(f.id)}" value="${esc(f.nombre||'')}" placeholder="Nombre del foco, ej: Tic Tac 16 g" aria-label="Nombre del foco"><button class="btn sm" type="button" data-a="fc-del" data-id="${esc(f.id)}" aria-label="Quitar ${esc(f.nombre||'foco')}">Quitar</button></div>
+      <label class="cbf-l">Productos que cuentan (palabras del nombre; separa alternativas con coma)<input class="input" data-fcq="${esc(f.id)}" value="${esc(f.q||'')}" placeholder="Ej: tic tac 16, mentos rollo"></label>
+      <span class="xs muted">${ps.length ? 'Cuenta '+plural(ps.length,'producto')+': '+esc(ps.slice(0,6).map(p=>p.desc).join(' · '))+(ps.length>6?' …':'') : 'Ningún producto del catálogo coincide todavía. Separa alternativas con coma.'}</span>
+      <div class="cbf-metas">${fcRutas().map(r=>`<label>Meta ${esc(r)}<input class="input num" inputmode="numeric" data-fcmeta="${esc(f.id)}|${esc(r)}" value="${Number(f.metas?.[r])||''}"></label>`).join('') || '<span class="xs muted">Crea vendedores con ruta para poner metas.</span>'}</div>
+    </div>`; }).join('')}
+    <button class="btn" type="button" data-a="fc-add">+ Agregar producto foco</button></section>` : '';
+  return `<div class="cbf cbf-head"><div><h1>Coberturas</h1><p>Avance al ${esc(new Date().toLocaleDateString('es-CL'))} · ${esc(sal)}</p></div>
+      <div class="row" style="gap:8px;align-items:center"><div class="cbf-mes"><button type="button" data-a="fc-mes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(cobMesTxt(k).replace(/^./,c=>c.toUpperCase()))}</b><button type="button" data-a="fc-mes" data-d="1" aria-label="Mes siguiente">›</button></div>${adm && !fcEdit && X.focos.length?'<button class="btn sm" type="button" data-a="fc-edit">Editar focos</button>':''}</div></div>
+    ${cfg}
+    ${X.total ? `<section class="card cbf"><div class="cbf-top"><div class="cbf-dona">${fcDona(fr, fcPct(fr), X.ok+' de '+X.total+' focos')}<small>Focos cumplidos</small></div>
+      <div class="cbf-kpis">${kpi('Avance del mes', fcPct(X.ritmo), '#0F3D3E')}${kpi('Cobertura global', fcPct(X.cob), '#1A8C7E')}${kpi('Focos totales', X.total, '#0F3D3E')}${kpi('Cumplidos', X.ok, '#1A8C7E')}${kpi('Pendientes', X.total-X.ok, '#E3A33B')}${kpi('Bajo el ritmo', X.bajo, '#B83A4B')}</div></div></section>` : ''}
+    <section class="card cbf">${tabla}</section>`;
+}
+const RENDER = {coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
 function render(){
@@ -7797,6 +7933,10 @@ document.addEventListener('click', async e=>{
         (DB.conteos ||= []).push({id:cid, fecha:new Date().toISOString(), vendedorId:DB.actual, lineas:lin}); conteoVals = {}; conteoQ = ''; guardar(); render(); toast('Conteo guardado.'); }, 'Aplicar');
       break; }
     case 'dash-per': dashPer = el.dataset.k; dashPt = null; render(); break;
+    case 'fc-mes': fcMes = cobMesMover(fcMesAct(), Number(el.dataset.d)||0); render(); break;
+    case 'fc-edit': if (esAdmin()){ fcEdit = !fcEdit; if (fcEdit && !fcFocos().length) fcFocos().push({id:uid(), nombre:'', q:'', metas:{}}); guardar(); render(); } break;
+    case 'fc-add': if (esAdmin()){ fcFocos().push({id:uid(), nombre:'', q:'', metas:{}}); guardar(); render(); } break;
+    case 'fc-del': if (esAdmin()){ DB.focos = fcFocos().filter(f=>f.id!==id); guardar(); render(); toast('Producto foco quitado.'); } break;
     case 'dash-pt': dashPt = Number(el.dataset.i); render(); break;
     case 'dash-demo': { const n = cargarHistorialDemo(); guardar(); render(); toast('Historial de ejemplo cargado: '+plural(n,'venta')+'.'); break; }
     case 'doc-ver': docSel = id; docVolver = vistaActual(); docAbrir = true; irA('documentos'); window.scrollTo(0,0); break;
@@ -8413,6 +8553,9 @@ document.addEventListener('change', e=>{
     if (av){ const s = stkVenta(p.sku); const max = Math.max(it.cant, Math.floor(Math.max(0,s.fisico)/unidadesItem(1,it.modo,p.disp))); toast(av+(max>it.cant?' Se ajustó a '+max+'.':'')); n = max; }
     it.cant = n; { const row = t.closest('.prod'); try { if (row && row.parentNode) row.outerHTML = filaProd(p); else render(); } catch(_){ render(); } } refrescarCarro(); return;
   }
+  if (esAdmin() && e.target.id==='fc-salidas'){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))||0); (DB.focoSalidas ||= {})[fcMesAct()] = v>0 ? Math.min(v,31) : 0; guardar(); render(); return; }
+  if (esAdmin() && e.target.dataset && (e.target.dataset.fcnom || e.target.dataset.fcq)){ const f = fcFocos().find(x=>x.id===(e.target.dataset.fcnom||e.target.dataset.fcq)); if (f){ f[e.target.dataset.fcnom?'nombre':'q'] = String(e.target.value).trim().slice(0,80); guardar(); render(); } return; }
+  if (esAdmin() && e.target.dataset && e.target.dataset.fcmeta){ const [fid, r] = e.target.dataset.fcmeta.split('|'), f = fcFocos().find(x=>x.id===fid); if (f){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))||0); (f.metas ||= {})[r] = v; guardar(); render(); } return; }
   if (e.target.id==='meta-cob'){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))); if (v>=1 && v<=100){ DB.metaCobPct = v; guardar(); render(); } else toast('Escribe un porcentaje entre 1 y 100.'); return; }
   if (e.target.id==='tr-ajuste'){ trSt.ajuste = e.target.checked; render(); }
   if (e.target.id==='tr-directo'){ trSt.directo = e.target.checked; render(); }
