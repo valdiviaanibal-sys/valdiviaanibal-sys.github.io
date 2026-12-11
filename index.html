@@ -960,6 +960,33 @@ html,body{overflow-x:clip}
 .cv-cap i{width:10px;height:10px;border-radius:3px;background:var(--k);opacity:.35}
 .cv-cap[aria-pressed="true"]{border-color:#2563EB;background:color-mix(in srgb,#2563EB 12%,transparent)}.cv-cap[aria-pressed="true"] i{opacity:1}
 .cv-cap:disabled{opacity:.4}
+
+/* 2.104: pedidos de abastecimiento recientes */
+.abr-card{display:grid;gap:12px}
+.abr{border:1px solid var(--line);border-left:4px solid var(--ec);border-radius:14px;overflow:hidden}
+.abr>summary{list-style:none;cursor:pointer;display:grid;gap:8px;padding:12px}
+.abr>summary::-webkit-details-marker{display:none}
+.abr>summary::after,.abr>summary::before{display:none!important;content:none!important}
+.abr-s1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.abr-f{font-size:16px;text-transform:capitalize}
+.abr-s2{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.abr-av{display:flex;padding-left:8px}
+.abr-ph{width:34px;height:34px;margin-left:-8px;border-radius:17px;border:2px solid var(--card,var(--bg));background:var(--surface-2,#eee);overflow:hidden;display:grid;place-items:center;flex:none}
+.abr-ph img,.abr-ph>*{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+.abr-mas{font-size:.7rem;font-weight:800;color:var(--muted)}
+.abr-k{display:grid;line-height:1.15}.abr-k b{font-size:.95rem}.abr-k small{font-size:.68rem;color:var(--muted)}
+.abr-rb{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.abr-rb.big{height:8px}.abr-rb i{display:block;height:100%;border-radius:3px}
+.abr-ver{justify-self:start;font-weight:700;color:#2563EB}
+.abr-ver span{display:inline-block;transition:transform .2s}
+.abr[open] .abr-ver span{transform:rotate(90deg)}
+.abr-c{display:grid;gap:10px;padding:0 12px 12px;border-top:1px dashed var(--line);padding-top:12px}
+.abr-cb{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}.abr-cb i{display:block;height:100%}
+.abr-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.abr-it{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.abr-in{flex:1;min-width:0;display:grid;gap:3px}.abr-in>b{font-size:.9rem;line-height:1.2}
+.abr-q{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.abr-cant{font-weight:800;font-size:1rem;color:#2563EB}
+.abr-tot{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 0;border-top:1px solid var(--line);font-size:.9rem}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1252,7 +1279,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.103.0';
+const VERSION = '2.104.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5823,10 +5850,50 @@ function vAbast(){
       <div class="stepper"><button type="button" data-a="ab-menos" data-sku="${esc(l.sku)}" aria-label="Quitar uno de ${esc(l.desc)}">−</button><input class="qty" type="number" inputmode="numeric" min="0" step="1" data-abqty="${esc(l.sku)}" value="${l.cant}" aria-label="Cantidad de ${esc(l.desc)} en ${l.modo==='unidad'?'unidades':'displays'}"><button type="button" class="plus" data-a="ab-mas" data-sku="${esc(l.sku)}" aria-label="Agregar uno de ${esc(l.desc)}">+</button></div><button class="btn sm danger" type="button" data-a="ab-quitar" data-sku="${esc(l.sku)}">Quitar</button></div></div>`).join('')}</div>
     <button class="btn primary block" type="button" data-a="ab-enviar">Enviar pedido a la central</button>`:'<p class="small muted">Busca productos y agrégalos. Las cantidades van en displays o cajas (papas y encurtidos van por caja).</p>'}
   </section>
-  <section class="card"><h2>Pedidos recientes</h2>
-    ${recientes.length?`<div class="table-wrap"><table><thead><tr><th>Fecha</th><th class="r">Productos</th><th class="r">Displays</th><th>Estado</th><th></th></tr></thead><tbody>
-    ${recientes.map(a=>`<tr><td style="text-transform:capitalize">${fechaCorta(a.envio)}<div class="xs muted">${hora(a.envio)}</div></td><td class="r num">${a.lineas.length}</td><td class="r num">${resumenAb(a.lineas)}</td><td>${estadoAbast(a)}${a.icbNro?`<div class="xs muted">ICB N° ${esc(a.icbNro)}</div>`:''}</td><td class="r"><button class="btn sm ${a.estado==='enviado'?'':'ghost'}" type="button" data-a="ab-ver" data-id="${esc(a.id)}">${a.estado==='enviado'?'Confirmar recepción':'Ver'}</button></td></tr>`).join('')}
-    </tbody></table></div>`:'<div class="empty"><p>Sin pedidos enviados todavía.</p></div>'}
+  ${cardAbRecientes(recientes)}`;
+}
+/* 2.104: pedidos de abastecimiento recientes con detalle de productos, fotos, valores y recepción */
+let abRF = 'todos';
+let abCap = (()=>{ try{ return Object.assign({fotos:true, valor:true, cat:false}, JSON.parse(localStorage.getItem(KEY+'_abcap')||'{}')); }catch(e){ return {fotos:true, valor:true, cat:false}; } })();
+const AB_EST = {enviado:{t:'En tránsito', c:'#EF9F27'}, recibido:{t:'Recibido', c:'#12a150'}, parcial:{t:'Recibido con faltantes', c:'#D92D20'}, anulado:{t:'Anulado', c:'#9a988f'}};
+function abInfo(a){
+  const L = a.lineas.map(l=>{ const p = prod(l.sku), u = abU(l), rec = a.estado==='recibido' ? (a.recibido?.[l.sku] ?? l.cant) : null;
+    return {...l, p, u, uds:l.cant*u, rec, recU: rec===null?null:rec*u, valor: l.cant*u*(p?.precio||0), cat: p?catDe(p):SIN_CAT}; });
+  const falt = L.filter(l=>l.rec!==null && l.rec<l.cant);
+  const k = a.estado==='recibido' ? (falt.length?'parcial':'recibido') : a.estado==='enviado' ? 'enviado' : (a.estado||'enviado');
+  return {L, k, falt, uds:L.reduce((t,l)=>t+l.uds,0), recU:L.reduce((t,l)=>t+(l.recU??0),0), valor:L.reduce((t,l)=>t+l.valor,0), est:AB_EST[k]||AB_EST.enviado};
+}
+function cardAbRecientes(recientes){
+  if (!recientes.length) return '<section class="card"><h2>Pedidos recientes</h2><div class="empty"><p>Sin pedidos enviados todavía.</p></div></section>';
+  const I = recientes.map(a=>({a, ...abInfo(a)}));
+  const tr = I.filter(x=>x.k==='enviado'), fa = I.filter(x=>x.k==='parcial');
+  const F = {todos:['Todos',()=>true], transito:['En tránsito',x=>x.k==='enviado'], recibidos:['Recibidos',x=>x.k==='recibido'], faltantes:['Con faltantes',x=>x.k==='parcial']};
+  const vis = I.filter(F[abRF]?.[1]||F.todos[1]);
+  const cap = (k,t,col) => `<button type="button" class="cv-cap" data-a="abr-cap" data-k="${k}" aria-pressed="${!!abCap[k]}"><i style="--k:${col}"></i>${t}</button>`;
+  const avatars = L => { const f = L.slice(0,5); return `<span class="abr-av">${f.map(l=>`<span class="abr-ph">${fotoHtml(l.sku,30)}</span>`).join('')}${L.length>5?`<span class="abr-ph abr-mas">+${L.length-5}</span>`:''}</span>`; };
+  const cats = L => { const g = {}; L.forEach(l=>{ g[l.cat] = (g[l.cat]||0) + l.uds; }); const tot = L.reduce((t,l)=>t+l.uds,0)||1, pal = ['#2563EB','#0F9F78','#D85A30','#7C3AED','#EF9F27','#0891B2','#DB2777','#65A30D'];
+    const e = Object.entries(g).sort((a,b)=>b[1]-a[1]); return `<div class="abr-cb">${e.map(([c,n],i)=>`<i style="width:${(n/tot*100).toFixed(1)}%;background:${pal[i%pal.length]}" title="${esc(c)} ${n} un"></i>`).join('')}</div><div class="uv-ley">${e.slice(0,6).map(([c,n],i)=>`<span style="--k:${pal[i%pal.length]}">${esc(c)} <b class="tnum">${n.toLocaleString('es-CL')} un</b></span>`).join('')}</div>`; };
+  const fila = (x, l) => { const pct = l.rec===null ? null : Math.round(Math.min(l.rec,l.cant)/l.cant*100), c = pct===null?'#EF9F27':pct>=100?'#12a150':pct>0?'#EF9F27':'#D92D20';
+    const cantTx = (l.modo||'display')==='unidad' ? plural(l.cant,'unidad','unidades') : l.cant+' '+(l.p?envAb(envDe(l.p),l.cant):'disp');
+    return `<li class="abr-it">${abCap.fotos?fotoHtml(l.sku,48):''}<div class="abr-in"><b>${esc(l.desc)}</b><span class="xs muted">SKU ${esc(l.sku)}${abCap.cat?' · '+esc(l.cat):''}</span>
+      <div class="abr-q"><span class="abr-cant tnum">${cantTx}</span><span class="xs muted tnum">${l.uds.toLocaleString('es-CL')} un${abCap.valor&&l.valor?' · '+clp(l.valor):''}</span></div>
+      ${pct!==null?`<div class="abr-rb"><i style="width:${Math.max(pct,3)}%;background:${c}"></i></div><span class="xs" style="color:${c};font-weight:700">${pct>=100?'✓ Llegó completo':'Llegaron '+l.rec+' de '+l.cant+(pct===0?' · no llegó':'')}</span>`:'<span class="xs" style="color:#B26A00;font-weight:700">● En camino</span>'}</div></li>`; };
+  const card = x => { const a = x.a, recPct = x.k==='enviado' ? null : Math.round(x.recU/(x.uds||1)*100);
+    return `<details class="abr" data-pl="abr-${esc(a.id)}" ${plegAbierto('abr-'+a.id)?'open':''} style="--ec:${x.est.c}">
+      <summary><div class="abr-s1"><div style="min-width:0"><b class="abr-f">${esc(fechaCorta(a.envio))}</b><span class="xs muted"> · ${hora(a.envio)}${a.guia?' · Guía '+esc(a.guia.folio||''):''}${a.icbNro?' · ICB '+esc(a.icbNro):''}</span></div><span class="uv-pl"><i></i>${x.est.t}</span></div>
+        <div class="abr-s2">${abCap.fotos?avatars(x.L):''}<span class="abr-k"><b class="tnum">${x.L.length}</b><small>productos</small></span><span class="abr-k"><b class="tnum">${resumenAb(a.lineas)}</b><small>${x.uds.toLocaleString('es-CL')} un</small></span>${abCap.valor&&x.valor?`<span class="abr-k"><b class="tnum">${clp(x.valor)}</b><small>valor neto</small></span>`:''}</div>
+        ${recPct!==null?`<div class="abr-rb big"><i style="width:${Math.min(100,recPct)}%;background:${x.est.c}"></i></div><span class="xs muted">${x.falt.length?'Faltaron '+plural(x.falt.length,'producto')+' · llegó el '+recPct+'% de las unidades':'Llegó todo · '+x.recU.toLocaleString('es-CL')+' un'}</span>`:''}
+        <span class="abr-ver xs">Ver productos <span aria-hidden="true">›</span></span></summary>
+      <div class="abr-c">${abCap.cat?cats(x.L):''}
+        <ul class="abr-l">${(x.k==='parcial'?[...x.L].sort((p,q)=>(p.rec/p.cant)-(q.rec/q.cant)):x.L).map(l=>fila(x,l)).join('')}</ul>
+        <div class="abr-tot"><span>Total</span><b class="tnum">${x.uds.toLocaleString('es-CL')} un${abCap.valor&&x.valor?' · '+clp(x.valor):''}</b></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">${a.estado==='enviado'?`<button class="btn primary" type="button" data-a="ab-ver" data-id="${esc(a.id)}" style="flex:1 1 160px">Confirmar recepción</button>`:''}<button class="btn" type="button" data-a="ab-ver" data-id="${esc(a.id)}" style="flex:1 1 120px">Abrir pedido</button><button class="btn ghost" type="button" data-a="ab-copiar" data-id="${esc(a.id)}">Copiar lista</button></div>
+      </div></details>`; };
+  return `<section class="card abr-card"><div class="row between"><h2>Pedidos recientes</h2><span class="xs muted">${plural(I.length,'pedido')}</span></div>
+    <div class="sc-kpi"><div><span class="xs muted">En tránsito</span><b class="tnum" style="color:${tr.length?'#B26A00':'inherit'}">${tr.reduce((t,x)=>t+x.uds,0).toLocaleString('es-CL')} un</b><span class="xs muted">${plural(tr.length,'pedido')}</span></div><div><span class="xs muted">Valor en camino</span><b class="tnum">${clp(tr.reduce((t,x)=>t+x.valor,0))}</b><span class="xs muted">neto</span></div><div><span class="xs muted">Con faltantes</span><b class="tnum" style="color:${fa.length?'#D92D20':'inherit'}">${fa.length}</b><span class="xs muted">${plural(fa.reduce((t,x)=>t+x.falt.length,0),'producto')}</span></div></div>
+    <div class="sc-tabs" role="tablist">${Object.entries(F).map(([k,[t,f]])=>{ const n = I.filter(f).length; return `<button type="button" role="tab" aria-selected="${k===abRF}" class="${k===abRF?'on':''}" data-a="abr-f" data-k="${k}" ${n||k==='todos'?'':'disabled'}>${t}${k!=='todos'&&n?' <span>'+n+'</span>':''}</button>`; }).join('')}</div>
+    <div class="cv-capas"><span class="xs muted">Capas</span>${cap('fotos','Fotos','#2563EB')}${cap('valor','Valores','#0F9F78')}${cap('cat','Categorías','#7C3AED')}</div>
+    ${vis.length?vis.map(card).join(''):'<p class="small muted">Nada en este filtro.</p>'}
   </section>`;
 }
 function resultadosAbast(){
@@ -8090,6 +8157,8 @@ document.addEventListener('click', async e=>{
     case 'stk-aj': stkAjuste = el.dataset.sku || null; render(); if (stkAjuste) setTimeout(()=>$('#aj-'+CSS.escape(stkAjuste))?.select(),30); break;
     case 'stk-aj-ok': { if (!esAdmin()) break; const sku = el.dataset.sku, n = parseEntero($('#aj-'+CSS.escape(sku)).value); if (n==null || n<0){ toast('Escribe el conteo en unidades (0 o más).'); break; }
       const s = stk(DB.actual, sku), d = n - s.fisico; if (d) movStock(DB.actual, sku, 'ajuste', d, 0, '', 'conteo '+n+' un'); stkAjuste = null; guardar(); render(); toast(d ? 'Conteo guardado: '+(d>0?'+':'')+d+' un.' : 'Sin cambios.'); break; }
+    case 'abr-f': abRF = el.dataset.k; render(); break;
+    case 'abr-cap': abCap[el.dataset.k] = !abCap[el.dataset.k]; try{ localStorage.setItem(KEY+'_abcap', JSON.stringify(abCap)); }catch(e){} render(); break;
     case 'ab-ver': abSel=id; abRecepcion=false; render(); window.scrollTo(0,0); break;
     case 'ab-volver': abSel=null; render(); break;
     case 'ab-recibir': abRecepcion=true; render(); break;
