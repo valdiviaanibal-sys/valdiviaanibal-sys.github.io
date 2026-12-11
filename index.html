@@ -1341,7 +1341,7 @@ details.card>summary{cursor:pointer;list-style:none} details.card>summary::-webk
 <script>
 (function(){
 'use strict';
-const VERSION = '2.106.0';
+const VERSION = '2.106.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -7761,7 +7761,9 @@ function fcCoincide(f, desc){
 }
 const fcProdsDe = f => DB.productos.filter(p=>fcCoincide(f, p.desc));
 function fcRutas(){
-  const s = new Set(DB.vendedores.filter(v=>v.activo!==false && v.ruta && v.rol!=='admin').map(v=>v.ruta));
+  /* 2.106.1: incluye la ruta del administrador (si tiene) y toda ruta con clientes */
+  const s = new Set(DB.vendedores.filter(v=>v.activo!==false && v.ruta).map(v=>v.ruta));
+  DB.clientes.forEach(c=>{ if (c.ruta) s.add(c.ruta); });
   fcFocos().forEach(f=>Object.keys(f.metas||{}).forEach(r=>{ if (Number(f.metas[r])>0) s.add(r); }));
   return [...s].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
 }
@@ -7793,7 +7795,7 @@ function fcCalc(k){
       sL += Math.min(l,meta); sM += meta; rl += Math.min(l,meta); rm += meta; P.l += l; P.m += meta;
       return {t:l+' / '+meta, c};
     });
-    const v = DB.vendedores.find(v=>v.ruta===r && v.activo!==false && v.rol!=='admin');
+    const vr = DB.vendedores.filter(v=>v.ruta===r && v.activo!==false), v = vr.find(v=>v.rol!=='admin') || vr[0];
     return {r, v, celdas, fOk, cob: rm ? rl/rm : 0};
   });
   return {focos, rutas, filas, porF, total, ok, bajo, cob: sM ? sL/sM : 0, ritmo, salMes, salHechas, nDias, dHoy};
