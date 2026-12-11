@@ -1082,6 +1082,23 @@ div.tl-c{cursor:default}
 .cc-rev img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.6);background:#fff}
 .cc-btn{flex:1;max-width:200px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .cc-btn.pri{background:#2BD576;color:#062;border-color:#2BD576}
+
+/* 2.111: venta perdida */
+.vp-card{display:grid;gap:12px}
+.vp-ch{display:flex;align-items:flex-end;gap:3px;height:90px}
+.vp-ch span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.vp-ch i{display:block;width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:#D92D20}
+.vp-ch small{font-size:.6rem;color:var(--muted)}
+.vp-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vp-it{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:12px}
+.vp-in{flex:1;min-width:0;display:grid;gap:4px}
+.vp-r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.vp-r1 b:first-child{font-size:.9rem;line-height:1.25;min-width:0}.vp-r1 b.tnum{flex:none}
+.vp-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.vp-bar i{display:block;height:100%;background:linear-gradient(90deg,#EF9F27,#D92D20);border-radius:3px}
+.vp-r2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--muted)}
+.vp-o{width:9px;height:9px;border-radius:5px;background:var(--k)}
+.vp-reg{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-left:4px solid var(--k);border-radius:12px}
+.vp-oc{flex:none;writing-mode:horizontal-tb;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--k);width:62px;line-height:1.2;padding-top:2px}
+.vp-del{flex:none;width:32px;height:32px;border-radius:16px;border:0;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--muted);cursor:pointer}
 /* 2.92: vencimientos */
 .vc{padding:0;overflow:hidden}
 .vc-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
@@ -1441,7 +1458,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.110.0';
+const VERSION = '2.111.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4115,7 +4132,7 @@ function importarPedidoCatalogo(txt){
       const pp = prod(sku), dx = Math.max(1, Number(pp?.disp)||1), vd = ventaDe(pp);
       if (pp && vd==='envase' && modo==='unidad' && dx>1){ cant = Math.ceil(cant/dx); modo = 'display'; }
       else if (pp && vd==='unidad' && modo==='display'){ cant = cant*dx; modo = 'unidad'; }
-      if (agregarSugerido(sku, cant, modo)) ok++; else if (pp && !carro.editId){ anotarPerdida(sku, modo); for (let k=1;k<cant;k++) anotarPerdida(sku, modo); trn.push(pp.desc); } else no.push(pp?.desc || sku); });
+      if (agregarSugerido(sku, cant, modo)) ok++; else if (pp && !carro.editId){ anotarPerdida(sku, modo, 'catalogo', unidadesItem(cant, modo, pp.disp)); trn.push(pp.desc); } else no.push(pp?.desc || sku); });
     return {ok, no, trn, otroCliente: cliMsg && c && c.codigo && norm(c.codigo)!==norm(cliMsg) ? cliMsg : ''};
   }
   const m = String(txt||'').match(/#RA:(?:([^:\s]+):)?([^\s]+)/); if (!m) return {error:'No encontré el código del pedido. Pega el mensaje completo, incluida la última línea que empieza con #RA:.'};
@@ -4127,7 +4144,7 @@ function importarPedidoCatalogo(txt){
     { const pp = prod(sku), dx = Math.max(1, Number(pp?.disp)||1), vd = ventaDe(pp);
       if (pp && vd==='envase' && modo==='unidad' && dx>1){ cant = Math.ceil(cant/dx); modo = 'display'; }
       else if (pp && vd==='unidad' && modo==='display'){ cant = cant*dx; modo = 'unidad'; } }
-    if (agregarSugerido(sku, cant, modo)) ok++; else if (prod(sku) && !carro.editId){ for (let k=0;k<cant;k++) anotarPerdida(sku, modo); trn.push(prod(sku).desc); } else no.push(prod(sku)?.desc || sku); });
+    if (agregarSugerido(sku, cant, modo)) ok++; else if (prod(sku) && !carro.editId){ anotarPerdida(sku, modo, 'catalogo', unidadesItem(cant, modo, prod(sku).disp)); trn.push(prod(sku).desc); } else no.push(prod(sku)?.desc || sku); });
   return {ok, no, trn, otroCliente: cliMsg && c && c.codigo && norm(c.codigo)!==norm(cliMsg) ? cliMsg : ''};
 }
 
@@ -5743,7 +5760,7 @@ function filaProd(p){
   const lineaStock = `<div class="stk2"><span class="sk sk-${stE}">${IC[stE]}${stE==='cero'?'Sin stock':(stE==='bajo'?'Quedan ':'Stock ')+'<b class="tnum">'+stockDU(st.fisico,p.disp,envDe(p))+'</b>'}</span>${st.transito?`<span class="sk sk-tr">${IC.tr}En camino <b class="tnum">${stockDU(st.transito,p.disp,envDe(p))}</b></span>`:''}</div>`;
   const cf = verFotos(), vol = pcl.tipo==='volumen';
   const vpHtml = carro.clienteId && !carro.editId && libre < unidadesItem(1, it.modo, p.disp) ? (()=>{ const x = perdidaHoy(carro.clienteId, p.sku);
-    return `<div class="vp-row"><button type="button" class="btn sm ghost" data-a="vp-anotar" data-sku="${esc(p.sku)}" data-m="${it.modo}" title="El cliente lo quería y no tienes stock">Lo pidió (sin stock)${x?' · '+stockDU(x.uds,p.disp,envDe(p)):''}</button>${x?`<button type="button" class="btn sm ghost" data-a="vp-quitar" data-sku="${esc(p.sku)}" aria-label="Quitar venta perdida de ${esc(p.desc)}">Quitar</button>`:''}</div>`; })() : '';
+    return `<div class="vp-row"><button type="button" class="btn sm ghost" data-a="vp-anotar" data-sku="${esc(p.sku)}" data-m="${it.modo}" title="El cliente lo quería y no tienes stock">${x?'✓ Venta perdida · '+stockDU(x.uds,p.disp,envDe(p)):'Lo pidió (sin stock)'}</button>${x?`<button type="button" class="btn sm ghost" data-a="vp-quitar" data-sku="${esc(p.sku)}" aria-label="Quitar venta perdida de ${esc(p.desc)}">Quitar</button>`:''}</div>`; })() : '';
   const eanHtml = eanPend ? `<div class="vp-row"><button type="button" class="btn sm" data-a="ean-asignar" data-sku="${esc(p.sku)}">Asignar código ${esc(eanPend)}</button></div>` : '';
   return `<div class="prod ${sinFis?'sin-stock':''}${it.cant>0?' en-carro':''}${esNuevo(p)?' es-nuevo':''}${cf?' cf':''}${st.fisico<=0?' agotado':''}" data-sku="${esc(p.sku)}">${cf?`<div class="pd-fw">${fotoHtml(p.sku,84)}${st.fisico<=0?`<span class="pd-cinta">${st.transito?'En camino':'Sin stock'}</span>`:''}${it.cant>0?`<span class="pd-qb tnum">${it.cant}</span>`:''}</div>`:''}
     <div class="pd-info" style="min-width:0;flex:1 1 200px"><b class="pd-desc">${esc(p.desc)}${nuevoTag(p)}${promoTag(p)}</b>${(()=>{ const o = carro.editId && carro.orig && carro.orig[p.sku]; if (!o && carro.editId && it.cant>0) return '<span class="tag ok xs pd-cambio">Nuevo en el pedido</span>'; if (!o) return ''; const un = l=>unidadesItem(l.cant,l.modo,p.disp); if (un(o)===un(it)) return ''; return `<span class="tag ${it.cant?'debe':'venc'} xs pd-cambio">${it.cant?'Antes':'Se quita · antes'}: ${o.cant} ${o.modo==='display'?envTit(p).toLowerCase()+(o.cant===1?'':'s'):(o.cant===1?'unidad':'unidades')}</span>`; })()}<div class="xs muted tnum">SKU ${esc(p.sku)} · ${envTit(p)} ×${p.disp} · ${(of||esp||man||vol)&&pv!==p.precio?`<s>${clp(p.precio)}</s> `:''}${clp(pv)} c/u ${lblIva()}</div>${man?`<span class="tag man">Precio de este pedido${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):pv>p.precio?' +'+pctTxt(Math.round((pv/p.precio-1)*1000)/10):''}</span>`:''}${esp?`<span class="tag esp">Precio especial${pv<p.precio?' −'+pctTxt(pctDesc(p.precio,pv)):''}</span>`:''}${vol?`<span class="tag oferta">Precio por volumen −${pctTxt(pctDesc(p.precio,pv))}</span>`:''}${of?`<span class="tag oferta">Oferta −${pctTxt(pctDesc(p.precio,p.oferta))}${p.ofertaHasta?' · hasta '+fechaDMA(p.ofertaHasta).slice(0,5):''}</span>`:''}${lineaStock}${(()=>{ const v = vencSku(p.sku); return v?`<span class="tag fuera">${vencDias(v.fecha)<0?'Vencido':'Véndelo primero · '+txtVence(v.fecha)}</span>`:''; })()}</div>
@@ -7516,11 +7533,25 @@ const promoTag = p => (p && p.promo ? `<span class="tag oferta">Lleva ${p.promo.
 const desdeDias = n => fechaLocal(new Date(Date.now()-(n-1)*DIA_MS).toISOString());
 const perdidasDe = (vid, desde) => (DB.perdidas||[]).filter(x=>(!vid || x.vid===vid) && (!desde || x.dia>=desde));
 const perdidaHoy = (cid, sku) => (DB.perdidas||[]).find(x=>x.dia===hoy() && x.cid===cid && x.sku===sku && x.vid===DB.actual);
-function anotarPerdida(sku, modo){
-  const p = prod(sku); if (!p || !carro || !carro.clienteId) return;
-  let x = perdidaHoy(carro.clienteId, sku);
-  if (!x){ x = {id:uid(), dia:hoy(), fecha:new Date().toISOString(), vid:DB.actual, cid:carro.clienteId, sku, desc:p.desc, uds:0, precio:precioVigente(p)}; (DB.perdidas ||= []).push(x); }
-  x.uds += unidadesItem(1, modo, p.disp); guardar();
+/* org: manual (botón «Lo pidió»), intento (quiso agregar sin stock), habitual (lo suele llevar y no había), catalogo (venía en el pedido del catálogo)
+   udsMin: para «intento» y «habitual» se guarda la cantidad intentada, no se suma por cada toque */
+const VP_ORG = {intento:['Intento sin stock','#D92D20'], habitual:['Suele llevarlo','#7C3AED'], catalogo:['Pedido del catálogo','#0891B2'], manual:['Lo pidió','#CA8A04']};
+function anotarPerdida(sku, modo, org='manual', udsMin=0, cid=null){
+  const p = prod(sku); cid = cid || carro?.clienteId; if (!p || !cid) return null;
+  let x = (DB.perdidas||[]).find(y=>y.dia===hoy() && y.cid===cid && y.sku===sku && y.vid===DB.actual);
+  if (!x){ x = {id:uid(), dia:hoy(), fecha:new Date().toISOString(), vid:DB.actual, cid, sku, desc:p.desc, uds:0, precio:precioVigente(p), org}; (DB.perdidas ||= []).push(x); }
+  else if (org!=='habitual' && (x.org==='habitual' || !x.org)) x.org = org;
+  if (udsMin) x.uds = Math.max(x.uds, udsMin); else x.uds += unidadesItem(1, modo, p.disp);
+  x.fecha = new Date().toISOString(); guardar(); return x;
+}
+function vpHabituales(cid, items){
+  let n = 0;
+  pedidoSugerido(cid).forEach(x=>{ const p = prod(x.sku); if (!p || items[x.sku]?.cant>0) return; if (x.de && x.n/x.de < 0.5) return;
+    const st = stkVenta(x.sku); if (st.fisico >= unidadesItem(1, x.modo, p.disp)) return;
+    if ((DB.perdidas||[]).some(y=>y.dia===hoy() && y.cid===cid && y.sku===x.sku)) return;
+    anotarPerdida(x.sku, x.modo, 'habitual', unidadesItem(x.cant, x.modo, p.disp), cid); n++; });
+  if (n) setTimeout(()=>toast(plural(n,'producto que el cliente suele llevar no estaba','productos que el cliente suele llevar no estaban')+' en stock: quedaron en Venta perdida.', 6000), 400);
+  return n;
 }
 function resumenPerdidas(L){
   const m = {};
@@ -7532,18 +7563,41 @@ function perdidasAlAbast(L){
   resumenPerdidas(L).forEach(r=>{ const p = prod(r.sku); if (!p) return; const env = ventaDe(p)!=='unidad' && p.disp>1; abastLinea(r.sku, env ? Math.ceil(r.uds/p.disp) : r.uds, env?'display':'unidad'); n++; });
   return n;
 }
-let perdPer = 7;
+let perdPer = 7, perdOrg = '', perdVer = 'prod';
 function vPerdidas(){
   const u = yo(); if (!u) return sinVendedor();
-  const L = perdidasDe(DB.actual, perdPer ? desdeDias(perdPer) : null), R = resumenPerdidas(L), tot = R.reduce((a,r)=>a+r.monto,0), pend = L.filter(x=>!x.alAbast).length;
-  return `<div><h1>Venta perdida</h1><p class="muted small">Lo que los clientes pidieron y no tenías en el camión. Se anota en el pedido con «Lo pidió (sin stock)».</p></div>
+  const L0 = perdidasDe(DB.actual, perdPer ? desdeDias(perdPer) : null), L = L0.filter(x=>!perdOrg || (x.org||'manual')===perdOrg);
+  const R = resumenPerdidas(L), tot = R.reduce((a,r)=>a+r.monto,0), pend = L.filter(x=>!x.alAbast).length;
+  const mto = x => x.uds*(x.precio || prod(x.sku)?.precio || 0);
+  const porOrg = {}; L0.forEach(x=>{ const k = x.org||'manual'; porOrg[k] = (porOrg[k]||0) + mto(x); }); const tot0 = Object.values(porOrg).reduce((a,b)=>a+b,0)||1;
+  const cli0 = new Set(L.map(x=>x.cid)).size;
+  /* barras por día */
+  const nd = perdPer && perdPer<=30 ? Math.max(perdPer,7) : 14, dias = Array.from({length:nd},(_,i)=>fechaLocal(new Date(Date.now()-(nd-1-i)*DIA_MS)));
+  const pd = {}; L.forEach(x=>{ pd[x.dia] = (pd[x.dia]||0) + mto(x); }); const mx = Math.max(1,...dias.map(d=>pd[d]||0));
+  const maxR = Math.max(1, ...R.map(r=>r.monto));
+  const orgDe = sku => { const o = {}; L.filter(x=>x.sku===sku).forEach(x=>{ o[x.org||'manual'] = 1; }); return Object.keys(o); };
+  const filaP = r => { const p = prod(r.sku), st = stkVenta(r.sku);
+    return `<li class="vp-it">${fotoHtml(r.sku,52)||''}<div class="vp-in"><div class="vp-r1"><b>${esc(r.desc)}</b><b class="tnum">${clp(r.monto)}</b></div>
+      <div class="vp-bar"><i style="width:${(r.monto/maxR*100).toFixed(1)}%"></i></div>
+      <div class="vp-r2 xs"><span class="tnum">${p&&p.disp>1?stockDU(r.uds,p.disp,envDe(p)):r.uds.toLocaleString('es-CL')+' un'}</span><span>· ${plural(r.clientes.size,'cliente')}</span>${orgDe(r.sku).map(k=>`<span class="vp-o" style="--k:${VP_ORG[k][1]}" title="${VP_ORG[k][0]}"></span>`).join('')}
+        <span class="sk ${st.fisico>0?'sk-ok':'sk-cero'}" style="margin-left:auto">${st.fisico>0?'Hoy hay '+stockDU(st.fisico,p?.disp||1,p?envDe(p):'display'):'Sin stock'}</span>${st.transito?`<span class="sk sk-tr">En camino ${stockDU(st.transito,p?.disp||1,p?envDe(p):'display')}</span>`:''}</div></div></li>`; };
+  const filaR = x => { const c = cli(x.cid), p = prod(x.sku), o = VP_ORG[x.org||'manual'];
+    return `<li class="vp-reg" style="--k:${o[1]}"><span class="vp-oc">${esc(o[0])}</span><div class="vp-in"><div class="vp-r1"><b>${esc(c?.nombre||'Cliente')}</b><b class="tnum">${clp(mto(x))}</b></div>
+      <span class="xs muted">${esc(x.desc)} · ${p&&p.disp>1?stockDU(x.uds,p.disp,envDe(p)):x.uds+' un'} · ${fechaDM(x.fecha||x.dia)} ${new Date(x.fecha||x.dia).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}${x.alAbast?' · ✓ pedido a la central':''}</span></div>
+      <button type="button" class="vp-del" data-a="vp-del" data-id="${esc(x.id)}" aria-label="Borrar este registro">✕</button></li>`; };
+  return `<div><h1>Venta perdida</h1><p class="muted small">Lo que dejaste de vender por no tener stock. Se anota solo cuando intentas agregar algo sin stock, cuando el cliente no puede llevar lo que suele comprar, o cuando viene en un pedido del catálogo.</p></div>
   <div class="seg" role="group" aria-label="Período">${[[1,'Hoy'],[7,'7 días'],[30,'30 días'],[0,'Todo']].map(([k,t])=>`<button type="button" data-a="vp-per" data-v="${k}" aria-pressed="${perdPer===k}">${t}</button>`).join('')}</div>
-  <section class="card"><div class="row between"><h2>Dejaste de vender</h2><b class="tnum" style="font-size:22px">${clp(tot)}</b></div>
-    <p class="small muted">${plural(R.length,'producto')} · ${plural(L.length,'vez','veces')} que un cliente pidió algo sin stock · precio ${lblIva()}.</p>
-    ${R.length?`<div class="table-wrap"><table><thead><tr><th>Producto</th><th class="r">Unidades</th><th class="r">Clientes</th><th class="r">Monto</th></tr></thead><tbody>${R.map(r=>{ const p = prod(r.sku); return `<tr><td>${esc(r.desc)}<div class="xs muted">SKU ${esc(r.sku)}${p&&p.disp>1?' · '+stockDU(r.uds,p.disp,envDe(p)):''}</div></td><td class="r num">${r.uds.toLocaleString('es-CL')}</td><td class="r num">${r.clientes.size}</td><td class="r num">${clp(r.monto)}</td></tr>`; }).join('')}</tbody></table></div>
-    ${pend?`<div class="row"><button class="btn primary" type="button" data-a="vp-abast">Agregar al pedido a la central</button></div>`:'<p class="xs muted">Todo lo de este período ya se sumó a un pedido a la central.</p>'}`
-    :'<div class="empty"><p>Sin ventas perdidas en este período.</p></div>'}
-  </section>`;
+  <section class="card vp-card">
+    <div class="sc-kpi"><div><span class="xs muted">Dejaste de vender</span><b class="tnum" style="color:${tot?'#D92D20':'inherit'}">${clp(tot)}</b><span class="xs muted">${lblIva()}</span></div><div><span class="xs muted">Productos</span><b class="tnum">${R.length}</b><span class="xs muted">${plural(L.length,'registro')}</span></div><div><span class="xs muted">Clientes</span><b class="tnum">${cli0}</b><span class="xs muted">afectados</span></div></div>
+    ${L0.length?`<div class="uv-bar" role="img" aria-label="Por origen">${Object.entries(VP_ORG).map(([k,[t,c]])=>porOrg[k]?`<i style="width:${(porOrg[k]/tot0*100).toFixed(1)}%;background:${c}" title="${t} ${clp(porOrg[k])}"></i>`:'').join('')}</div>
+    <div class="cv-capas">${Object.entries(VP_ORG).filter(([k])=>porOrg[k]).map(([k,[t,c]])=>`<button type="button" class="cv-cap" data-a="vp-org" data-k="${k}" aria-pressed="${perdOrg===k}"><i style="--k:${c}"></i>${t} <b class="tnum">${clp(porOrg[k])}</b></button>`).join('')}</div>`:''}
+    ${L.length?`<div class="vp-ch" aria-label="Venta perdida por día">${dias.map(d=>`<span title="${fechaDM(d)} · ${clp(pd[d]||0)}"><i style="height:${Math.max(pd[d]?6:2, Math.round((pd[d]||0)/mx*100))}%;${pd[d]?'':'opacity:.25'}"></i><small>${d===hoy()?'Hoy':Number(d.slice(8))}</small></span>`).join('')}</div>`:''}
+  </section>
+  ${L.length?`<section class="card vp-card"><div class="sc-tabs" role="tablist"><button type="button" role="tab" class="${perdVer==='prod'?'on':''}" aria-selected="${perdVer==='prod'}" data-a="vp-ver" data-k="prod">Por producto <span>${R.length}</span></button><button type="button" role="tab" class="${perdVer==='reg'?'on':''}" aria-selected="${perdVer==='reg'}" data-a="vp-ver" data-k="reg">Registros <span>${L.length}</span></button></div>
+    ${perdVer==='prod'?`<ul class="vp-l">${R.map(filaP).join('')}</ul>`:`<ul class="vp-l">${[...L].sort((a,b)=>String(b.fecha||b.dia).localeCompare(String(a.fecha||a.dia))).map(filaR).join('')}</ul>`}
+    ${pend?`<button class="btn primary" type="button" data-a="vp-abast">Agregar ${plural(R.length,'producto')} al pedido a la central</button>`:'<p class="xs muted">Todo lo de este período ya se sumó a un pedido a la central.</p>'}</section>`
+  :'<section class="card"><div class="empty"><h3>Sin ventas perdidas</h3><p>'+(perdOrg?'Nada con este origen en el período.':'No dejaste de vender nada por falta de stock en este período.')+'</p></div></section>'}
+  <section class="card"><label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="vp-auto" ${DB.vpAuto!==false?'checked':''} style="width:22px;height:22px;margin-top:2px;flex:none"><span style="min-width:0"><b>Anotar automáticamente</b><br><span class="small muted">Al intentar agregar algo sin stock, al cerrar un pedido sin lo que el cliente suele llevar y con los pedidos del catálogo.</span></span></label></section>`;
 }
 
 /* ================= Código de barras ================= */
@@ -8428,7 +8482,7 @@ document.addEventListener('click', async e=>{
     case 'mas': case 'menos': {
       const p = prod(el.dataset.sku); const it = carro.items[p.sku] || (carro.items[p.sku]={cant:0,modo:modoIni(p)});
       if (a==='mas' && !p.precio){ toast('«'+p.desc+'» no tiene precio de venta. Complétalo en Productos.'); break; }
-      if (a==='mas'){ const av = avisoStock(p, it.cant+1, it.modo); if (av){ toast(av+(carro.clienteId&&!carro.editId?' Si el cliente lo quería, toca «Lo pidió (sin stock)».':''), 6000); el.closest('.prod').outerHTML = filaProd(p); break; } }
+      if (a==='mas'){ const av = avisoStock(p, it.cant+1, it.modo); if (av){ const auto = carro.clienteId && !carro.editId && DB.vpAuto!==false; if (auto){ const ni = ((carro.intentos ||= {})[p.sku] = (carro.intentos[p.sku]||0) + 1); anotarPerdida(p.sku, it.modo, 'intento', unidadesItem(it.cant+ni, it.modo, p.disp) - Math.max(0, stkVenta(p.sku).fisico)); } toast(av+(auto?' Quedó anotado como venta perdida.':''), 5000); el.closest('.prod').outerHTML = filaProd(p); break; } }
       it.cant = Math.max(0, it.cant + (a==='mas'?1:-1)); el.closest('.prod').outerHTML = filaProd(p); refrescarCarro(); break; }
     case 'modo': { const p = prod(el.dataset.sku); const it = carro.items[p.sku] || (carro.items[p.sku]={cant:0,modo:modoIni(p)}); it.modo = el.dataset.m;
       if (it.cant && avisoStock(p, it.cant, it.modo)){ const s = stkVenta(p.sku); const max = Math.floor(Math.max(0,s.fisico)/unidadesItem(1,it.modo,p.disp)); toast(avisoStock(p, it.cant, it.modo)+(max?' Se ajustó a '+max+'.':'')); it.cant = max; }
@@ -8562,6 +8616,7 @@ document.addEventListener('click', async e=>{
       if (fotoId) await FOTOS.put(fotoId, carro.foto);
       DB.seq = (DB.seq||0) + 1;
       const fV = carro.distancia && carro.fVenta && carro.fVenta<hoy() ? carro.fVenta : '', fechaP = fV ? new Date(fV+'T12:00:00').toISOString() : ahora;
+      if (DB.vpAuto!==false) vpHabituales(carro.clienteId, carro.items);
       DB.pedidos.push({id:pid,nro:DB.seq,fecha:fechaP,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
@@ -8589,6 +8644,9 @@ document.addEventListener('click', async e=>{
     case 'vp-anotar': { const p = prod(el.dataset.sku); if (!p || !carro?.clienteId) break; anotarPerdida(p.sku, el.dataset.m||'unidad'); el.closest('.prod').outerHTML = filaProd(p); toast('Anotado como venta perdida: '+p.desc+'.'); break; }
     case 'vp-quitar': { const p = prod(el.dataset.sku), x = carro && perdidaHoy(carro.clienteId, el.dataset.sku); if (x){ DB.perdidas = DB.perdidas.filter(y=>y!==x); guardar(); } if (p) el.closest('.prod').outerHTML = filaProd(p); break; }
     case 'vp-per': perdPer = Number(el.dataset.v)||0; render(); break;
+    case 'vp-org': perdOrg = perdOrg===el.dataset.k ? '' : el.dataset.k; render(); break;
+    case 'vp-ver': perdVer = el.dataset.k; render(); break;
+    case 'vp-del': DB.perdidas = (DB.perdidas||[]).filter(x=>x.id!==id); guardar(); render(); toast('Registro borrado.'); break;
     case 'vp-abast': { const dias = el.dataset.v!=null ? Number(el.dataset.v) : perdPer; const L = perdidasDe(DB.actual, dias ? desdeDias(dias) : null).filter(x=>!x.alAbast); if (!L.length){ toast('No hay ventas perdidas por agregar.'); break; }
       const n = perdidasAlAbast(L); L.forEach(x=>x.alAbast = true); guardar(); toast(plural(n,'producto')+' sumado'+(n===1?'':'s')+' al pedido nuevo a la central (redondeado a '+'displays o cajas completos).', 5000); if (vistaActual()!=='abastecimiento') irA('abastecimiento'); else render(); break; }
     case 'cta-pdf': { const c = cli(id); if (c) await compartirEstadoCta(c); break; }
@@ -8935,12 +8993,13 @@ document.addEventListener('change', e=>{
     const n = Math.floor(Number(String(e.target.value).replace(/[^0-9]/g,''))||0);
     abastLinea(e.target.dataset.abqty, n, null, true); render(); if (!n) toast('Producto quitado del pedido.'); return;
   }
+  if (e.target.id==='vp-auto'){ DB.vpAuto = e.target.checked; guardar(); toast(e.target.checked?'Se anotará automáticamente.':'Solo se anotará con el botón «Lo pidió».'); return; }
   if (e.target.dataset && e.target.dataset.qty && carro){
     const t = e.target, p = prod(t.dataset.qty); if (!p) return;
     const it = carro.items[p.sku] || (carro.items[p.sku]={cant:0,modo:modoIni(p)});
     let n = Math.floor(Number(String(t.value).replace(/[^0-9]/g,''))||0);
     const av = n>it.cant ? avisoStock(p, n, it.modo) : '';
-    if (av){ const s = stkVenta(p.sku); const max = Math.max(it.cant, Math.floor(Math.max(0,s.fisico)/unidadesItem(1,it.modo,p.disp))); toast(av+(max>it.cant?' Se ajustó a '+max+'.':'')); n = max; }
+    if (av){ const s = stkVenta(p.sku); const max = Math.max(it.cant, Math.floor(Math.max(0,s.fisico)/unidadesItem(1,it.modo,p.disp))); const auto = carro.clienteId && !carro.editId && DB.vpAuto!==false; if (auto) anotarPerdida(p.sku, it.modo, 'intento', unidadesItem(n, it.modo, p.disp) - Math.max(0, s.fisico)); toast(av+(max>it.cant?' Se ajustó a '+max+'.':'')+(auto?' Lo que faltó quedó como venta perdida.':''), 5500); n = max; }
     it.cant = n; { const row = t.closest('.prod'); try { if (row && row.parentNode) row.outerHTML = filaProd(p); else render(); } catch(_){ render(); } } refrescarCarro(); return;
   }
   if (esAdmin() && e.target.id==='fc-salidas'){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))||0); (DB.focoSalidas ||= {})[fcMesAct()] = v>0 ? Math.min(v,31) : 0; guardar(); render(); return; }
