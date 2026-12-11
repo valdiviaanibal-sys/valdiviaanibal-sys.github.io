@@ -1334,6 +1334,12 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 .cbf-ok-dot{color:var(--cbf-p);font-weight:700}
 .cbf-det h3{font-size:14px;margin:14px 0 4px}
 .cbf-aviso{border-color:var(--cbf-s);background:color-mix(in srgb,#E3A33B 10%,var(--surface))}
+.cbf-sel{display:flex;flex-wrap:wrap;gap:6px}
+.cbf-chipx{all:unset;cursor:pointer;font-size:12px;padding:4px 8px;border-radius:99px;background:var(--cbf-ok);color:var(--fg)}.cbf-chipx b{margin-left:4px;color:var(--cbf-a)}
+.cbf-res{display:flex;flex-direction:column;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.cbf-op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.cbf-op:first-child{border-top:0}.cbf-op i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:13px}
+.cbf-op.on i{background:var(--cbf-p);border-color:var(--cbf-p)}.cbf-op b{display:block;font-size:13px;font-weight:600}.cbf-op small{display:block;font-size:11px;color:var(--muted)}
 .cbf-err{color:var(--cbf-a)}
 </style>
 </head>
@@ -1360,7 +1366,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.107.1';
+const VERSION = '2.108.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -7764,7 +7770,7 @@ function vAyuda(){
     : `<div class="card"><div class="empty"><h3>Sin resultados para «${esc(ayQ)}»</h3><p>Prueba con otra palabra, por ejemplo «pedido» o «cobro».</p></div></div>`}</div>
   <p class="xs muted" style="text-align:center;margin:14px 0">¿Algo no funciona como dice aquí? Avísale al administrador.</p>`;
 }
-document.addEventListener('input', e=>{ if (e.target.id==='pd-q-cli'){ filtrarClientesPedido(e.target.value); return; } if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
+document.addEventListener('input', e=>{ if (e.target.dataset && e.target.dataset.fcbus){ const fid = e.target.dataset.fcbus; fcBusca[fid] = e.target.value; const box = document.getElementById('fcres-'+fid); if (box) box.innerHTML = fcResultados(fid); return; } if (e.target.id==='pd-q-cli'){ filtrarClientesPedido(e.target.value); return; } if (e.target.id==='ay-q'){ ayQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#ay-q'); if (i){ i.focus(); try { i.setSelectionRange(pos,pos); } catch(_){} } } });
 function abrirAyuda(k){ ayQ = ''; ayAbrir = k || ''; irA('ayuda'); setTimeout(()=>{ const d = k && document.getElementById('ay-'+k); if (d){ d.open = true; d.scrollIntoView({block:'start'}); } }, 30); }
 
 /* 2.106: Coberturas por producto foco.
@@ -7784,7 +7790,51 @@ function fcCoincide(f, desc){
 }
 /* productos del catálogo y también los vendidos que ya no están en el catálogo */
 function fcUniverso(){ const s = new Map(DB.productos.map(p=>[p.desc,p])); DB.pedidos.forEach(p=>(p.items||[]).forEach(l=>{ if (l.desc && !s.has(l.desc)) s.set(l.desc,{desc:l.desc}); })); return [...s.values()]; }
-const fcProdsDe = f => fcUniverso().filter(p=>fcCoincide(f, p.desc));
+/* 2.108: cada foco se arma con los SKU del catálogo; se cuenta por SKU, no por texto */
+const fcSkus = f => new Set((f.skus||[]).map(skuClave));
+const fcTiene = (S, l) => S.has(skuClave(l.sku));
+const fcProdsDe = f => { const S = fcSkus(f); return DB.productos.filter(p=>S.has(skuClave(p.sku))); };
+/* migra los focos de texto: toma los productos que coincidían, pero solo de la marca del foco (así «Naranja» no trae Peelerz) */
+function fcMigrarSku(){
+  let n = 0;
+  fcFocos().forEach(f=>{
+    if (Array.isArray(f.skus)) return;
+    const alts = String(f.q||f.nombre||'').split(/[,;]/).map(a=>a.trim()).filter(Boolean);
+    let ms = DB.productos.filter(p=>fcCoincide(f, p.desc));
+    const c1 = DB.productos.filter(p=>alts[0] && fcCoincide({q:alts[0]}, p.desc)).map(p=>p.cat).filter(Boolean);
+    const catNom = [...new Set(ms.map(p=>p.cat).filter(Boolean))].find(c=>norm(f.nombre||'').includes(norm(c)));
+    const cat = catNom || (c1.length ? c1.sort((a,b)=>c1.filter(x=>x===b).length-c1.filter(x=>x===a).length)[0] : '');
+    if (cat && new Set(ms.map(p=>p.cat)).size>1) ms = ms.filter(p=>p.cat===cat);
+    f.skus = ms.map(p=>p.sku); f.revisar = true; n++;
+  });
+  if (n) guardar();
+  return n;
+}
+/* 2.108: el nombre del foco se completa solo con los productos marcados (marca o palabras en común) */
+function fcNombreAuto(f){
+  const P = fcProdsDe(f); if (!P.length) return '';
+  if (P.length===1) return P[0].desc;
+  const W = P.map(p=>String(p.desc).trim().split(/\s+/)); let k = 0;
+  while (k < W[0].length && W.every(w=>w[k] && norm(w[k])===norm(W[0][k]))) k++;
+  const pre = W[0].slice(0,k).join(' ').replace(/[\s\-.,(]+$/,'');
+  if (pre.length>=3) return pre.replace(/\b([A-ZÁÉÍÓÚÑ])([A-ZÁÉÍÓÚÑ]+)\b/g,(m,a,b)=>a+b.toLowerCase());
+  const com = W[0].filter(w=>/[a-záéíóúñ]{3,}/i.test(w) && W.every(x=>x.some(y=>norm(y)===norm(w))));
+  if (com.length) return com.slice(0,3).join(' ').replace(/\b([A-ZÁÉÍÓÚÑ])([A-ZÁÉÍÓÚÑ]+)\b/g,(m,a,b)=>a+b.toLowerCase());
+  const cats = [...new Set(P.map(p=>p.cat).filter(Boolean))];
+  return cats.length===1 ? cats[0] : cats.slice(0,2).join(' / ') || P[0].desc;
+}
+function fcAutoNombre(f){ if (!String(f.nombre||'').trim() || f.nomAuto){ const n = fcNombreAuto(f); f.nombre = n; f.nomAuto = !!n; } }
+let fcBusca = {};
+function fcResultados(fid){
+  const f = fcFocos().find(x=>x.id===fid); if (!f) return '';
+  const q = String(fcBusca[fid]||'').trim(), S = fcSkus(f);
+  if (!q) return '<p class="xs muted" style="margin:4px 0">Escribe parte del nombre, la marca o el SKU para buscar en el catálogo.</p>';
+  const ws = q.split(/\s+/).map(norm).filter(Boolean);
+  const L = DB.productos.filter(p=>{ const d = norm(p.desc+' '+(p.cat||'')+' '+(p.fam||'')+' '+p.sku); return ws.every(w=>d.includes(w)); }).slice(0,40);
+  if (!L.length) return '<p class="xs muted" style="margin:4px 0">Ningún producto del catálogo coincide.</p>';
+  return `<div class="cbf-res">${L.map(p=>{ const on = S.has(skuClave(p.sku)); return `<button type="button" class="cbf-op${on?' on':''}" data-a="fc-sku" data-id="${esc(fid)}" data-s="${esc(p.sku)}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${esc(p.desc)}</b><small>${esc([p.sku, p.cat, p.fam].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>
+    ${L.length>1?`<button class="btn sm" type="button" data-a="fc-sku-todos" data-id="${esc(fid)}">Marcar los ${L.length} resultados</button>`:''}`;
+}
 function fcRutas(){
   /* 2.106.1: incluye la ruta del administrador (si tiene) y toda ruta con clientes */
   const s = new Set(DB.vendedores.filter(v=>v.activo!==false && v.ruta).map(v=>v.ruta));
@@ -7803,17 +7853,12 @@ function fcSepararMeta(q){
   return {q:[...partes.map(x=>x.trim()), sin].filter(Boolean).join(', '), meta:Number(m[2])};
 }
 function fcProblemas(){
-  const L = [], U = fcUniverso();
+  const L = [];
   fcFocos().forEach(f=>{
-    const n = f.nombre||'Sin nombre', sep = fcSepararMeta(f.q), nm = U.filter(p=>fcCoincide(f,p.desc)).length;
-    const sinMeta = !Object.values(f.metas||{}).some(v=>Number(v)>0);
-    if (sep) L.push({f, t:`«${n}»: el número ${sep.meta} quedó escrito en los productos y no se encuentra ningún producto.`, fix:`Buscar «${sep.q}» con meta ${sep.meta}`});
-    else if (!nm) L.push({f, t:`«${n}»: ningún producto coincide con «${f.q||''}».`});
-    else if (sinMeta) L.push({f, t:`«${n}»: no tiene meta en ninguna ruta. Ya se ven sus ventas, pero no el avance.`});
-    /* 2.107.1: una palabra que cuenta productos de varias marcas (ej. «piña» también cuenta Peelerz) */
-    if (!sep) String(f.q||'').split(/[,;]/).map(a=>a.trim()).filter(Boolean).forEach(a=>{ const ms = DB.productos.filter(p=>fcCoincide({q:a},p.desc)), cats = [...new Set(ms.map(p=>p.cat).filter(Boolean))];
-      if (cats.length<2) return; const mc = cats.find(c=>norm(n).includes(norm(c)));
-      if (!L.some(x=>x.f===f && x.marca)) L.push({f, marca: mc||'', t: mc ? `«${n}»: «${a}» también cuenta productos de ${cats.filter(c=>c!==mc).join(', ')}.` : `«${n}»: «${a}» cuenta productos de ${cats.length} marcas (${cats.slice(0,4).join(', ')}). Agrega la marca al texto.`, fix: mc ? 'Contar solo '+mc : ''}); });
+    const n = f.nombre||'Sin nombre', nS = (f.skus||[]).length, sinMeta = !Object.values(f.metas||{}).some(v=>Number(v)>0);
+    if (!nS) L.push({f, t:`«${n}»: no tiene productos marcados.`});
+    else if (f.revisar) L.push({f, ok:true, t:`«${n}»: revisa ${nS===1?'el producto que marqué':'los '+nS+' productos que marqué'} desde tu texto anterior: ${fcProdsDe(f).slice(0,4).map(p=>p.desc).join(' · ')}${nS>4?' …':''}`});
+    if (sinMeta) L.push({f, t:`«${n}»: no tiene meta en ninguna ruta. Ya se ven sus ventas, pero no el avance.`});
   });
   return L;
 }
@@ -7825,16 +7870,17 @@ function fcAutoCorregir(){
   if (n){ fcAutoHecho = JSON.stringify(fcFocos().map(f=>f.q)); guardar(); setTimeout(()=>toast('Corregí '+plural(n,'producto foco','productos foco')+': la meta estaba escrita junto al nombre.'),50); }
 }
 function fcCalc(k){
-  fcAutoCorregir();
+  fcAutoCorregir(); fcMigrarSku();
   const focos = fcFocos(), u = yo(), rutaProp = esAdmin() ? null : (u?.ruta||null);
   const rutas = fcRutas().filter(r=>!rutaProp || r===rutaProp);
   const ped = DB.pedidos.filter(p=>vigente(p) && !p.anterior && mesClave(p.fecha)===k);
   const logr = {}; /* foco -> ruta -> Map(cliente -> {f, its}) */
+  const SK = Object.fromEntries(focos.map(f=>[f.id, fcSkus(f)]));
   const dias = new Set(); let nPed = 0;
   ped.forEach(p=>{
     const c = cli(p.clienteId), r = c?.ruta; if (!r || !rutas.includes(r)) return;
     nPed++; dias.add(new Date(p.fecha).toDateString());
-    focos.forEach(f=>{ const its = (p.items||[]).filter(l=>fcCoincide(f, l.desc || prod(l.sku)?.desc)); if (!its.length) return;
+    focos.forEach(f=>{ const its = (p.items||[]).filter(l=>fcTiene(SK[f.id], l)); if (!its.length) return;
       const M = ((logr[f.id] ||= {})[r] ||= new Map()), o = M.get(c.id) || {f:p.fecha, its:new Set()}; if (p.fecha < o.f) o.f = p.fecha; its.forEach(l=>o.its.add(l.desc)); M.set(c.id, o); });
   });
   const [y,m] = k.split('-').map(Number), nDias = new Date(y,m,0).getDate();
@@ -7870,7 +7916,7 @@ function fcDona(fr, txt, sub, size=150){
 const fcPct = x => Math.round(x*100)+'%';
 const fcBarra = (x, marca) => `<div class="cbf-bar"><div>${marca!=null?`<s style="left:${Math.min(100,Math.round(marca*100))}%" title="Ritmo del mes"></s>`:''}<i style="width:${Math.min(100,Math.round(x*100))}%"></i></div><b>${fcPct(x)}</b></div>`;
 /* clientes de la ruta (o de todas las del ámbito) que compraron el foco el mes anterior */
-function fcMesAnt(f, k){ const kp = cobMesMover(k,-1), s = new Set(); DB.pedidos.forEach(p=>{ if (vigente(p) && !p.anterior && mesClave(p.fecha)===kp && (p.items||[]).some(l=>fcCoincide(f, l.desc || prod(l.sku)?.desc))) s.add(p.clienteId); }); return s; }
+function fcMesAnt(f, k){ const kp = cobMesMover(k,-1), s = new Set(), S = fcSkus(f); DB.pedidos.forEach(p=>{ if (vigente(p) && !p.anterior && mesClave(p.fecha)===kp && (p.items||[]).some(l=>fcTiene(S, l))) s.add(p.clienteId); }); return s; }
 function fcVentaMes(k){ const m = {}; DB.pedidos.forEach(p=>{ if (vigente(p) && !p.anterior && mesClave(p.fecha)===cobMesMover(k,-1)) m[p.clienteId] = (m[p.clienteId]||0)+p.total; }); return m; }
 const fcHoyVisita = c => (c.dias||[]).includes(hoyDia());
 /* 2.107: detalle de un foco en una ruta (o en todas): quiénes compraron y a quiénes falta venderles */
@@ -7888,7 +7934,7 @@ function fcAbrir(fid, r){
   const porSal = X.restan ? Math.ceil(need/X.restan) : need;
   const fila = x => `<li><div style="min-width:0"><b>${esc(x.c.nombre)}</b><small>${esc([x.c.ruta, textoDias(x.c.dias), x.hoy?'visita hoy':'', x.ant?'lo compró el mes pasado':''].filter(Boolean).join(' · '))}</small></div>${hoyMes?`<button class="btn sm ${x.hoy?'primary':''}" type="button" data-a="vender" data-cerrar="1" data-id="${esc(x.c.id)}">Tomar pedido</button>`:''}</li>`;
   $('#panel-c').innerHTML = `<div class="cbf cbf-det"><div class="cbf-fila" style="justify-content:space-between"><h2 style="margin:0">${esc(f.nombre||'Foco')}${r?' · Ruta '+esc(r):''}</h2><button class="btn sm" type="button" data-a="panel-cerrar">Cerrar</button></div>
-    <p class="small muted" style="margin:0">${esc(cobMesTxt(k))} · productos que cuentan: ${esc(f.q||f.nombre||'')}</p>
+    <p class="small muted" style="margin:0">${esc(cobMesTxt(k))} · productos que cuentan: ${esc(fcProdsDe(f).map(p=>p.desc).join(' · ')||'ninguno')}</p>
     <div class="cbf-mini">${fcDona(meta?l/meta:0, meta?l+'/'+meta:String(l), 'clientes', 96)}<div class="small">${!meta?'<b>Sin meta</b>: pon la meta en Editar focos para ver el avance.':l>=meta?'<b class="ok-t">✓ Meta cumplida</b>':`Faltan <b>${plural(need,'cliente')}</b>${X.restan?` en ${plural(X.restan,'salida')} · unos <b>${porSal} por salida</b>`:''}`}<br><span class="muted">${X.ritmo>0?'Proyección al cierre: '+Math.round(l/Math.max(X.ritmo,.01))+' clientes':''}</span></div></div>
     <h3>Compraron · ${l}</h3>${l?`<ul class="cbf-lst">${comp.map(x=>`<li><div style="min-width:0"><b>${esc(x.c.nombre)}</b><small>${esc(fechaDM(x.o.f))} · ${esc([...x.o.its].join(', '))}</small></div><span class="cbf-ok-dot">✓</span></li>`).join('')}</ul>`:'<p class="small muted">Nadie todavía este mes.</p>'}
     <h3>Faltan · ${faltan.length}</h3><p class="xs muted" style="margin:0 0 6px">Primero los que visitas hoy y los que lo compraron el mes pasado.</p>
@@ -7919,7 +7965,7 @@ function vCoberturas(){
   const sal = X.salMes ? `${X.salHechas} de ${X.salMes} salidas (${fcPct(X.ritmo)} del mes)` : `${plural(X.salHechas,'día','días')} con ventas · ritmo ${fcPct(X.ritmo)} del mes`;
   const probs = adm ? fcProblemas() : [];
   const aviso = probs.length ? `<section class="card cbf cbf-aviso"><h2 style="margin:0">Revisa tus productos foco</h2>
-    <ul class="cbf-lst">${probs.map(p=>`<li><div style="min-width:0"><b>${esc(p.t)}</b></div>${p.fix?`<button class="btn sm primary" type="button" data-a="${p.marca?'fc-marca':'fc-fix'}" data-id="${esc(p.f.id)}" data-m="${esc(p.marca||'')}">${esc(p.fix)}</button>`:`<button class="btn sm" type="button" data-a="fc-edit-on">Editar</button>`}</li>`).join('')}</ul></section>` : '';
+    <ul class="cbf-lst">${probs.map(p=>`<li><div style="min-width:0"><b>${esc(p.t)}</b></div>${p.ok?`<span class="row" style="gap:6px;flex:none"><button class="btn sm primary" type="button" data-a="fc-ok" data-id="${esc(p.f.id)}">Están bien</button><button class="btn sm" type="button" data-a="fc-edit-on">Editar</button></span>`:`<button class="btn sm" type="button" data-a="fc-edit-on">Editar</button>`}</li>`).join('')}</ul></section>` : '';
   const ops = fcOportunidades(X);
   const opCard = ops.length ? `<section class="card cbf"><div class="cbf-fila" style="justify-content:space-between"><h2 style="margin:0">Oportunidades de hoy</h2><span class="xs muted">${plural(ops.length,'cliente')} de tu ruta de hoy · primero los que compraron el mes pasado</span></div>
     <ul class="cbf-lst">${ops.slice(0,12).map(x=>`<li><div style="min-width:0"><b>${esc(x.c.nombre)}</b><small>${x.falt.length===x.tot?`Le faltan los ${x.tot} focos`:'Le falta: '+x.falt.slice(0,3).map(f=>`<em class="cbf-chip">${esc(f.nombre||'Foco')}</em>`).join('')+(x.falt.length>3?' +'+(x.falt.length-3):'')}</small></div><button class="btn sm primary" type="button" data-a="vender" data-id="${esc(x.c.id)}">Tomar pedido</button></li>`).join('')}</ul>${ops.length>12?`<p class="xs muted" style="margin:0">Y ${ops.length-12} más.</p>`:''}</section>` : '';
@@ -7933,9 +7979,11 @@ function vCoberturas(){
   const cfg = adm && fcEdit ? `<section class="card cbf cbf-cfg"><div class="cbf-fila" style="justify-content:space-between"><h2 style="margin:0">Productos foco y metas</h2><button class="btn primary sm" type="button" data-a="fc-edit">Listo</button></div>
     <div class="row" style="align-items:center;gap:8px"><label class="small" for="fc-salidas">Salidas del mes (${esc(cobMesTxt(k))})</label><input class="input num" id="fc-salidas" inputmode="numeric" value="${X.salMes||''}" placeholder="${X.nDias}" style="max-width:90px;text-align:right"><span class="xs muted">Vacío: se usa el avance de días del mes.</span></div>
     ${X.focos.map(f=>{ const ps = fcProdsDe(f); return `<div class="cbf-f">
-      <div class="cbf-fila"><input class="input" data-fcnom="${esc(f.id)}" value="${esc(f.nombre||'')}" placeholder="Nombre del foco, ej: Tic Tac 16 g" aria-label="Nombre del foco"><button class="btn sm" type="button" data-a="fc-del" data-id="${esc(f.id)}" aria-label="Quitar ${esc(f.nombre||'foco')}">Quitar</button></div>
-      <label class="cbf-l">Productos que cuentan (palabras del nombre; separa alternativas con coma)<input class="input" data-fcq="${esc(f.id)}" value="${esc(f.q||'')}" placeholder="Ej: tic tac 16, mentos rollo"></label>
-      <span class="xs ${ps.length?'muted':'cbf-err'}">${ps.length ? 'Cuenta '+plural(ps.length,'producto')+': '+esc(ps.slice(0,6).map(p=>p.desc).join(' · '))+(ps.length>6?' …':'') : 'Ningún producto coincide. Escribe solo palabras del nombre; la meta va en las casillas de abajo.'}</span>
+      <div class="cbf-fila"><input class="input" data-fcnom="${esc(f.id)}" value="${esc(f.nombre||'')}" placeholder="Se completa al marcar productos" aria-label="Nombre del foco"><button class="btn sm" type="button" data-a="fc-del" data-id="${esc(f.id)}" aria-label="Quitar ${esc(f.nombre||'foco')}">Quitar</button></div>
+      <span class="cbf-l">Productos que cuentan · ${plural(ps.length,'producto')}</span>
+      <div class="cbf-sel">${ps.length ? ps.map(p=>`<button type="button" class="cbf-chipx" data-a="fc-sku" data-id="${esc(f.id)}" data-s="${esc(p.sku)}" aria-label="Quitar ${esc(p.desc)}">${esc(p.desc)} <b aria-hidden="true">×</b></button>`).join('') : '<span class="xs cbf-err">Todavía no hay productos. Búscalos abajo y márcalos.</span>'}</div>
+      <input class="input" data-fcbus="${esc(f.id)}" value="${esc(fcBusca[f.id]||'')}" placeholder="Buscar producto: tic tac, pringles 37, SKU…" aria-label="Buscar producto para ${esc(f.nombre||'el foco')}" autocomplete="off">
+      <div id="fcres-${esc(f.id)}">${fcResultados(f.id)}</div>
       <div class="cbf-metas">${fcRutas().map(r=>`<label>Meta ${esc(r)}<input class="input num" inputmode="numeric" data-fcmeta="${esc(f.id)}|${esc(r)}" value="${Number(f.metas?.[r])||''}"></label>`).join('') || '<span class="xs muted">Crea vendedores con ruta para poner metas.</span>'}</div>
     </div>`; }).join('')}
     <button class="btn" type="button" data-a="fc-add">+ Agregar producto foco</button></section>` : '';
@@ -8046,10 +8094,14 @@ document.addEventListener('click', async e=>{
     case 'fc-act': { fcAct = Date.now(); const X = fcCalc(fcMesAct()); render(); const b = document.querySelector('.cbf-act'); if (b) b.classList.add('gira'); toast('Coberturas al día: '+plural(X.nPed,'venta')+' del mes revisadas · '+X.ok+' de '+X.total+' focos cumplidos.'); break; }
     case 'fc-ver': fcAbrir(id, el.dataset.r||''); break;
     case 'fc-marca': if (esAdmin()){ const f = fcFocos().find(x=>x.id===id), m = el.dataset.m||''; if (f && m){ f.q = String(f.q||'').split(/[,;]/).map(a=>a.trim()).filter(Boolean).map(a=>norm(a+' ').includes(norm(m)) ? a : a+' '+m.toLowerCase()).join(', '); guardar(); render(); toast('«'+(f.nombre||'Foco')+'» ahora cuenta solo '+m+': '+f.q+'.'); } } break;
+    case 'fc-sku': if (esAdmin()){ const f = fcFocos().find(x=>x.id===id), k = skuClave(el.dataset.s); if (f){ const L = f.skus ||= []; const i = L.findIndex(x=>skuClave(x)===k); if (i>=0) L.splice(i,1); else L.push(el.dataset.s); delete f.revisar; fcAutoNombre(f); guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); } } break;
+    case 'fc-sku-todos': if (esAdmin()){ const f = fcFocos().find(x=>x.id===id); if (f){ const S = fcSkus(f), q = String(fcBusca[id]||'').trim().split(/\s+/).map(norm).filter(Boolean);
+      DB.productos.filter(p=>{ const d = norm(p.desc+' '+(p.cat||'')+' '+(p.fam||'')+' '+p.sku); return q.length && q.every(w=>d.includes(w)); }).slice(0,40).forEach(p=>{ if (!S.has(skuClave(p.sku))) (f.skus ||= []).push(p.sku); }); delete f.revisar; fcAutoNombre(f); guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); } } break;
+    case 'fc-ok': if (esAdmin()){ const f = fcFocos().find(x=>x.id===id); if (f){ delete f.revisar; guardar(); render(); } } break;
     case 'fc-edit-on': if (esAdmin()){ fcEdit = true; render(); window.scrollTo(0,0); } break;
     case 'fc-fix': if (esAdmin()){ const f = fcFocos().find(x=>x.id===id), sp = f && fcSepararMeta(f.q); if (sp){ f.q = sp.q; f.metas ||= {}; fcRutasCli().forEach(r=>{ if (!(Number(f.metas[r])>0)) f.metas[r] = sp.meta; }); guardar(); render(); toast('Listo: «'+(f.nombre||sp.q)+'» busca «'+sp.q+'» con meta '+sp.meta+'.'); } } break;
-    case 'fc-edit': if (esAdmin()){ fcEdit = !fcEdit; if (fcEdit && !fcFocos().length) fcFocos().push({id:uid(), nombre:'', q:'', metas:{}}); guardar(); render(); } break;
-    case 'fc-add': if (esAdmin()){ fcFocos().push({id:uid(), nombre:'', q:'', metas:{}}); guardar(); render(); } break;
+    case 'fc-edit': if (esAdmin()){ fcEdit = !fcEdit; if (fcEdit && !fcFocos().length) fcFocos().push({id:uid(), nombre:'', skus:[], metas:{}}); guardar(); render(); } break;
+    case 'fc-add': if (esAdmin()){ fcFocos().push({id:uid(), nombre:'', skus:[], metas:{}}); guardar(); render(); } break;
     case 'fc-del': if (esAdmin()){ DB.focos = fcFocos().filter(f=>f.id!==id); guardar(); render(); toast('Producto foco quitado.'); } break;
     case 'dash-pt': dashPt = Number(el.dataset.i); render(); break;
     case 'dash-demo': { const n = cargarHistorialDemo(); guardar(); render(); toast('Historial de ejemplo cargado: '+plural(n,'venta')+'.'); break; }
@@ -8668,7 +8720,7 @@ document.addEventListener('change', e=>{
     it.cant = n; { const row = t.closest('.prod'); try { if (row && row.parentNode) row.outerHTML = filaProd(p); else render(); } catch(_){ render(); } } refrescarCarro(); return;
   }
   if (esAdmin() && e.target.id==='fc-salidas'){ const v = Math.round(Number(String(e.target.value).replace(/[^0-9]/g,''))||0); (DB.focoSalidas ||= {})[fcMesAct()] = v>0 ? Math.min(v,31) : 0; guardar(); render(); return; }
-  if (esAdmin() && e.target.dataset && (e.target.dataset.fcnom || e.target.dataset.fcq)){ const f = fcFocos().find(x=>x.id===(e.target.dataset.fcnom||e.target.dataset.fcq)); if (f){ f[e.target.dataset.fcnom?'nombre':'q'] = String(e.target.value).trim().slice(0,80);
+  if (esAdmin() && e.target.dataset && (e.target.dataset.fcnom || e.target.dataset.fcq)){ const f = fcFocos().find(x=>x.id===(e.target.dataset.fcnom||e.target.dataset.fcq)); if (f){ f[e.target.dataset.fcnom?'nombre':'q'] = String(e.target.value).trim().slice(0,80); if (e.target.dataset.fcnom) delete f.nomAuto;
     /* 2.107: «Mentos 13» → busca «Mentos» y toma 13 como meta de las rutas sin meta */
     const sp = e.target.dataset.fcq ? fcSepararMeta(f.q) : null; if (sp){ f.q = sp.q; f.metas ||= {}; fcRutasCli().forEach(r=>{ if (!(Number(f.metas[r])>0)) f.metas[r] = sp.meta; }); toast('Tomé '+sp.meta+' como meta y busco «'+sp.q+'».'); }
     guardar(); render(); } return; }
