@@ -1119,6 +1119,13 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.118: vencimientos inteligentes */
+.vp-proy{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;font-size:13px}.vp-proy span{color:var(--muted);font-size:12.5px}.vp-proy.ok{background:#ECFDF3}.vp-proy.ok b{color:#067647}.vp-proy.mal{background:#FFFAEB}.vp-proy.mal b{color:#B54708}
+.vp-pb{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:4px}.vp-pb i{display:block;height:100%;background:#17B26A}.vp-proy.mal .vp-pb i{background:#F79009}
+.vo{border:1px solid var(--line);border-radius:12px;overflow:hidden}.vo-h{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:0;background:var(--surface-2);font:inherit;font-size:13px;color:var(--fg);cursor:pointer;text-align:left}
+.vo-l{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:6px}.vo-l li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-radius:10px;border:1px solid var(--line)}.vo-l li>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.vo-l em{font-style:normal;align-self:flex-start;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:#D1E9FF;color:#175CD3}.vo-l small{font-size:12px;color:var(--muted)}.vo-b{display:flex;gap:6px}
+.vb{display:flex;flex-direction:column;gap:8px;padding:12px;margin:8px 0;border-radius:14px;background:#FFFAEB;border:1px solid #FEDF89;color:#93370D}.vb-it{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;background:var(--surface);color:var(--fg)}.vb-it>span{flex:1;min-width:0;display:flex;flex-direction:column}.vb-it small{font-size:12px;color:var(--muted)}
+:root[data-theme="dark"] .vp-proy.ok{background:#053321}:root[data-theme="dark"] .vp-proy.mal,:root[data-theme="dark"] .vb{background:#4E1D09;border-color:#93370D;color:#FEC84B}
 /* 2.117: llegó lo que pidieron */
 .lg{display:flex;flex-direction:column;gap:12px;border:1px solid #B2DDFF;background:linear-gradient(180deg,color-mix(in srgb,#2E90FA 7%,var(--surface)),var(--surface) 140px)}
 .lg-h{display:flex;gap:12px;align-items:flex-start}.lg-h h2{margin:0}.lg-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#D1E9FF;font-size:20px}
@@ -1602,7 +1609,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.117.0';
+const VERSION = '2.118.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4374,6 +4381,50 @@ function importarPedidoCatalogo(txt, como){
 
 
 
+
+/* ================= 2.118: Vencimientos inteligentes (FEFO, proyección y a quién ofrecer) ================= */
+let vencOfAbierta = null;
+function vencConsumir(sku, uds, pid){
+  let r = uds; const L = vencMios().filter(x=>x.sku===sku && (x.cant||0)>0);
+  for (const x of L){ if (r<=0) break; const q = Math.min(x.cant, r); x.cant -= q; x.vendidas = (x.vendidas||0) + q; r -= q; if (x.cant<=0){ x.cant = 0; x.agotado = new Date().toISOString(); x.agotadoPed = pid; } }
+}
+function ritmoSku(sku, dias=30){
+  const desde = Date.now()-dias*DIA_MS; let u = 0;
+  DB.pedidos.forEach(p=>{ if (!vigente(p) || p.anterior || p.vendedorId!==DB.actual || new Date(p.fecha).getTime()<desde) return; p.items.forEach(l=>{ if (l.sku===sku) u += unidadesItem(l.cant,l.modo,l.disp); }); });
+  return u/dias;
+}
+function compradoresSku(sku){
+  const desde = Date.now()-90*DIA_MS, M = new Map(), dHoy = hoyDia();
+  DB.pedidos.forEach(p=>{ if (!vigente(p) || p.anterior || new Date(p.fecha).getTime()<desde) return; const l = p.items.find(x=>x.sku===sku); if (!l) return; const c = cli(p.clienteId); if (!c || c.activo===false) return;
+    let m = M.get(c.id); if (!m){ m = {c, veces:0, uds:0, ult:p.fecha, cant:l.cant, modo:l.modo}; M.set(c.id, m); } m.veces++; m.uds += unidadesItem(l.cant,l.modo,l.disp); if (p.fecha>m.ult){ m.ult = p.fecha; m.cant = l.cant; m.modo = l.modo; } });
+  return [...M.values()].map(m=>({...m, hoy:(m.c.dias||[]).includes(dHoy), dias:Math.round((Date.now()-new Date(m.ult).getTime())/DIA_MS)})).filter(m=>m.dias>=3)
+    .sort((a,b)=>(b.hoy-a.hoy) || b.uds-a.uds).slice(0,6);
+}
+function ofertaVigente(sku){ return (DB.solOfertas||[]).find(o=>o.sku===sku && o.estado==='aprobada' && (!o.hasta || o.hasta>=hoy())); }
+function textoOfrecer(c, x, p){
+  const of = ofertaVigente(x.sku), nom = c.contacto ? c.contacto.split(' ')[0] : c.nombre;
+  return 'Hola '+nom+' 👋 Tengo '+p.desc+(of?' en oferta a '+clp(of.ofertaPrecio)+' c/u (antes '+clp(p.precio)+')':'')+'. Vence el '+fechaDMA(x.fecha)+', ideal para rotar rápido. ¿Te dejo en tu próximo pedido?\n— '+((yo()||{}).nombre||'');
+}
+function vencProyHtml(x, d){
+  const p = prod(x.sku); if (!p) return '';
+  const v = ritmoSku(x.sku), cant = x.cant||0, dv = Math.max(0, d);
+  let proy = '';
+  if (cant>0){ if (v<=0) proy = `<div class="vp-proy mal"><b>⚠️ Sin ventas en 30 días</b><span>Al ritmo actual no se vende antes de vencer. Ofrécelo o pide precio de oferta.</span></div>`;
+    else { const diasV = cant/v, sobra = Math.max(0, Math.round(cant - v*dv)), pct = Math.min(100, Math.round(v*dv/cant*100));
+      proy = `<div class="vp-proy ${sobra?'mal':'ok'}"><b>${sobra?'⚠️ Te sobrarían ~'+sobra.toLocaleString('es-CL')+' un al vencer':'✓ Alcanzas a venderlo'}</b><span>Vendes ~${numTxt(v, v<10?1:0)} un/día · el lote dura ${diasV>365?'más de un año':'~'+plural(Math.ceil(diasV),'día')} y vence en ${plural(Math.max(0,d),'día')}</span><div class="vp-pb"><i style="width:${pct}%"></i></div></div>`; } }
+  const C = compradoresSku(x.sku), ab = vencOfAbierta===x.id, of = ofertaVigente(x.sku);
+  if (!C.length) return proy;
+  return proy+`<div class="vo"><button type="button" class="vo-h" data-a="vo-ver" data-id="${esc(x.id)}" aria-expanded="${ab}"><span>🎯 <b>A quién ofrecerlo</b> · ${plural(C.length,'cliente')}${C.some(m=>m.hoy)?' · '+C.filter(m=>m.hoy).length+' hoy en ruta':''}</span><span aria-hidden="true">${ab?'▾':'▸'}</span></button>
+    ${ab?`<ul class="vo-l">${C.map(m=>{ const cel = m.c.fono && esCelular(m.c.fono); return `<li><div><b>${esc(m.c.nombre)}</b>${m.hoy?'<em>Hoy en ruta</em>':''}<small>Lo llevó ${plural(m.veces,'vez','veces')} en 90 días · último hace ${plural(m.dias,'día')} · suele ${m.modo==='display'?m.cant+' '+envAb(envDe(p),m.cant):m.cant+' un'}</small></div>
+      <div class="vo-b">${cel?`<a class="btn sm" href="https://wa.me/${fonoDig(m.c.fono)}?text=${encodeURIComponent(textoOfrecer(m.c, x, p))}" target="_blank" rel="noopener">💬 Ofrecer</a>`:''}<button type="button" class="btn sm primary" data-a="vo-add" data-c="${esc(m.c.id)}" data-sku="${esc(x.sku)}" data-q="${m.cant}">🛒 Agregar</button></div></li>`; }).join('')}</ul>${of?`<p class="xs" style="margin:6px 0 0;color:#067647">Oferta aprobada: ${clp(of.ofertaPrecio)} c/u hasta el ${esc(fechaDMA(of.hasta))}.</p>`:''}`:''}</div>`;
+}
+function vencBannerPedido(){
+  if (!carro || carro.editId || carro.paso!==2 || !carro.clienteId) return '';
+  const cid = carro.clienteId, L = vencMios().filter(x=>{ const d = vencDias(x.fecha); return d>=0 && d<=VENC_AVISO && !(carro.items[x.sku]?.cant>0) && stkVenta(x.sku).fisico>0; })
+    .map(x=>({x, p:prod(x.sku), m:compradoresSku(x.sku).find(m=>m.c.id===cid)})).filter(o=>o.p && o.m);
+  if (!L.length) return '';
+  return `<div class="vb" role="status"><b>⏳ Por vencer que este cliente suele llevar</b>${L.slice(0,4).map(({x,p,m})=>{ const of = ofertaVigente(x.sku); return `<div class="vb-it">${fotoHtml(x.sku,36)}<span><b>${esc(p.desc)}</b><small>${txtVence(x.fecha)}${of?' · oferta '+clp(of.ofertaPrecio):''} · suele ${m.modo==='display'?m.cant+' '+envAb(envDe(p),m.cant):m.cant+' un'}</small></span><button type="button" class="btn sm primary" data-a="vo-add" data-c="${esc(cid)}" data-sku="${esc(x.sku)}" data-q="${m.cant}">+ Agregar</button></div>`; }).join('')}</div>`;
+}
 /* ================= 2.117: Llegó lo que pidieron (cerrar el ciclo de la venta perdida) ================= */
 function compraDespues(cid, sku, desde){ return DB.pedidos.find(p=>vigente(p) && !p.anterior && p.clienteId===cid && p.fecha>desde && p.items.some(l=>l.sku===sku)); }
 function llegoGrupos(){
@@ -6263,7 +6314,7 @@ function vPedido(){
       ${esAdmin() && !Object.keys(FP).length && DB.fotosAviso!==false && DB.verFotos!==false ?`<div class="notice small row between" role="status" style="gap:10px"><span>Aún no hay fotos de productos. ${esAdmin()?'Cárgalas en <a href="#productos"><b>Productos → Fotos de productos</b></a>.':'Pídele al administrador que las cargue.'}</span><button class="btn sm ghost" type="button" data-a="fp-aviso-ok">Ocultar</button></div>`:''}
       ${(()=>{ const nP = enPedidoSkus().length; if (!nP && !carro.editId) { carro.soloPed = false; return chipsCat('ped', carro.cat||'', carro.fam||''); }
         return `<div class="seg pd-vista" role="group" aria-label="Qué productos ver"><button type="button" data-a="ped-vista" data-k="ped" aria-pressed="${!!carro.soloPed}">${carro.editId?'En el pedido':'En el carro'} <b class="tnum">${nP}</b></button><button type="button" data-a="ped-vista" data-k="todos" aria-pressed="${!carro.soloPed}">Todos los productos</button></div>${carro.soloPed?'':chipsCat('ped', carro.cat||'', carro.fam||'')}`; })()}
-      <div class="pd-srow"><div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="buscar">Buscar producto</label><input id="buscar" type="search" value="${esc(carro.q)}" autocomplete="off" placeholder="Buscar por SKU, nombre o código de barras"></div><button class="icon-btn" type="button" data-a="scan" data-d="pedido" aria-label="Escanear código de barras" title="Escanear código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6v12M6.5 6v12M10 6v12M13 6v12M17 6v12M21 6v12"/></svg></button>${carro.editId?'':`<button class="icon-btn pd-catb" type="button" data-a="cat-toggle" aria-expanded="${!!carro.catOpen}" aria-label="Pegar pedido del catálogo" title="Pegar pedido del catálogo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>`}</div></div>${catPanel}${origenBanner()}${eanPend?`<p class="notice small" role="status">El código <b>${esc(eanPend)}</b> no está asignado. Busca el producto y toca «Asignar código». <button class="btn sm ghost" type="button" data-a="ean-cancel">Cancelar</button></p>`:''}${alertaDeuda(carro.clienteId)}${sugerenciaPedido()}
+      <div class="pd-srow"><div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="buscar">Buscar producto</label><input id="buscar" type="search" value="${esc(carro.q)}" autocomplete="off" placeholder="Buscar por SKU, nombre o código de barras"></div><button class="icon-btn" type="button" data-a="scan" data-d="pedido" aria-label="Escanear código de barras" title="Escanear código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6v12M6.5 6v12M10 6v12M13 6v12M17 6v12M21 6v12"/></svg></button>${carro.editId?'':`<button class="icon-btn pd-catb" type="button" data-a="cat-toggle" aria-expanded="${!!carro.catOpen}" aria-label="Pegar pedido del catálogo" title="Pegar pedido del catálogo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>`}</div></div>${catPanel}${origenBanner()}${vencBannerPedido()}${eanPend?`<p class="notice small" role="status">El código <b>${esc(eanPend)}</b> no está asignado. Busca el producto y toca «Asignar código». <button class="btn sm ghost" type="button" data-a="ean-cancel">Cancelar</button></p>`:''}${alertaDeuda(carro.clienteId)}${sugerenciaPedido()}
       <div id="lista-prod" class="pd-lista">${listaPedidoHtml()||`<div class="empty"><h3>Sin resultados para «${esc(carro.q)}»</h3><p>Prueba con el SKU o parte del nombre.</p></div>`}</div>
     </section>
     <div class="sticky-cart${its.length?'':' vacio'}"><button class="cartbar" type="button" data-a="paso" data-n="3" ${its.length?'':'disabled'}><span><b>${clp(t.total)}</b><span class="xs">${plural(its.length,'producto')} · neto ${clp(t.neto)}</span></span><span style="font-weight:600">Cerrar pedido →</span></button></div>`;
@@ -7314,7 +7365,7 @@ let stkQ = '', stkAjuste = null, stkVista = 'con';
 /* Vencimientos: fechas de vencimiento registradas por producto en el camión de cada vendedor (DB.venc). */
 const VENC_AVISO = 30, VENC_URGENTE = 15;
 const vencDias = f => Math.round((new Date(f+'T00:00:00') - new Date(hoy()+'T00:00:00'))/DIA_MS);
-const vencMios = () => (DB.venc||[]).filter(x=>x.vid===DB.actual).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+const vencMios = () => (DB.venc||[]).filter(x=>x.vid===DB.actual && !x.agotado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
 const vencSku = sku => vencMios().filter(x=>x.sku===sku && vencDias(x.fecha)<=VENC_AVISO)[0];
 const txtVence = f => { const d = vencDias(f); return d<0 ? 'vencido hace '+plural(-d,'día') : d===0 ? 'vence hoy' : d===1 ? 'vence mañana' : 'vence en '+plural(d,'día')+' ('+fechaDM(f+'T00:00:00')+')'; };
 /* ===== 2.54: solicitud de precio de oferta por vencimiento ===== */
@@ -7574,7 +7625,7 @@ function cardVenc(){
       <div class="vx-top">${fotoHtml(x.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
         <div class="vx-tit"><b>${esc(p?.desc||x.sku)}</b><div class="vx-chips"><span class="vx-urg ${g==='venc'||g==='urg'?'alto':''}">⏱ ${txtVence(x.fecha)}</span>${(DB.solOfertas||[]).some(o=>o.sku===x.sku&&o.estado==='pendiente')?'<span class="vx-est" style="--c:#EA580C">Oferta pedida</span>':''}</div></div></div>
       <div class="vx-datos"><div><span>Unidades</span><b>${x.cant?x.cant.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(x.fecha))}</b></div><div><span>En riesgo</span><b>${val?clp(val):'—'}</b></div></div>
-      ${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}</div>
+      ${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}${vencProyHtml(x, d)}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}${x.vendidas?`<span>Vendidas del lote: ${x.vendidas.toLocaleString('es-CL')} un</span>`:''}</div>
       <div class="vx-acc dos"><button class="vx-b ${g==='ok'?'':'pri'} ancho" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>
       ${solSt.vencId===x.id?`<div class="vx-form">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
     ${vencAdd||!L.length?`<div class="vc-add">
@@ -9305,6 +9356,10 @@ document.addEventListener('click', async e=>{
     case 'sol-f': solF = el.dataset.v; render(); break;
     case 'venc-f': vencF = el.dataset.v; render(); break;
     case 'venc-add': vencAdd = true; render(); $('#vc-prod')?.focus(); break;
+    case 'vo-add': { const c = cli(el.dataset.c), sku = el.dataset.sku; if (!c) break; const prev = carro; if (prev && carroConItems(prev) && prev.clienteId && prev.clienteId!==c.id) BORR[prev.clienteId] = copiaBorr(prev);
+      carro = (prev && prev.clienteId===c.id && !prev.editId) ? prev : (BORR[c.id] || Object.assign(carroVacio(), {clienteId:c.id})); const pp = prod(sku), env = ventaDe(pp)!=='unidad' && pp.disp>1;
+      const q = Number(el.dataset.q)||1; const st = stkVenta(sku).fisico, maxQ = env ? Math.floor(st/pp.disp) : st; carro.items[sku] = {cant:Math.max(1, Math.min(q, maxQ||1)), modo:env?'display':'unidad'}; carro.paso = 2; persistirBorrador(); irA('pedido'); toast('Agregado al pedido de '+c.nombre+'.'); break; }
+    case 'vo-ver': vencOfAbierta = vencOfAbierta===id ? null : id; render(); break;
     case 'venc-quitar': DB.venc = (DB.venc||[]).filter(x=>x.id!==id); guardar(); render(); toast('Vencimiento quitado.'); break;
     case 'correo-codigo': { const c = (DB.correoCierre ||= {}); if (!c.clave){ c.clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,'0')).join(''); guardar(); } copiar(codigoScript(c.clave), el); break; }
     case 'correo-prueba': { const c = correoCfg(); (DB.colaCorreo ||= []).push({id:uid(), asunto:'Prueba de Ruta App', cuerpo:'Si recibiste este correo, el envío automático del cierre del día está funcionando. Debe venir un PDF adjunto; si no lo trae, actualiza el código del script (paso 2).\n\nRuta App '+VERSION, para:c.para, creado:new Date().toISOString(), pdf:pdfBase64(pdfTexto('PRUEBA DE RESPALDO\nRuta App '+VERSION+'\nSi puedes leer este PDF, el adjunto funciona.','Prueba')), nombre:'prueba_respaldo.pdf'}); guardar(); const n = await enviarCorreos(); render(); toast(n ? 'Correo de prueba enviado a '+c.para+'. Revisa tu bandeja (y Spam).' : 'Sin internet: el correo de prueba quedó en cola.', 6000); break; }
@@ -9664,6 +9719,7 @@ document.addEventListener('click', async e=>{
       if (carro.origen) DB.pedidos[DB.pedidos.length-1].origen = carro.origen;
       { const np = DB.pedidos[DB.pedidos.length-1], me = Object.fromEntries(Object.entries(carro.pkFalta||{}).filter(([k,v])=>v>0 && carro.items[k]?.cant>0)); if ((carro.sinStock||[]).length || Object.keys(me).length) np.faltas = {sin:carro.sinStock||[], menos:me}; }
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
+      its.forEach(l=>{ if (!(carro.pendEnt||{})[l.sku]) vencConsumir(l.sku, unidadesItem(l.cant, l.modo, l.disp), pid); });
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
       if (BLE.dev) imprimir(pid); break; }
