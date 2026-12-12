@@ -1119,6 +1119,14 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.115: confirmación al cliente */
+.cf-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:10px}.cf-k{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--surface-2)}.cf-k b{font-size:18px;font-variant-numeric:tabular-nums;line-height:1.1}.cf-k span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.cf-k.ok b{color:#067647}.cf-k.pe b{color:#175CD3}.cf-k.me b{color:#B54708}.cf-k.no b{color:#B42318}.cf-k.tot{grid-column:span 2}
+.cf-chat{padding:12px;border-radius:14px;background:#EFEAE2;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px;margin-bottom:10px;max-height:340px;overflow:auto}
+.cf-bur{position:relative;margin-left:auto;max-width:92%;padding:8px 10px 18px;border-radius:10px 0 10px 10px;background:#D9FDD3;color:#111B21;font-size:13.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.12);overflow-wrap:break-word}
+.cf-hora{position:absolute;right:8px;bottom:3px;font-size:10.5px;color:#667781}
+.lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+:root[data-theme="dark"] .cf-chat{background-color:#0B141A;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)}:root[data-theme="dark"] .cf-bur{background:#005C4B;color:#E9EDEF}:root[data-theme="dark"] .cf-hora{color:#99BEB7}
 /* 2.114.2: tarjetas de vencimientos y solicitudes de oferta */
 .vx{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;background:var(--surface);min-width:0}
 .vx-top{display:flex;gap:12px;align-items:flex-start;min-width:0}.vx-top>.pd-foto{flex:none;border-radius:14px}
@@ -1565,7 +1573,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.114.2';
+const VERSION = '2.115.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3069,6 +3077,7 @@ function vInicio(){
   { const vp = u ? resumenPerdidas(perdidasDe(DB.actual, desdeDias(7)).filter(x=>!x.alAbast)) : []; if (vp.length) tareas.push(['info', 'Venta perdida esta semana: '+clp(vp.reduce((a,r)=>a+r.monto,0))+' en '+plural(vp.length,'producto')+' sin stock. Súmala a tu pedido a la central.', '#abastecimiento', 'Ver']); }
   { const pf = u ? DB.pedidos.filter(x=>pendFact(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; const urg = pf.filter(pendMesAnt);
     if (pf.length) tareas.unshift([urg.length?'':'info', plural(pf.length,'venta pendiente','ventas pendientes')+' de facturar ('+clp(pf.reduce((a,x)=>a+x.total,0))+')'+(urg.length?'; '+plural(urg.length,'es','son')+' del mes pasado.':'.'), '#documentos', 'Ver', 'doc-tipo" data-v="pendiente']); }
+  { const sc = u ? porConfirmar() : []; if (sc.length) tareas.unshift(['', plural(sc.length,'pedido')+' de WhatsApp sin confirmar al cliente. Avísale qué va, qué llega otro día y qué no hay.', '#documentos', 'Ver', 'doc-conf" data-v="1']); }
   const pe = u ? DB.pedidos.filter(x=>pendEntrega(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; if (pe.length) tareas.unshift(['', plural(pe.length,'pedido')+' pendiente'+(pe.length>1?'s':'')+' de entrega a clientes.', '#documentos', 'Ver']);
   { const dr = diasSinRespaldo(); if (u && DB.pedidos.length && (dr===null || dr>=3)) tareas.push(['', dr===null ? 'Aún no has hecho un respaldo de tus datos. Si pierdes el teléfono, pierdes pedidos y clientes.' : 'Tu último respaldo fue hace '+plural(dr,'día')+'.', '#perfil', 'Respaldar']); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
@@ -4332,6 +4341,43 @@ function importarPedidoCatalogo(txt, como){
 }
 
 
+
+/* ================= 2.115: Confirmación del pedido al cliente ================= */
+let docConf = false;
+const esRemoto = p => !!(p.origen || p.distancia);
+const porConfirmar = () => DB.pedidos.filter(p=>esRemoto(p) && !p.confirmado && vigente(p) && !p.anterior && (esAdmin() || p.vendedorId===DB.actual) && Date.now()-new Date(p.ingresado||p.fecha).getTime() < 7*DIA_MS);
+function partesConfirma(p){
+  const va = p.items.filter(l=>!lineaPend(p,l)), otro = p.items.filter(l=>lineaPend(p,l)), f = p.faltas||{};
+  const cantTx = l => { const u = unidadesItem(l.cant,l.modo,l.disp); return l.modo==='display' ? l.cant+' '+envAb(envDe(prod(l.sku)),l.cant)+(l.disp>1?' ('+u.toLocaleString('es-CL')+' un)':'') : u.toLocaleString('es-CL')+' un'; };
+  const menos = Object.entries(f.menos||{}).map(([sku,n])=>({sku, desc:p.items.find(l=>l.sku===sku)?.desc||prod(sku)?.desc||sku, n})).filter(x=>x.n>0);
+  return {va, otro, sin:f.sin||[], menos, cantTx, en:entregaDe(p)};
+}
+function textoConfirma(p){
+  const c = cli(p.clienteId)||{}, u = vend(p.vendedorId)||{}, P = partesConfirma(p), L = [];
+  const n = p.origen?.id ? 'N° '+p.origen.id : nroDoc(p), saludo = c.contacto ? c.contacto.split(' ')[0] : c.nombre;
+  L.push('*✅ Pedido confirmado · '+n+'*', '', 'Hola '+(saludo||'')+', recibimos tu pedido'+(p.origen?.t?' del '+fechaDMA(fechaLocal(new Date(p.origen.t).toISOString())):'')+'. Así queda:');
+  const lin = l => '• '+P.cantTx(l)+' '+l.desc+' — '+clp(lineaSubtotal(l));
+  if (P.va.length){ L.push('', '*📦 Va en esta entrega ('+P.va.length+')*'); P.va.forEach(l=>L.push(lin(l))); }
+  if (P.otro.length){ L.push('', '*⏳ Te lo llevamos '+(P.en.prometida?'el '+new Date(P.en.prometida+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'en la próxima visita')+' ('+P.otro.length+')*'); P.otro.forEach(l=>L.push(lin(l))); }
+  if (P.menos.length){ L.push('', '*⚠️ Va menos de lo pedido*'); P.menos.forEach(x=>L.push('• '+x.desc+': faltaron '+x.n.toLocaleString('es-CL')+' un')); }
+  if (P.sin.length){ L.push('', '*❌ Sin stock por ahora ('+P.sin.length+')*'); P.sin.forEach(x=>L.push('• '+x.desc)); L.push('_Te avisamos apenas llegue._'); }
+  L.push('', '*Total: '+clp(p.total)+'*'+(p.pago?' · '+(MEDIOS[p.pago]||p.pago):'')+(p.pago==='credito'?' · vence el '+fechaDMA(fechaLocal(new Date(venceDe(p)).toISOString())):''));
+  L.push('', 'Si algo no calza, responde este mensaje. ¡Gracias por tu compra!', '— '+(u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:''));
+  return L.join('\n');
+}
+function urlWaConfirma(p){ const c = cli(p.clienteId)||{}; const f = c.fono && esCelular(c.fono) ? fonoDig(c.fono) : ''; return 'https://wa.me/'+f+'?text='+encodeURIComponent(textoConfirma(p)); }
+function secConfirma(p){
+  const c = cli(p.clienteId)||{}, P = partesConfirma(p), remoto = esRemoto(p), cel = c.fono && esCelular(c.fono), cf = p.confirmado;
+  const nIt = (x, t, cls) => x ? `<div class="cf-k ${cls}"><b>${x}</b><span>${t}</span></div>` : '';
+  return `<details class="card pleg-f cf" data-pl="conf"${plegAbierto('conf')||(remoto&&!cf)?' open':''}><summary><b>📲 Confirmación al cliente</b>${cf?`<span class="pill ok">Enviada ${esc(fechaHoraCorta(cf.fecha).slice(0,5))}</span>`:remoto?'<span class="pill warn">Por enviar</span>':'<span class="pill neutral">Opcional</span>'}</summary>
+    <p class="xs muted" style="margin:6px 0 10px">${remoto?'Este pedido llegó por WhatsApp. El cliente no ve el picking: avísale qué va en la entrega, qué llega otro día y qué no hay.':'Envía al cliente el detalle de su pedido.'}</p>
+    <div class="cf-kpi">${nIt(P.va.length,'van','ok')}${nIt(P.otro.length,'otro día','pe')}${nIt(P.menos.length,'con menos','me')}${nIt(P.sin.length,'sin stock','no')}<div class="cf-k tot"><b>${clp(p.total)}</b><span>${esc(MEDIOS[p.pago]||p.pago||'')}</span></div></div>
+    <div class="cf-chat" aria-label="Vista previa del mensaje"><div class="cf-bur">${esc(textoConfirma(p)).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/\n/g,'<br>')}<span class="cf-hora">${new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})} ✓✓</span></div></div>
+    ${cel?'':`<p class="notice small">${esc(c.nombre||'El cliente')} no tiene un celular válido en su ficha. WhatsApp se abrirá para que elijas el chat.</p>`}
+    <div class="vx-acc dos"><a class="vx-b pri ancho" href="${esc(urlWaConfirma(p))}" target="_blank" rel="noopener" data-a="conf-marcar" data-id="${esc(p.id)}" data-via="wa"><i aria-hidden="true">💬</i>${cf?'Enviar de nuevo':'Enviar por WhatsApp'}</a><button class="vx-b" type="button" data-a="conf-marcar" data-id="${esc(p.id)}" data-via="copia"><i aria-hidden="true">📋</i>Copiar</button></div>
+    ${cf?`<p class="xs muted" style="margin:8px 0 0">✓ Enviada el ${esc(fechaHoraCorta(cf.fecha))} por ${esc(vend(cf.por)?.nombre||'—')}. <button class="lnk" type="button" data-a="conf-quitar" data-id="${esc(p.id)}">Marcar como no enviada</button></p>`:''}
+  </details>`;
+}
 /* ================= 2.114: Trazabilidad de pedidos del catálogo ================= */
 function pedIdent(txt){
   const m = String(txt||'').match(/#RA:\S*?~([A-Za-z0-9_-]+)/); if (!m) return null;
@@ -4420,6 +4466,7 @@ function secTraza(p){
     {t:'Recibido en Ruta App', f:o.recibido, d:vend(o.por)?.nombre||'', ok:true},
     {t:'Cliente identificado', d:o.como, ok:true},
     {t:'Pedido guardado', f:p.ingresado||p.fecha, d:nroDoc(p)+' · '+clp(p.total), ok:true},
+    p.confirmado ? {t:'Confirmado al cliente', f:p.confirmado.fecha, d:'Por WhatsApp · '+(vend(p.confirmado.por)?.nombre||''), ok:true} : {t:'Confirmación al cliente', d:'Aún no se envía', ok:false},
     p.anulado ? {t:'Anulado', f:p.anulado.fecha, d:p.anulado.motivo, mal:true} : en.estado==='pendiente' ? {t:'Entrega pendiente', d:en.prometida?'Comprometida para el '+fechaDMA(en.prometida):'Sin fecha comprometida', ok:false} : {t:'Entregado', f:en.fecha||p.fecha, d:vend(en.por)?.nombre||'', ok:true}];
   return `<details class="card pleg-f" data-pl="traza"${plegAbierto('traza')?' open':''}><summary><b>🧭 Trazabilidad del pedido</b><span class="pill info">Catálogo</span></summary>
     <ol class="trz">${pasos.map(x=>`<li class="${x.mal?'mal':x.ok?'ok':'pend'}"><i aria-hidden="true"></i><div><b>${esc(x.t)}</b>${x.f?`<span class="xs muted">${esc(fechaHoraCorta(x.f))}</span>`:''}${x.d?`<span class="xs">${esc(x.d)}</span>`:''}</div></li>`).join('')}</ol>
@@ -5989,7 +6036,7 @@ async function imprimirPicking(pid){
 function quitarNoMarcados(){
   const its = carroItems(); let n = 0;
   const vpOn = carro.clienteId && !carro.editId && DB.vpAuto!==false;
-  its.forEach(l=>{ if (!pickOk(l)){ if (vpOn){ const pp = prod(l.sku); if (pp) anotarPerdida(l.sku, l.modo, 'picking', 0, null, unidadesItem(l.cant, l.modo, pp.disp)); } delete carro.items[l.sku]; if (carro.pick) delete carro.pick[l.sku]; if (carro.precios) delete carro.precios[l.sku]; if (carro.manual) delete carro.manual[l.sku]; n++; } });
+  its.forEach(l=>{ if (!pickOk(l)){ (carro.sinStock ||= []).push({sku:l.sku, desc:l.desc, uds:unidadesItem(l.cant, l.modo, l.disp)}); if (vpOn){ const pp = prod(l.sku); if (pp) anotarPerdida(l.sku, l.modo, 'picking', 0, null, unidadesItem(l.cant, l.modo, pp.disp)); } delete carro.items[l.sku]; if (carro.pick) delete carro.pick[l.sku]; if (carro.precios) delete carro.precios[l.sku]; if (carro.manual) delete carro.manual[l.sku]; n++; } });
   persistirBorrador(); return n;
 }
 function pickingHtml(its){
@@ -6946,6 +6993,7 @@ function vDocumentos(){
   let lista = DB.pedidos.filter(p=>(esAdmin() || p.vendedorId===DB.actual) && new Date(p.fecha).getTime()>=desde && (!docCli || p.clienteId===docCli));
   if (q) lista = lista.filter(p=>{ const c = cli(p.clienteId)||{}; return norm(c.nombre+' '+c.rut+' '+c.codigo+' '+nroDoc(p)+' '+(p.dte?.folio||'')).includes(q); });
   if (docEnt==='pend') lista = lista.filter(pendEntrega);
+  if (docConf) lista = lista.filter(p=>esRemoto(p) && !p.confirmado && vigente(p));
   const nTipo = k => lista.filter(p=>!p.anulado && (p.doc||'factura')===k).length;
   const cnt = {factura:nTipo('factura'), boleta:nTipo('boleta'), pendiente:nTipo('pendiente')};
   if (docTipo) lista = lista.filter(p=>(p.doc||'factura')===docTipo && (docTipo!=='pendiente' || !p.anulado));
@@ -6959,7 +7007,7 @@ function vDocumentos(){
     <div class="seg" role="group" aria-label="Período">${[['1','Hoy'],['7','7 días'],['30','30 días'],['todo','Todo']].map(([k,t])=>`<button type="button" data-a="doc-rango" data-v="${k}" aria-pressed="${docRango===k}">${t}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Documento">${[['','Todos'],['factura','Facturas · '+cnt.factura],['boleta','Boletas · '+cnt.boleta],['pendiente','Pendientes de facturar · '+cnt.pendiente]].map(([k,t])=>`<button type="button" data-a="doc-tipo" data-v="${k}" aria-pressed="${docTipo===k}">${t}</button>`).join('')}</div>
     ${docTipo==='pendiente'&&lista.length?`<p class="notice small" role="status">${plural(lista.length,'venta')} sin factura ni boleta · <b>${clp(lista.reduce((a,p)=>a+p.total,0))}</b>. Abre cada una y toca «Registrar factura o boleta» cuando la emitas.</p>`:''}
-    <div class="seg" role="group" aria-label="Entrega">${[['','Todos'],['pend','Pendientes de entrega']].map(([k,t])=>`<button type="button" data-a="doc-ent" data-v="${k}" aria-pressed="${docEnt===k}">${t}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Entrega">${[['','Todos'],['pend','Pendientes de entrega']].map(([k,t])=>`<button type="button" data-a="doc-ent" data-v="${k}" aria-pressed="${docEnt===k}">${t}</button>`).join('')}<button type="button" data-a="doc-conf" aria-pressed="${docConf}">📲 Sin confirmar · ${porConfirmar().length}</button></div>
     <div class="row between"><span class="xs muted">${plural(lista.length,'documento')} en la lista</span>${lista.length&&!enMarco?'<button class="btn sm" type="button" data-a="doc-exportar">Exportar lista (Excel)</button>':''}</div>
     <div id="doc-lista">${filasDocs(lista)}</div>
   </section>`.replace('<section class="card">', pfTodos.length&&docTipo!=='pendiente'?`<div class="alerta" role="status"><b>${plural(pfTodos.length,'venta pendiente','ventas pendientes')} de facturar · ${clp(pfTodos.reduce((a,p)=>a+p.total,0))}</b><span>${pfUrg.length?plural(pfUrg.length,'es','son')+' del mes pasado: emítelas cuanto antes (plazo usual: día 10). ':''}<button class="btn sm" type="button" data-a="doc-tipo" data-v="pendiente">Ver pendientes</button></span></div><section class="card">`:'<section class="card">');
@@ -6999,6 +7047,7 @@ function vDocumento(p){
     <div class="ent-lista" role="list">${p.items.map(l=>{ const lp = lineaPend(p,l); return `<div class="ent-l" role="listitem"><span>${esc(l.desc)}<br><span class="xs muted">${l.modo==='display'?l.cant+' '+envAb(envDe(prod(l.sku)),l.cant)+' x'+l.disp:unidadesItem(l.cant,l.modo,l.disp)+' un'}</span></span><button type="button" class="btn sm ${lp?'':'ok'}" data-a="ent-linea" data-id="${esc(p.id)}" data-sku="${esc(l.sku)}" aria-pressed="${!lp}" title="Tocar para cambiar">${lp?'Pendiente':'Entregado ✓'}</button></div>`; }).join('')}</div>
     <p class="xs muted">Toca cada producto para marcarlo entregado o pendiente. El PDF y el comprobante lo muestran por producto.</p>
     <div class="row">${pend?`<button class="btn primary" type="button" data-a="entrega-marcar" data-id="${esc(p.id)}">Marcar todo entregado</button>`:`<button class="btn" type="button" data-a="entrega-pend" data-id="${esc(p.id)}">Volver todo a pendiente</button>`}</div></section>`; })():''}
+  ${!p.anulado&&!p.anterior?secConfirma(p):''}
   ${secTraza(p)}
   ${!p.anulado&&!p.anterior?secDocumento(p):''}
   ${!p.anulado&&!p.anterior?secDevol(p):''}
@@ -9229,6 +9278,9 @@ document.addEventListener('click', async e=>{
     case 'pk-menos-ok': { const sku = el.dataset.sku, l = carroItems().find(x=>x.sku===sku); carro.pickEd = null; if (l){ (carro.pick ||= {})[sku] = pickClave(l); if (carro.pendEnt) delete carro.pendEnt[sku]; } persistirBorrador(); render(); break; }
     case 'pk-nohay': { const sku = el.dataset.sku; if (carro.pick) delete carro.pick[sku]; if (carro.pendEnt) delete carro.pendEnt[sku]; carro.pickNo = true; persistirBorrador(); render(); break; }
     case 'pk-ver': carro.pkVer = el.dataset.k; render(); break;
+    case 'conf-marcar': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; p.confirmado = {fecha:new Date().toISOString(), por:DB.actual, via:el.dataset.via||'wa'}; guardar(); setTimeout(render, 400); if (el.dataset.via==='copia'){ const tx = textoConfirma(p); try { await navigator.clipboard.writeText(tx); toast('Confirmación copiada. Pégala en el chat del cliente.'); } catch(_){ toast('No se pudo copiar.'); } } break; }
+    case 'conf-quitar': { const p = DB.pedidos.find(x=>x.id===id); if (p){ delete p.confirmado; guardar(); render(); } break; }
+    case 'doc-conf': { docConf = !docConf; render(); break; }
     case 'pk-todos': { carro.pick ||= {}; carroItems().forEach(l=>{ if (!pickPend(l)) carro.pick[l.sku] = pickClave(l); }); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} persistirBorrador(); render(); toast('Todo marcado como separado.'); break; }
     case 'pk-pend': { const sku = el.dataset.sku; carro.pendEnt ||= {}; if (carro.pendEnt[sku]) delete carro.pendEnt[sku]; else { carro.pendEnt[sku] = true; if (carro.pick) delete carro.pick[sku]; }
       persistirBorrador(); render(); toast(carro.pendEnt[sku] ? 'Queda pendiente de entrega. No cuenta como venta perdida.' : 'Ya no queda pendiente.'); break; }
@@ -9460,6 +9512,7 @@ document.addEventListener('click', async e=>{
       DB.pedidos.push({id:pid,nro:DB.seq,fecha:fechaP,vendedorId:DB.actual,clienteId:carro.clienteId,entrega: carro.entrega==='pendiente' ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual} : pendSk.length ? {estado:'pendiente', prometida:carro.entregaFecha||'', por:DB.actual, pend:pendSk} : {estado:'entregado', fecha:ahora, por:DB.actual}, items:its,neto:t.neto,iva:t.iva,total:t.total,pago:carro.pago,doc:carro.doc,pagado:carro.pago!=='credito',
         pagoInfo:{numero: conComp ? String(carro.numero).trim() : '', ...pagDatos(carro), fotoId, recibido: carro.pago==='efectivo' ? parsePrecio(carro.recibido) : null}});
       if (carro.origen) DB.pedidos[DB.pedidos.length-1].origen = carro.origen;
+      { const np = DB.pedidos[DB.pedidos.length-1], me = Object.fromEntries(Object.entries(carro.pkFalta||{}).filter(([k,v])=>v>0 && carro.items[k]?.cant>0)); if ((carro.sinStock||[]).length || Object.keys(me).length) np.faltas = {sin:carro.sinStock||[], menos:me}; }
       its.forEach(l=>movStock(DB.actual, l.sku, 'venta', -unidadesItem(l.cant, l.modo, l.disp), 0, pid));
       (fV ? (DB.visitas[fV] ||= {}) : visitasHoy())[carro.clienteId] = {estado:'venta',hora:fechaP,pedidoId:pid,...(carro.distancia?{distancia:true}:{})}; if (carro.distancia){ const np = DB.pedidos[DB.pedidos.length-1]; np.distancia = true; if (fV) np.ingresado = ahora; } else evento('v', carro.clienteId);
       guardar(); const nom = cli(carro.clienteId)?.nombre; carroNuevo(); diaSel = hoyDia(); docSel = pid; docVolver = 'clientes'; docAbrir = true; irA('documentos'); toast('Pedido de '+nom+' guardado: '+clp(t.total)+'. Imprime el comprobante.');
