@@ -1119,6 +1119,7 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+.aud-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aud-src .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;text-align:center;line-height:1.2}.aud-src .btn span{font-size:20px}
 /* 2.120: cierre con indicadores */
 .ck{display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--accent)}.ck-h{display:flex;justify-content:space-between;gap:12px;align-items:center}.ck-h h2{margin:2px 0;font-size:28px;font-variant-numeric:tabular-nums}.ck-h em{font-style:normal;font-size:12.5px;font-weight:700}.ck-h em.up{color:#067647}.ck-h em.dn{color:#B42318}
 .ck-meta{flex:none;width:70px;height:70px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:radial-gradient(closest-side,var(--surface) 74%,transparent 76%),conic-gradient(#17B26A calc(var(--p)*1%),var(--surface-2) 0)}.ck-meta b{font-size:17px}.ck-meta span{font-size:11px;color:var(--muted)}
@@ -1627,7 +1628,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.120.1';
+const VERSION = '2.120.2';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -8470,7 +8471,7 @@ function pintarAud(){
   const c = audSt && cli(audSt.cid); if (!c) return;
   const ops = DB.productos.slice().sort((a,b)=>a.desc.localeCompare(b.desc,'es')).map(p=>[p.sku, p.desc]);
   $('#panel-c').innerHTML = `<h2>Exhibición y competencia</h2><p class="small muted">${esc(c.nombre)} · ${fechaDMA(hoy())}</p>
-    <div class="field"><span class="lbl">Foto de la exhibición o góndola</span><div class="row"><label class="btn sm" for="aud-foto">${audSt.foto?'Cambiar foto':'Tomar foto'}</label>${audSt.foto?'<span class="pill ok">Foto lista</span>':''}</div><input type="file" id="aud-foto" accept="image/*" capture="environment" hidden>${audSt.foto?`<img src="${audSt.foto}" alt="Foto de la exhibición" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px">`:''}</div>
+    <div class="field"><span class="lbl">Foto de la exhibición o góndola</span><div class="aud-src"><label class="btn" for="aud-foto"><span aria-hidden="true">📷</span>${audSt.foto?'Tomar otra':'Tomar foto'}</label><label class="btn" for="aud-gal"><span aria-hidden="true">🖼️</span>Elegir de galería</label></div>${audSt.foto?'<span class="pill ok" style="margin-top:8px;display:inline-flex">Foto lista</span>':'<p class="xs muted" style="margin:6px 0 0">Saca la foto ahora o sube una que ya tengas en el teléfono.</p>'}<input type="file" id="aud-foto" accept="image/*" capture="environment" hidden><input type="file" id="aud-gal" accept="image/*" hidden>${audSt.foto?`<img src="${audSt.foto}" alt="Foto de la exhibición" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px">`:''}</div>
     <p class="lbl" style="margin:6px 0 0">Precios de la competencia en este local</p>
     ${audSt.precios.map((x,i)=>`<div class="aud-row"><select class="input" data-aud="sku" data-i="${i}" aria-label="Nuestro producto equivalente"><option value="">Nuestro producto equivalente…</option>${ops.map(([k,d])=>`<option value="${esc(k)}" ${x.sku===k?'selected':''}>${esc(d)}</option>`).join('')}</select><input class="input" data-aud="marca" data-i="${i}" value="${esc(x.marca)}" placeholder="Producto de la competencia (ej: Lays 230g)" aria-label="Producto de la competencia"><input class="input num" data-aud="precio" data-i="${i}" inputmode="numeric" value="${esc(x.precio)}" placeholder="Precio c/u" aria-label="Precio de la competencia"></div>`).join('')}
     <button class="btn sm ghost" type="button" data-a="aud-mas">+ Otro precio</button>
@@ -8490,7 +8491,7 @@ function vCompetencia(){
   const porProd = {};
   A.forEach(a=>a.precios.forEach(x=>{ const k = x.sku || '—'; (porProd[k] ||= []).push({...x, cid:a.cid, dia:a.dia}); }));
   const filas = Object.entries(porProd).map(([sku, L])=>{ const p = prod(sku), nuestro = p ? precioVigente(p) : 0, min = Math.min(...L.map(x=>x.precio)); return {sku, p, nuestro, min, L, dif: nuestro ? (nuestro-min)/nuestro*100 : 0}; }).sort((a,b)=>b.dif-a.dif);
-  return `<div><h1>Exhibición y competencia</h1><p class="muted small">Fotos de góndola y precios de la competencia anotados en las visitas. Se registran desde Clientes › menú ⋯ › «Foto de exhibición y competencia».</p></div>
+  return `<div><h1>Exhibición y competencia</h1><p class="muted small">Fotos de góndola y precios de la competencia anotados en las visitas. Se registran desde Clientes › menú ⋯ › «Foto de exhibición y competencia», tomando la foto o eligiéndola de la galería.</p></div>
   <div class="seg" role="group" aria-label="Período">${[[7,'7 días'],[30,'30 días'],[90,'90 días'],[0,'Todo']].map(([k,t])=>`<button type="button" data-a="comp-per" data-v="${k}" aria-pressed="${compPer===k}">${t}</button>`).join('')}</div>
   <section class="card"><h2>Precios de la competencia</h2>
     ${filas.length?`<div class="table-wrap"><table class="comp-tbl"><thead><tr><th>Nuestro producto</th><th class="r">Nuestro c/u</th><th>Competencia</th></tr></thead><tbody>${filas.map(f=>`<tr><td>${f.p?esc(f.p.desc):'<span class="muted">Sin producto equivalente</span>'}${f.p?`<div class="xs muted">SKU ${esc(f.sku)}</div>`:''}${f.p&&f.min<f.nuestro?`<span class="pill bad">Competencia ${numTxt(f.dif,0)}% más barata</span>`:''}</td><td class="r num">${f.nuestro?clp(f.nuestro):'—'}</td><td>${f.L.slice(0,4).map(x=>`<div><b class="tnum">${clp(x.precio)}</b> ${esc(x.marca)} <span class="xs muted">· ${esc(cli(x.cid)?.nombre||'')} · ${fechaDMA(x.dia).slice(0,5)}</span></div>`).join('')}${f.L.length>4?`<div class="xs muted">y ${f.L.length-4} más</div>`:''}</td></tr>`).join('')}</tbody></table></div>
@@ -8608,7 +8609,7 @@ const AYUDA = [
       '<b>Merma y conteo</b>: registra vencidos, quebrados y devoluciones, y haz el conteo físico.')],
   ['perdidas', 'Venta perdida, exhibición y competencia', 'perdidas', false,
     AY_LISTA('<b>Venta perdida</b>: lo que el cliente pidió y no tenías. Sirve para pedir mejor a la central.',
-      '<b>Exhibición y competencia</b>: registra cómo está tu producto en el local y los precios de la competencia.')],
+      '<b>Exhibición y competencia</b>: registra cómo está tu producto en el local y los precios de la competencia. Se hace desde <b>Clientes › menú ⋯ › Foto de exhibición y competencia</b>: toca <b>📷 Tomar foto</b> para usar la cámara o <b>🖼️ Elegir de galería</b> para subir una foto que ya tienes en el teléfono.')],
   ['recorrido', 'Recorrido GPS (historial de la ruta)', 'recorrido', false,
     '<p>En <b>Más → Recorrido GPS</b> ves en el mapa por dónde anduviste cada día, con los pedidos (verde), «No compró» (morado) y cobros (amarillo), los kilómetros y el horario.</p>'+
     AY_LISTA('Se registra solo con la <b>jornada abierta</b>.', 'Guarda tu posición cada 40 metros o 5 minutos <b>mientras la app está abierta en pantalla</b>. Si la cierras, se pausa; los pedidos y visitas igual guardan dónde se hicieron.', 'El administrador puede elegir el vendedor y el día.', 'El historial queda 60 días en el teléfono y va en el respaldo.')+
@@ -10304,7 +10305,7 @@ document.addEventListener('change', e=>{
   if (t.dataset && t.dataset.fpasoc!=null && t.value && fpSt && fpSt.pend){ const i = Number(t.dataset.fpasoc), x = fpSt.pend[i], sku = t.value; if (x){ fpGuardar(sku, x.d).then(()=>{ fpSt.pend.splice(i,1); fpSt.ok++; render(); toast('Foto asignada a '+(prod(sku)?.desc||sku)+'.'); }); } }
   if (t.id==='ver-fotos'){ DB.verFotos = t.checked; guardar(); render(); toast(t.checked?'Fotos de productos activadas.':'Fotos de productos ocultas.'); }
   if (t.id==='dev-foto' && t.files[0]){ const f = t.files[0]; t.value = ''; leerDevForm(); comprimir(f).then(d=>{ if (devSt){ devSt.foto = d; render(); toast('Foto lista.'); } }, err=>toast(err.message)); }
-  if (t.id==='aud-foto' && t.files[0]){ const f = t.files[0]; t.value = ''; leerAud(); comprimir(f).then(d=>{ if (audSt){ audSt.foto = d; pintarAud(); } }, err=>toast(err.message)); }
+  if ((t.id==='aud-foto' || t.id==='aud-gal') && t.files[0]){ const f = t.files[0]; t.value = ''; leerAud(); comprimir(f).then(d=>{ if (audSt){ audSt.foto = d; pintarAud(); } }, err=>toast(err.message)); }
   if (t.dataset && t.dataset.docfoto && t.files[0]){
     const pid = t.dataset.docfoto, file = t.files[0]; t.value = '';
     comprimir(file).then(async d=>{ const p = DB.pedidos.find(x=>x.id===pid); if (!p) return; const fid = 'd_'+pid; await FOTOS.put(fid, d); p.docFotoId = fid; guardar(); render(); toast('Foto guardada en el documento.'); }, err=>toast(err.message));
