@@ -1506,7 +1506,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.113.0';
+const VERSION = '2.113.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3862,19 +3862,52 @@ function abrir(){
     '<label for="f-r">RUT (opcional)</label><input class="in" id="f-r" value="'+esc(f.r||(D.cli?D.cli.r:''))+'">'+
     '<label for="f-d">Dirección de entrega</label><input class="in" id="f-d" value="'+esc(f.d||(D.cli?D.cli.d:''))+'" autocomplete="street-address">'+
     '<label for="f-o">Observaciones (opcional)</label><textarea class="in" id="f-o" rows="2">'+esc(f.o||'')+'</textarea>'+
-    '<div class="btns"><button class="btn wa" id="enviar">Enviar pedido por WhatsApp</button>'+(window.qrcode?'<button class="btn" id="verqr">Mostrar QR al vendedor</button>':'')+'<button class="btn" data-cerrar>Seguir comprando</button><button class="btn" id="vaciar" style="border:0;color:var(--muted);font-weight:600">Vaciar pedido</button></div></div>';
+    '<div class="btns"><button class="btn wa" id="enviar">Enviar pedido por WhatsApp</button>'+(window.qrcode?'<button class="btn" id="enviarqr">Enviar QR por WhatsApp</button><button class="btn" id="verqr">Mostrar QR en pantalla</button>':'')+'<button class="btn" data-cerrar>Seguir comprando</button><button class="btn" id="vaciar" style="border:0;color:var(--muted);font-weight:600">Vaciar pedido</button></div></div>';
   var sh = $('#sheet'); sh.innerHTML = h; sh.hidden = false; document.body.style.overflow='hidden';
-  $('#enviar').onclick = enviar; if ($('#verqr')) $('#verqr').onclick = verQR;
+  $('#enviar').onclick = enviar; if ($('#verqr')) $('#verqr').onclick = verQR; if ($('#enviarqr')) $('#enviarqr').onclick = enviarQR;
+}
+function textoQR(){ var cod = []; items().forEach(function(s){ cod.push(s+'*'+C[s]+md(P[s])); }); var codigo = (D.cli&&D.cli.c?D.cli.c+':':'')+cod.join(','); return {codigo:codigo, txt: D.app ? D.app+'#ra='+encodeURIComponent(codigo) : '#RA:'+codigo}; }
+function pngQR(txt, nombre){
+  var q = qrcode(0,'M'); q.addData(txt,'Byte'); q.make(); var n = q.getModuleCount(), s = Math.max(6, Math.floor(760/(n+8))), W = Math.max(900, s*(n+8)+80), qs = s*(n+8);
+  var its = items(), H = 170 + qs + 190, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d');
+  cx.fillStyle = '#fff'; cx.fillRect(0,0,W,H); cx.fillStyle = '#16A34A'; cx.fillRect(0,0,W,130);
+  cx.fillStyle = '#fff'; cx.font = '800 46px system-ui,sans-serif'; cx.fillText('Pedido por catálogo', 40, 62); cx.font = '500 30px system-ui,sans-serif'; cx.fillText((nombre||'Cliente').slice(0,40), 40, 108);
+  var x0 = Math.round((W-qs)/2), y0 = 150; cx.fillStyle = '#0b1220';
+  for (var y=0;y<n;y++) for (var x=0;x<n;x++) if (q.isDark(y,x)) cx.fillRect(x0+(x+4)*s, y0+(y+4)*s, s, s);
+  cx.fillStyle = '#111'; cx.font = '700 36px system-ui,sans-serif'; cx.fillText(its.length+(its.length===1?' producto':' productos')+' · '+clp(total()), 40, y0+qs+60);
+  cx.fillStyle = '#556'; cx.font = '26px system-ui,sans-serif'; cx.fillText('Vendedor: abre Ruta App → Escanear QR → Leer desde imagen,', 40, y0+qs+110); cx.fillText('o comparte esta imagen a Ruta App.', 40, y0+qs+148);
+  return cv;
+}
+function enviarQR(){
+  var f = {n:($('#f-n')||{}).value||'', r:($('#f-r')||{}).value||'', d:($('#f-d')||{}).value||'', o:($('#f-o')||{}).value||''};
+  if (!String(f.n).trim()){ $('#f-n').focus(); $('#f-n').style.borderColor='var(--of)'; return; }
+  try { localStorage.setItem(KEY+'_f', JSON.stringify(f)); } catch(e){}
+  var t = textoQR(), cv = pngQR(t.txt, f.n);
+  var msg = '*NUEVO PEDIDO · CATÁLOGO*\n*Cliente:* '+f.n+(D.cli&&D.cli.c?' (Cód. '+D.cli.c+')':'')+'\n'+items().length+' productos · '+clp(total())+(f.o?'\n*Obs.:* '+f.o:'')+(D.app?'\n\n👉 Cargar con un toque: '+t.txt:'')+'\n\n#RA:'+t.codigo;
+  cv.toBlob(function(blob){
+    var file = new File([blob], 'pedido-qr.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], text:msg}).catch(function(err){ if (!err || err.name!=='AbortError') respaldoQR(blob, msg); });
+    } else respaldoQR(blob, msg);
+  }, 'image/png');
+}
+function respaldoQR(blob, msg){
+  var url = URL.createObjectURL(blob), sh = $('#sheet');
+  sh.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Enviar QR" style="text-align:center"><h2>Envía el QR en 2 pasos</h2>'+
+    '<img alt="QR del pedido" src="'+url+'" style="width:min(80vw,320px);border-radius:12px;border:1px solid #ddd">'+
+    '<p class="nota" style="text-align:left"><b>1.</b> Mantén el dedo sobre la imagen y elige <b>Descargar imagen</b> (o toca «Guardar imagen»).<br><b>2.</b> Toca «Abrir WhatsApp» y adjunta la imagen guardada en el chat del vendedor.</p>'+
+    '<div class="btns"><a class="btn" href="'+url+'" download="pedido-qr.png">Guardar imagen</a><a class="btn wa" href="https://wa.me/'+D.wa+'?text='+encodeURIComponent(msg)+'">Abrir WhatsApp</a><button class="btn" data-cerrar>Volver</button></div></div>';
+  sh.hidden = false;
 }
 function verQR(){
   var cod = []; items().forEach(function(s){ cod.push(s+'*'+C[s]+md(P[s])); });
-  var codigo = (D.cli&&D.cli.c?D.cli.c+':':'')+cod.join(','), txt = D.app ? D.app+'#ra='+encodeURIComponent(codigo) : '#RA:'+codigo;
+  var txt = textoQR().txt;
   var q = qrcode(0,'M'); q.addData(txt,'Byte'); q.make(); var n = q.getModuleCount(), d = '';
   for (var y=0;y<n;y++) for (var x=0;x<n;x++) if (q.isDark(y,x)) d += 'M'+(x+4)+' '+(y+4)+'h1v1h-1z';
   var sh = $('#sheet'); sh.innerHTML = '<div role="dialog" aria-modal="true" aria-label="QR del pedido" style="text-align:center"><h2>Muéstrale este código al vendedor</h2><p class="nota">Lo escanea con Ruta App y tu pedido se carga solo.</p>'+
-    '<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" style="width:min(80vw,340px);height:auto;background:#fff;border-radius:12px"><path d="'+d+'" fill="#0b1220"/></svg>'+
+    '<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" style="width:min(80vw,340px);height:auto;background:#fff;border-radius:12px"><path d="'+d+'" fill="#0b1220"/></svg>'+'<div class="btns"><button class="btn wa" id="enviarqr2">Enviar este QR por WhatsApp</button></div>'+
     '<div class="tot"><span>'+items().length+(items().length===1?' producto':' productos')+'</span><span>'+clp(total())+'</span></div><div class="btns"><button class="btn" data-cerrar>Volver</button></div></div>';
-  sh.hidden = false;
+  sh.hidden = false; $('#enviarqr2').onclick = function(){ abrir(); enviarQR(); };
 }
 function cerrar(){ var sh = $('#sheet'); sh.hidden = true; sh.innerHTML=''; document.body.style.overflow=''; }
 $('#sheet').addEventListener('click', function(e){ if (e.target.id==='sheet') cerrar(); });
@@ -8474,7 +8507,7 @@ function qrYaVisto(id){ return (DB.qrVistos||[]).includes(id); }
 function qrMarcar(id){ const L = (DB.qrVistos ||= []); if (!L.includes(id)) L.push(id); if (L.length>QR_VISTOS_MAX) L.splice(0, L.length-QR_VISTOS_MAX); }
 async function qrProcesar(txt){
   txt = String(txt||'').trim(); if (!txt) return;
-  if (txt.startsWith('RF1')) return toast('Este código es de «Pasar datos a otro teléfono». Ábrelo desde Más → Códigos QR → Recibir datos.', 7000);
+  if (txt.startsWith('RF1') || /#rf=/.test(txt)){ irA('qr'); return setTimeout(()=>rfRecibir(txt), 200); }
   const mq = txt.match(/[#&?]q=([A-Za-z0-9_-]+)/) || (/^[ZJ][A-Za-z0-9_-]{20,}$/.test(txt) ? [0, txt] : null);
   const mr = txt.match(/[#&?]ra=([^\s&]+)/);
   if (mq){ let e; try { e = await qrDecodificar(mq[1]); } catch(_){ return toast('El código está incompleto o dañado. Pide que lo generen de nuevo.', 7000); } return qrAbrirSobre(e); }
@@ -8610,7 +8643,7 @@ function qrCargarPedido(cid, txt){
 
 /* ---------- Al abrir la app con un enlace #q= / #ra= o compartiendo a la app ---------- */
 const KEY_QRIN = KEY + '_qrin';
-(function(){ const h = location.hash; if (/^#(q|ra)=/.test(h)){ try { sessionStorage.setItem(KEY_QRIN, h); } catch(e){} history.replaceState(null, '', location.pathname + location.search + '#inicio'); } })();
+(function(){ const h = location.hash; if (/^#(q|ra|rf)=/.test(h)){ try { sessionStorage.setItem(KEY_QRIN, h); } catch(e){} history.replaceState(null, '', location.pathname + location.search + '#inicio'); } })();
 async function qrEntradaPendiente(){
   let h = null; try { h = sessionStorage.getItem(KEY_QRIN); } catch(e){}
   if (h){ try { sessionStorage.removeItem(KEY_QRIN); } catch(e){} setTimeout(()=>qrProcesar(h), 300); return; }
@@ -8626,7 +8659,7 @@ async function qrEntradaPendiente(){
 }
 let _qrEntradaHecha = false;
 function qrTrasRender(){ if (_qrEntradaHecha || !yo()) return; _qrEntradaHecha = true; qrEntradaPendiente(); }
-window.addEventListener('hashchange', ()=>{ if (/^#(q|ra)=/.test(location.hash)){ const h = location.hash; history.replaceState(null, '', location.pathname + '#inicio'); if (yo()) qrProcesar(h); else try { sessionStorage.setItem(KEY_QRIN, h); _qrEntradaHecha = false; } catch(e){} } });
+window.addEventListener('hashchange', ()=>{ if (/^#(q|ra|rf)=/.test(location.hash)){ const h = location.hash; history.replaceState(null, '', location.pathname + '#inicio'); if (yo()) qrProcesar(h); else try { sessionStorage.setItem(KEY_QRIN, h); _qrEntradaHecha = false; } catch(e){} } });
 
 /* ================= Fase 4: pasar datos a otro teléfono con QR animado (códigos fuente LT) ================= */
 const RF_B = 420;
@@ -8645,12 +8678,12 @@ async function rfPreparar(obj){
 function rfFrame(S, seed){
   const idx = ltIndices(seed, S.K, S.cdf), d = new Uint8Array(RF_B); idx.forEach(i=>{ const b = S.blq[i]; for (let j=0;j<RF_B;j++) d[j] ^= b[j]; });
   const hd = new Uint8Array(26), dv = new DataView(hd.buffer); dv.setUint32(0, S.sid); dv.setUint16(4, S.K); dv.setUint32(6, S.L); dv.setUint32(10, seed); hd[14] = S.comp?1:0; hd.set(S.h, 15); hd[23] = 1;
-  const all = new Uint8Array(26+RF_B); all.set(hd); all.set(d, 26); return 'RF1' + b64u(all);
+  const all = new Uint8Array(26+RF_B); all.set(hd); all.set(d, 26); return APP_URL + '#rf=' + b64u(all);
 }
 function rfReceptor(){
   const R = {sid:null, K:0, L:0, comp:0, h:null, sol:[], nSol:0, pend:[], vistos:new Set(), cdf:null, total:0};
   R.add = txt => {
-    if (!String(txt).startsWith('RF1')) return null; let b; try { b = deb64u(txt.slice(3)); } catch(e){ return null; } if (b.length < 27) return null;
+    const mm = String(txt).match(/#rf=([A-Za-z0-9_-]+)/), raw = mm ? mm[1] : (String(txt).startsWith('RF1') ? String(txt).slice(3) : null); if (!raw) return null; let b; try { b = deb64u(raw); } catch(e){ return null; } if (b.length < 27) return null;
     const dv = new DataView(b.buffer, b.byteOffset), sid = dv.getUint32(0), K = dv.getUint16(4), L = dv.getUint32(6), seed = dv.getUint32(10);
     if (R.sid===null){ Object.assign(R, {sid, K, L, comp:b[14], h:b.slice(15,23), sol:new Array(K).fill(null), cdf:solitonCdf(K)}); }
     if (sid!==R.sid) return {otro:true};
@@ -8684,7 +8717,7 @@ async function rfEnviar(tipo){
   const el = $('#qx') || Object.assign(document.createElement('div'), {id:'qx'}); el.className = 'qx';
   el.innerHTML = `<div class="qx-c" style="--qc:#0F9F78"><div class="qx-h"><div><span class="qx-k">Pasar datos</span><h2>${esc(T.t)}</h2><p>${(S.L/1024).toFixed(1)} KB comprimidos · ${S.K} bloques</p></div><button type="button" class="qx-x" data-rf="cerrar" aria-label="Cerrar">✕</button></div>
     <div class="qx-qr"><canvas id="rf-cv" class="qx-svg"></canvas></div>
-    <div class="rf-bar"><i id="rf-i"></i></div><p class="qx-nota" id="rf-tx">En el otro teléfono: Más → Códigos QR → <b>Recibir datos</b>, y apunta a esta pantalla. No importa si se pierden cuadros: sigue apuntando hasta que llegue al 100%.</p>
+    <div class="rf-bar"><i id="rf-i"></i></div><div class="notice small"><b>Léelo con Ruta App.</b> En el otro teléfono abre Ruta App → Más → Códigos QR → <b>Recibir datos</b> y apunta a esta pantalla. Si lo apuntas con la cámara normal, solo verás un enlace: tócalo y se abrirá Ruta App lista para recibir.</div><p class="qx-nota" id="rf-tx">Son varios códigos que van cambiando. No importa si se pierden algunos: sigue apuntando hasta que llegue al 100%.</p>
     <div class="seg" role="group" aria-label="Velocidad">${[[4,'Lenta'],[7,'Normal'],[11,'Rápida']].map(([v,t])=>`<button type="button" data-rf="fps" data-v="${v}" aria-pressed="${v===7}">${t}</button>`).join('')}</div>
     <div class="qx-acc"><button type="button" class="btn ghost" data-rf="cerrar">Terminar</button></div></div>`;
   if (!el.parentNode) document.body.appendChild(el); el.hidden = false; document.body.style.overflow = 'hidden';
@@ -8696,13 +8729,14 @@ async function rfEnviar(tipo){
   paso();
 }
 function rfParar(){ if (!rfSt) return qrCerrar(); clearTimeout(rfSt.timer); try { rfSt.wl?.release(); } catch(e){} rfSt = null; qrCerrar(); }
-function rfRecibir(){
-  const R = rfReceptor(); let t0 = 0;
+function rfRecibir(primero){
+  const R = rfReceptor(); let t0 = 0; let r0 = primero ? R.add(primero) : null;
   qrEscanear({titulo:'Recibir datos', ayuda:'Apunta a la pantalla del otro teléfono, que muestra el código animado.', cuadro: txt => {
     const r = R.add(txt); if (!r) return null; if (r.otro) return {pct:0, txt:'Es otra transferencia', msg:'Este código es de otra transferencia: cierra y vuelve a abrir.'};
     t0 ||= Date.now(); const seg = (Date.now()-t0)/1000;
     return {pct:r.pct, txt:r.pct+'% · '+r.n+' de '+r.K+' bloques', msg: r.listo ? '¡Listo! Revisando los datos…' : 'Recibiendo… '+(seg>3 && r.n ? 'faltan ~'+Math.max(1, Math.round(seg/r.n*(r.K-r.n)))+' s' : ''), listo: r.listo ? async()=>{ try { rfAplicarVista(await R.armar()); } catch(e){ toast(e.message, 8000); } } : null};
   }});
+  if (r0 && !r0.otro) setTimeout(()=>{ try { qrEscProg({pct:r0.pct, txt:r0.pct+'% · '+r0.n+' de '+r0.K+' bloques', msg:'Recibiendo… sigue apuntando a la pantalla del otro teléfono.'}); } catch(_){} }, 300);
 }
 function rfAplicarVista(p){
   const T = RF_TIPOS[p.tipo]; if (!T) return toast('Tipo de datos desconocido.');
