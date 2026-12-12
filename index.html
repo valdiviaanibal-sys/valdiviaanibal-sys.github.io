@@ -1627,7 +1627,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.120.0';
+const VERSION = '2.120.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -8511,6 +8511,16 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
+  ['novedades', 'Novedades de diciembre (versiones 2.113 a 2.120)', 'inicio', false,
+    AY_LISTA('<b>Códigos QR</b> para pedidos, traspasos y paso de datos entre teléfonos.',
+      '<b>Pedidos del catálogo identificados</b>: RUT obligatorio, la app reconoce al cliente y avisa si el pedido llega repetido.',
+      '<b>Picking por tarjetas</b>: Tengo · Menos · Otro día · No hay.',
+      '<b>Confirmación al cliente</b> por WhatsApp de lo que va, lo que llega otro día y lo que no hay.',
+      '<b>Reparto de pendientes</b> con mapa y orden por cercanía.',
+      '<b>Llegó lo que pidieron</b>: avisa a quien pidió algo sin stock cuando ya lo tienes.',
+      '<b>Vencimientos inteligentes</b>: se descuentan solos al vender y te dicen a quién ofrecerlos.',
+      '<b>Puntaje del cliente</b> y crédito sugerido.',
+      '<b>Cierre</b> con indicadores y lista «antes de cerrar».')],
   ['inicio-app', 'Primeros pasos', 'inicio', false,
     '<p>Ruta App funciona en el teléfono, con o sin internet. Todo lo que registras queda guardado <b>en este teléfono</b>.</p>'+
     AY_PASOS('Entra con tu <b>usuario</b> y <b>contraseña</b> (te los da el administrador).',
@@ -8549,7 +8559,8 @@ const AYUDA = [
     AY_TIP('¿te llegó un pedido desde el catálogo por WhatsApp? En el pedido del cliente, pega el mensaje completo y toca <b>Cargar productos</b>.')],
   ['picking', 'Orden de picking (separar productos)', 'pedido', false,
     '<p>La orden de picking es la lista para separar los productos antes de entregar.</p>'+
-    AY_LISTA('<b>Pedido nuevo</b>: en <b>Cerrar pedido</b> aparece la lista de picking. Marca lo que tienes; lo que no marques se quita del pedido. Toca <b>🖨 Imprimir lista</b> para sacarla en papel.',
+    AY_LISTA('<b>Pedido nuevo</b>: en <b>Cerrar pedido</b> aparece una tarjeta por producto con 4 botones: <b>✓ Tengo</b> (lo separaste completo), <b>− Menos</b> (indicas cuántos tienes; lo que falta va a Venta perdida), <b>⏳ Otro día</b> (queda pendiente de entrega, no es venta perdida) y <b>✕ No hay</b> (se quita del pedido y va a Venta perdida).',
+      'Arriba ves el avance (anillo y barra de colores). <b>✓ Tengo todo</b> marca todo de un toque y el filtro <b>Por resolver</b> muestra solo lo que falta revisar. Toca <b>🖨 Imprimir lista</b> para sacarla en papel.',
       '<b>Pedido ya confirmado</b>: ábrelo en <b>Documentos</b> y, en la sección Imprimir, toca <b>🖨 Imprimir picking</b>.',
       '<b>Al modificar un pedido</b>: también aparece <b>🖨 Imprimir picking</b>.')],
   ['documentos-fact', 'Factura, boleta o pendiente de facturar', 'documentos', false,
@@ -8603,7 +8614,10 @@ const AYUDA = [
     AY_LISTA('Se registra solo con la <b>jornada abierta</b>.', 'Guarda tu posición cada 40 metros o 5 minutos <b>mientras la app está abierta en pantalla</b>. Si la cierras, se pausa; los pedidos y visitas igual guardan dónde se hicieron.', 'El administrador puede elegir el vendedor y el día.', 'El historial queda 60 días en el teléfono y va en el respaldo.')+
     AY_TIP('para un recorrido más completo, deja la app abierta entre clientes y el teléfono cargando en el auto.')],
   ['caja', 'Caja y cierre de jornada', 'cierre', false,
-    AY_LISTA('<b>Movimientos de caja</b>: efectivo en tu poder, depósitos y gastos.',
+    AY_LISTA('<b>Resumen del día</b> arriba del cierre: venta comparada con los mismos días de semanas anteriores, avance de la meta, efectividad, ticket, cobrado y entregas de pendientes.',
+      '<b>Antes de cerrar</b>: lista de lo que falta (contar efectivo, clientes sin visitar, pedidos sin confirmar, entregas pendientes y respaldo). Cada ítem te lleva a donde se resuelve.',
+      'Avisos de <b>lotes que no alcanzan</b> a venderse y de <b>crédito a clientes con puntaje D</b>.',
+      '<b>Movimientos de caja</b>: efectivo en tu poder, depósitos y gastos.',
       '<b>Cierre de jornada</b>: resumen de ventas por documento y medio de pago, cobros, visitas, clientes sin compra, entregas pendientes y pendientes de facturar.',
       'Confirma el cierre al final del día.')],
   ['bono', 'Mi bono del mes', 'bono', false,
@@ -8630,6 +8644,45 @@ const AYUDA = [
     AY_LISTA('Crea cada vendedor con usuario, contraseña, ruta y meta diaria.',
       'Permisos: tomar pedidos, cobrar, ver stock y aplicar descuentos.',
       'Arriba puedes elegir <b>ver la app como</b> otro vendedor para revisar su día.')],
+  ['qr', 'Códigos QR: pedidos, traspasos y datos', 'qr', false,
+    '<p>En <b>Más → Códigos QR</b> escaneas cualquier código de Ruta App. También puedes leer un QR desde una imagen guardada (por ejemplo, uno que te mandaron por WhatsApp).</p>'+
+    AY_LISTA('<b>Traspasos</b>: el que envía muestra el QR; el que recibe lo escanea, revisa y toca <b>Recibir todo</b> o <b>Llegó distinto</b>. Se genera un QR de acuse para cerrar el traspaso en el otro teléfono, sin internet.',
+      '<b>Pedido de un cliente</b>: en el catálogo el cliente toca <b>Enviar QR por WhatsApp</b> y te llega la imagen. Tú la abres con <b>Leer desde imagen</b> o la compartes a Ruta App y el pedido se carga solo.',
+      '<b>Pasar datos a otro teléfono</b> (clientes, productos y precios): son varios códigos que van cambiando. En el otro teléfono usa <b>Recibir datos</b> y apunta a la pantalla hasta llegar al 100 %. Si lo apuntas con la cámara normal, toca el enlace y se abre Ruta App lista para recibir.')+
+    AY_TIP('los códigos de traspaso y autorización van firmados: si alguien los altera, la app los rechaza.')],
+  ['catalogo-traza', 'Pedidos del catálogo: identificar al cliente y trazabilidad', 'catalogo', false,
+    AY_LISTA('En el <b>catálogo general</b> el cliente debe escribir nombre o razón social, <b>RUT</b> (se valida el dígito verificador) y dirección. En el catálogo generado para un cliente, sus datos van fijos.',
+      'Cada pedido lleva un <b>N° único</b>. Si llega dos veces (texto y QR), la app avisa «Este pedido ya se ingresó».',
+      'La app <b>reconoce al cliente</b> por código o RUT y carga el pedido directo. Si solo se parecen el nombre y la dirección, te muestra los candidatos con su % de coincidencia para que elijas. Si es nuevo, puedes <b>crear el cliente</b> con esos datos.',
+      'Cuando confirmas un cliente, la app <b>aprende</b>: la próxima vez lo reconoce sola y le completa el RUT si le faltaba.',
+      'En el pedido guardado, la sección <b>🧭 Trazabilidad</b> muestra: enviado por el cliente → recibido → cliente identificado → guardado → confirmado → entregado.')],
+  ['confirmacion', 'Confirmación del pedido al cliente', 'documentos', false,
+    '<p>Los pedidos que llegan por WhatsApp o que ingresas sin estar en el local se marcan <b>«Por enviar»</b>. En el pedido, la tarjeta <b>📲 Confirmación al cliente</b> arma el mensaje desde el picking.</p>'+
+    AY_LISTA('El mensaje trae: 📦 lo que va en la entrega, ⏳ lo que llega otro día, ⚠️ lo que va con menos y ❌ lo que no hay, más el total y el medio de pago.',
+      'Toca <b>Enviar por WhatsApp</b> (se abre el chat del cliente) o <b>Copiar</b>. Queda registrado con fecha y quién lo envió.',
+      'Inicio te recuerda los pedidos sin confirmar y en Documentos está el filtro <b>📲 Sin confirmar</b>.')],
+  ['reparto', 'Reparto de pendientes de entrega', 'reparto', false,
+    '<p>En <b>Más → Reparto de pendientes</b> juntas todo lo que quedó para entregar otro día, con una parada por cliente.</p>'+
+    AY_LISTA('<b>📍 Más cerca</b> ordena encadenando al cliente más próximo; toca <b>Partir desde aquí</b> para empezar desde tu ubicación. <b>📅 Por fecha</b> pone primero los atrasados y los de hoy.',
+      'El mapa muestra las paradas numeradas: rojo atrasado, naranja hoy y azul el resto.',
+      'Toca una parada para ver qué le llevas, cuánto cobrar si fue a crédito, y los botones <b>Entregar todo</b>, <b>Waze</b>, <b>Avisar</b> y <b>Llamar</b>.',
+      '<b>📋 Hoja de reparto</b> copia la lista completa con casillas para pegarla en WhatsApp.')+
+    AY_TIP('las distancias son en línea recta. Guarda la ubicación de tus clientes (menú ⋯ del cliente → Guardar ubicación) para que entren al mapa.')],
+  ['llego', 'Llegó lo que pidieron (recuperar la venta perdida)', 'perdidas', false,
+    '<p>Cuando un cliente pidió algo que no tenías y ahora sí está en el camión, aparece en <b>Venta perdida</b> (y te avisa Inicio).</p>'+
+    AY_LISTA('<b>💬 Avisar</b>: le escribe por WhatsApp que ya llegó.', '<b>🛒 Cargar pedido</b>: abre su pedido con esos productos.', '<b>✕ Descartar</b>: no lo muestra más.',
+      '<b>Recuperado este mes</b> suma lo que esos clientes compraron después de tu aviso.')+
+    AY_TIP('no incluye lo marcado como «Suele llevarlo», solo lo que pidieron o intentaste vender.')],
+  ['vencimientos', 'Vencimientos inteligentes y precio de oferta', 'stock', false,
+    AY_LISTA('Al vender, la app <b>descuenta del lote que vence primero</b>. Cuando el lote se termina, sale de la lista.',
+      'Cada lote muestra si <b>alcanzas a venderlo</b> al ritmo de los últimos 30 días o cuántas unidades te sobrarían al vencer.',
+      '<b>🎯 A quién ofrecerlo</b>: los clientes que lo compraron en los últimos 90 días (primero los que te tocan hoy), con <b>Ofrecer</b> por WhatsApp y <b>Agregar</b> a su pedido.',
+      'En el pedido de un cliente que suele llevarlo aparece el aviso <b>«Por vencer que este cliente suele llevar»</b>.',
+      '<b>Pedir oferta</b> envía la solicitud a la central (mensaje, PDF o correo). Cuando se aprueba, el precio se aplica y sale en el mensaje para ofrecer.')],
+  ['puntaje', 'Puntaje del cliente y crédito sugerido', 'clientes', false,
+    '<p>Cada cliente tiene un puntaje de 0 a 100 y una letra: <b>A</b> (80 o más), <b>B</b> (60), <b>C</b> (40) o <b>D</b>. Toca el nombre del cliente para ver el detalle.</p>'+
+    AY_LISTA('<b>Frecuencia</b> (25): si compra a su ritmo habitual.', '<b>Valor</b> (25): lo que compra al mes comparado con la ruta.', '<b>Pago</b> (25): deuda vencida y pagos atrasados.', '<b>Tendencia</b> (15): si viene comprando más o menos que antes.', '<b>Surtido</b> (10): cuántos productos distintos lleva.')+
+    '<p>La tarjeta te da <b>una acción concreta</b> (por ejemplo «Cobra lo vencido antes de venderle a crédito») y un <b>crédito sugerido</b> según su compra mensual. Con puntaje D o deuda de más de 30 días sugiere solo contado.</p>'],
   ['faq', 'Preguntas frecuentes', 'inicio', false,
     '<p><b>No aparece «Imprimir picking».</b> En un pedido nuevo está en <b>Cerrar pedido</b>; en uno ya confirmado, en <b>Documentos → abrir el pedido → Imprimir</b>.</p>'+
     '<p><b>Un producto no me deja venderlo.</b> No tiene stock disponible. Revisa <b>Mi stock</b> o si está en tránsito.</p>'+
@@ -8638,9 +8691,12 @@ const AYUDA = [
     '<p><b>El cliente pagó varias facturas juntas.</b> Usa <b>Abonar a la cuenta</b>: se reparte desde la más antigua.</p>'+
     '<p><b>El GPS dice «ubicación bloqueada».</b> Revisa dos permisos: (1) en Chrome, el ícono a la izquierda de la dirección → <b>Permisos → Ubicación → Permitir</b>; (2) en <b>Ajustes del teléfono → Aplicaciones → Chrome → Permisos → Ubicación</b>: «Permitir solo mientras se usa la app» y <b>Usar ubicación precisa</b> activado.</p>'+
     '<p><b>Algo falló o la app se comporta raro.</b> Tus datos quedan guardados y hay copias automáticas. En <b>Más → Perfil y respaldo → Estado del teléfono</b> toca <b>Copiar reporte de errores</b> y envíalo a quien mantiene la app.</p>'+
-    '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>']
+    '<p><b>Cambié de teléfono.</b> Restaura el último respaldo desde <b>Perfil y respaldo</b>.</p>'+
+    '<p><b>Escaneé «Productos y precios» y solo veo un texto «RF1…».</b> Esos códigos se leen con Ruta App: <b>Más → Códigos QR → Recibir datos</b>. Desde la versión 2.113.1, la cámara normal muestra un enlace que abre Ruta App lista para recibir.</p>'+
+    '<p><b>Me llegó un pedido por WhatsApp y no sé de qué cliente es.</b> Abre el enlace del mensaje: la app lo busca por código o RUT y, si duda, te muestra los clientes parecidos.</p>'+
+    '<p><b>El cliente no entiende por qué le llegó menos.</b> Envíale la <b>Confirmación al cliente</b> desde el pedido: le explica qué va, qué llega otro día y qué no había.</p>']
 ];
-const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
+const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', reparto:'reparto', qr:'qr', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
 function filtrarClientesPedido(v){
@@ -8658,7 +8714,7 @@ function vAyuda(){
   return `<h1>Ayuda y manual</h1>
   <section class="card ay-hero"><p style="margin:0">Guía para usar Ruta App en terreno. Busca un tema o abre una sección. Versión ${esc(VERSION)}.</p>
     <div class="cl-search" style="margin-top:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="ay-q">Buscar en la ayuda</label><input id="ay-q" type="search" value="${esc(ayQ)}" autocomplete="off" placeholder="Ej: factura, picking, abono, impresora"></div>
-    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['dia','Mi día'],['pedido','Tomar pedido'],['cobranza','Cobrar'],['documentos-fact','Facturar pendiente'],['picking','Picking'],['catalogo','Catálogo'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
+    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['novedades','✨ Novedades'],['dia','Mi día'],['pedido','Tomar pedido'],['picking','Picking'],['confirmacion','Confirmar al cliente'],['reparto','Reparto'],['cobranza','Cobrar'],['catalogo-traza','Pedidos del catálogo'],['qr','Códigos QR'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
   </section>
   <div class="ay-lista" id="ay-lista">${vis.length ? vis.map(([id,t,vista,adm,html])=>`<details class="pleg ay-it" id="ay-${id}" ${(n || ayAbrir===id)?'open':''}><summary><span><b>${esc(t)}</b>${adm?'<span class="small muted">Solo administrador</span>':''}</span>${CHEV}</summary>
     <div class="ay-body">${html}${vista && RENDER[vista] && (!SOLO_ADMIN.includes(vista) || esAdmin()) ? `<div class="row" style="margin-top:6px"><a class="btn sm soft" href="#${vista}">Ir a ${esc(nom[vista] || vista)} →</a></div>` : ''}</div></details>`).join('')
