@@ -1119,6 +1119,35 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.114.1: picking por tarjetas */
+.pick{gap:12px}.pk-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.pk-h h2{margin:0}
+.pk-ring{--c:var(--ok-dot,#17B26A);flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--surface) 76%,transparent 78%),conic-gradient(var(--c) calc(var(--p)*1%),var(--surface-2) 0);line-height:1}.pk-ring b{font-size:20px}.pk-ring span{font-size:11px;color:var(--muted)}
+.pk-seg{display:flex;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.pk-seg i{display:block;height:100%;transition:width .25s}.pk-seg .ok{background:#17B26A}.pk-seg .pe{background:#2E90FA}.pk-seg .no{background:#F79009}
+.pk-cnt{display:flex;flex-wrap:wrap;gap:6px}.pk-cnt span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}.pk-cnt .ok{background:#DCFAE6;color:#067647}.pk-cnt .pe{background:#D1E9FF;color:#175CD3}.pk-cnt .no{background:#FEF0C7;color:#B54708}.pk-cnt .mu{color:var(--muted);padding-left:2px}.pk-cnt .mu:empty{display:none}
+.pk-ayuda summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}.pk-ayuda p{margin:6px 0 0}
+.pk-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg-mini{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:12px;background:var(--surface-2);gap:2px}.seg-mini button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}.seg-mini button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.pk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pick .pk-it{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px;border:1px solid var(--line);border-left:5px solid var(--line-2);border-radius:16px;background:var(--surface);grid-template-columns:none}
+.pick .pk-it:first-child{border-top:1px solid var(--line)}
+.pick .pk-it.ok{border-left-color:#17B26A}.pick .pk-it.pe{border-left-color:#2E90FA}.pick .pk-it.no{border-left-color:#F79009;background:color-mix(in srgb,#F79009 5%,var(--surface))}
+.pk-top{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.pk-ft{position:relative;flex:none;border-radius:14px}.pk-sinf{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;background:var(--surface-2);font-size:26px}.pk-ft img,.pk-ft>span:first-child,.pk-ft>i{border-radius:14px}
+.pk-badge{position:absolute;right:-8px;bottom:-8px;width:30px;height:30px;padding:0;cursor:pointer;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#fff;background:var(--surface);border:2px solid var(--line-2)}.pk-badge:empty{background:var(--surface)}
+.pk-it.ok .pk-badge{background:#17B26A;border-color:#fff}.pk-it.pe .pk-badge{background:#2E90FA;border-color:#fff}.pk-it.no .pk-badge{background:#F79009;border-color:#fff}
+.pk-it.no .pk-ft img{filter:grayscale(1);opacity:.6}
+.pick .pk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.pick .pk-tx>b{font-size:15px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pk-meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.pk-qty{font-weight:800;font-size:15px}.pk-un{font-size:13px;color:var(--muted);font-weight:600}.pk-sku{font-size:12px;color:var(--muted)}
+.pk-est{font-size:12px;font-weight:700;color:var(--muted)}.pk-it.ok .pk-est{color:#067647}.pk-it.pe .pk-est{color:#175CD3}.pk-it.no .pk-est{color:#B54708}
+.pk-opc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media (max-width:330px){.pk-opc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pk-s{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font:inherit;font-size:12px;font-weight:700;color:var(--fg);cursor:pointer;line-height:1.15;text-align:center}
+.pk-s i{font-style:normal;font-size:17px;line-height:1}.pk-s span{overflow-wrap:normal;word-break:normal}
+.pk-s.s-ok.on{background:#17B26A;border-color:#17B26A;color:#fff}.pk-s.s-pe.on{background:#2E90FA;border-color:#2E90FA;color:#fff}.pk-s.s-no.on{background:#F79009;border-color:#F79009;color:#fff}
+.pk-s:active{transform:scale(.97)}
+.pick .pk-ed{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface-2);margin:0}.pick .pk-ed>span{font-weight:700;font-size:13px}
+.pk-vacio{padding:18px;text-align:center;border-radius:14px;background:#DCFAE6;color:#067647;font-weight:700}
+.pk-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}.pk-pie>div{display:flex;flex-direction:column}.pk-pie b{font-size:18px}.pk-pie small{font-size:12px;color:var(--muted);font-weight:600}
+[data-theme="dark"] .pk-cnt .ok{background:#053321;color:#75E0A7}[data-theme="dark"] .pk-cnt .pe{background:#102A56;color:#84CAFF}[data-theme="dark"] .pk-cnt .no{background:#4E1D09;color:#FEC84B}[data-theme="dark"] .pk-vacio{background:#053321;color:#75E0A7}
 /* 2.114: trazabilidad */
 .idp-cli{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:var(--surface-2,#F2F4F7);margin-top:4px}.idp-cli b{font-size:15px}
 .idp-l{display:flex;flex-direction:column;gap:8px}.idp-c{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line,#E4E7EC);border-radius:12px}.idp-c>div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1514,7 +1543,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.114.0';
+const VERSION = '2.114.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -5942,19 +5971,28 @@ function quitarNoMarcados(){
   persistirBorrador(); return n;
 }
 function pickingHtml(its){
-  const n = its.length, ok = n - pickFaltan(its), nPe = its.filter(pickPend).length;
-  const uds = its.filter(l=>!pickPend(l)).reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
-  return `<section class="card pick" aria-labelledby="pk-t"><div class="row between" style="align-items:flex-start"><div><h2 id="pk-t">Picking</h2><p class="xs muted" style="margin:2px 0 0">Marca lo que tienes físicamente. Lo que no tengas: «Entregar después» si lo llevarás otro día (queda pendiente de entrega), o déjalo sin marcar y se quita del pedido como venta perdida.</p></div><span class="pill ${ok===n?'ok':'warn'}">${ok-nPe} de ${n}${nPe?' · '+nPe+' pendiente'+(nPe>1?'s':''):''}</span></div>
-    <div class="pk-bar" aria-hidden="true"><i style="width:${n?Math.round(ok/n*100):0}%"></i></div>
-    <ul class="pk-list">${its.map(l=>{ const p = prod(l.sku), pe = pickPend(l), m = pickOk(l) && !pe, ed = carro.pickEd===l.sku;
-      const cantTx = l.modo==='display' ? `${l.cant} ${envAb(envDe(p),l.cant)} ×${l.disp}` : `${l.cant} un`;
-      return `<li class="pk-it ${pe?'pend':m?'ok':'no-esta'}">
-        <button type="button" class="pk-chk" data-a="pk-marca" data-sku="${esc(l.sku)}" aria-pressed="${m}" aria-label="${m?'Desmarcar':'Marcar'} ${esc(l.desc)}">${pe?'⏳':m?'✓':''}</button>
-        <div class="pk-tx"><b>${esc(l.desc)}</b><span class="xs muted">SKU ${esc(l.sku)} · <b class="pk-q">${cantTx}</b>${l.modo==='display'&&l.disp>1?' = '+unidadesItem(l.cant,l.modo,l.disp).toLocaleString('es-CL')+' un':''}</span>${pe?'<span class="pk-pend">⏳ Pendiente de entrega · se entrega después</span>':!m&&ok>0&&!ed?'<span class="pk-quita">No está · se quita del pedido y queda en Venta perdida</span>':''}
-          ${ed?`<div class="pk-ed"><span class="xs">¿Cuántos tienes?</span><div class="stepper"><button type="button" data-a="pk-menos" data-sku="${esc(l.sku)}" aria-label="Quitar uno">−</button><span class="qty tnum" style="display:grid;place-items:center">${l.cant}</span><button type="button" data-a="pk-mas" data-sku="${esc(l.sku)}" aria-label="Agregar uno">+</button></div><button type="button" class="btn sm" data-a="pk-falta" data-sku="">Listo</button></div>`:''}</div>
-        ${ed?'':`<div class="pk-acc">${m?'':`<button type="button" class="btn sm ${pe?'':'ghost'} pk-f" data-a="pk-pend" data-sku="${esc(l.sku)}" aria-pressed="${pe}">${pe?'Deshacer':'Entregar después'}</button>`}${pe?'':`<button type="button" class="btn sm ghost pk-f" data-a="pk-falta" data-sku="${esc(l.sku)}">Falta</button>`}</div>`}
-      </li>`; }).join('')}</ul>
-    <div class="row between" style="align-items:center"><p class="xs muted" style="margin:0">Total a separar: <b>${uds.toLocaleString('es-CL')} unidades</b></p><button type="button" class="btn sm" data-a="pk-imprimir">🖨 Imprimir lista</button></div>${ok>0&&ok<n?`<button type="button" class="btn sm block" data-a="pk-quitar">Quitar ${plural(n-ok,'producto no marcado','productos no marcados')}</button>`:''}</section>`;
+  const n = its.length, nPe = its.filter(pickPend).length, nOk = its.filter(l=>pickOk(l)&&!pickPend(l)).length, revisado = nOk+nPe>0, nNo = revisado ? n-nOk-nPe : 0;
+  const uds = its.filter(l=>pickOk(l)&&!pickPend(l)).reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0), udsT = its.reduce((a,l)=>a+unidadesItem(l.cant,l.modo,l.disp),0);
+  const pc = x => n ? (x/n*100).toFixed(2)+'%' : '0%', ver = carro.pkVer||'todos';
+  const lista = ver==='revisar' ? its.filter(l=>!pickOk(l)) : its;
+  const seg = (a, ico, t, on, sku, cls) => `<button type="button" class="pk-s ${cls} ${on?'on':''}" data-a="${a}" data-sku="${esc(sku)}" aria-pressed="${on}"><i aria-hidden="true">${ico}</i><span>${t}</span></button>`;
+  return `<section class="card pick" aria-labelledby="pk-t">
+    <div class="pk-h"><div><p class="eyebrow">Paso de bodega</p><h2 id="pk-t">Picking</h2></div><div class="pk-ring" style="--p:${n?Math.round((nOk+nPe)/n*100):0}" role="img" aria-label="${nOk+nPe} de ${n} revisados"><b>${nOk+nPe}</b><span>de ${n}</span></div></div>
+    <div class="pk-seg" aria-hidden="true"><i class="ok" style="width:${pc(nOk)}"></i><i class="pe" style="width:${pc(nPe)}"></i><i class="no" style="width:${pc(nNo)}"></i></div>
+    <div class="pk-cnt">${nOk?`<span class="ok">✓ ${nOk} listo${nOk===1?'':'s'}</span>`:''}${nPe?`<span class="pe">⏳ ${nPe} después</span>`:''}${nNo?`<span class="no">✕ ${nNo} no ${nNo===1?'está':'están'}</span>`:''}<span class="mu">${(n-nOk-nPe-nNo)?plural(n-nOk-nPe-nNo,'por revisar','por revisar'):''}</span></div>
+    <details class="pk-ayuda"><summary>¿Cómo funciona?</summary><p class="xs muted"><b>Tengo</b>: lo separaste completo. <b>Menos</b>: tienes solo una parte; lo que falta va a Venta perdida. <b>Otro día</b>: lo llevarás después; queda pendiente de entrega y no es venta perdida. <b>No hay</b>: se quita del pedido y queda en Venta perdida.</p></details>
+    <div class="pk-tools"><div class="seg-mini" role="group" aria-label="Ver"><button type="button" class="${ver==='todos'?'on':''}" data-a="pk-ver" data-k="todos">Todos · ${n}</button><button type="button" class="${ver==='revisar'?'on':''}" data-a="pk-ver" data-k="revisar">Por resolver · ${n-nOk-nPe}</button></div>${nOk+nPe<n?`<button type="button" class="btn sm ghost" data-a="pk-todos">✓ Tengo todo</button>`:''}</div>
+    <ul class="pk-list">${lista.length?lista.map(l=>{ const p = prod(l.sku), pe = pickPend(l), m = pickOk(l) && !pe, no = !m && !pe && revisado, ed = carro.pickEd===l.sku, falt = (carro.pkFalta||{})[l.sku]||0;
+      const cantTx = l.modo==='display' ? `${l.cant} ${envAb(envDe(p),l.cant)} ×${l.disp}` : `${l.cant} un`, udsL = unidadesItem(l.cant,l.modo,l.disp);
+      const est = pe ? ['pe','⏳ Se entrega después'] : m ? ['ok', falt?'✓ Tengo '+udsL.toLocaleString('es-CL')+' un · faltaron '+falt:'✓ Separado'] : no ? ['no','✕ No está · va a Venta perdida'] : ['mu','Por revisar'];
+      return `<li class="pk-it ${est[0]}">
+        <div class="pk-top"><div class="pk-ft">${fotoHtml(l.sku,60)||'<span class="pk-sinf" aria-hidden="true">📦</span>'}<button type="button" class="pk-badge" data-a="pk-marca" data-sku="${esc(l.sku)}" aria-label="${m?'Desmarcar':'Marcar que tengo'} ${esc(l.desc)}">${pe?'⏳':m?'✓':no?'✕':''}</button></div>
+          <div class="pk-tx"><b>${esc(l.desc)}</b><div class="pk-meta"><span class="pk-qty">${cantTx}</span>${l.modo==='display'&&l.disp>1?`<span class="pk-un">= ${udsL.toLocaleString('es-CL')} un</span>`:''}<span class="pk-sku">SKU ${esc(l.sku)}</span></div><span class="pk-est">${est[1]}</span></div></div>
+        ${ed?`<div class="pk-ed"><span>¿Cuántos tienes?</span><div class="stepper"><button type="button" data-a="pk-menos" data-sku="${esc(l.sku)}" aria-label="Quitar uno">−</button><span class="qty tnum" style="display:grid;place-items:center">${l.cant}</span><button type="button" data-a="pk-mas" data-sku="${esc(l.sku)}" aria-label="Agregar uno">+</button></div><button type="button" class="btn sm primary" data-a="pk-menos-ok" data-sku="${esc(l.sku)}">Listo</button></div>`
+        :`<div class="pk-opc" role="group" aria-label="Estado de ${esc(l.desc)}">${seg('pk-marca','✓','Tengo',m,l.sku,'s-ok')}${seg('pk-falta','−','Menos',false,l.sku,'s-me')}${seg('pk-pend','⏳','Otro día',pe,l.sku,'s-pe')}${seg('pk-nohay','✕','No hay',no,l.sku,'s-no')}</div>`}
+      </li>`; }).join(''):`<li class="pk-vacio">✓ Todo resuelto. Nada por revisar.</li>`}</ul>
+    <div class="pk-pie"><div><span class="xs muted">A separar</span><b class="tnum">${uds.toLocaleString('es-CL')} <small>de ${udsT.toLocaleString('es-CL')} un</small></b></div><button type="button" class="btn sm" data-a="pk-imprimir">🖨 Imprimir lista</button></div>
+    ${nNo>0?`<button type="button" class="btn sm block" data-a="pk-quitar">Quitar ${plural(nNo,'producto que no está','productos que no están')} (van a Venta perdida)</button>`:''}</section>`;
 }
 function irPaso(n){ try{ history.replaceState({rpPaso:carro.paso}, ''); history.pushState({rpPaso:n}, ''); }catch(e){} carro.paso = n; render(); window.scrollTo(0,0); }
 window.addEventListener('popstate', e=>{
@@ -9157,11 +9195,16 @@ document.addEventListener('click', async e=>{
     case 'cat-toggle': carro.catOpen = !carro.catOpen; render(); if (carro.catOpen) setTimeout(()=>$('#cat-pegar')?.focus(), 50); break;
     case 'pk-imprimir': await imprimirPicking(id || null); break;
     case 'pk-marca': { const l = carroItems().find(x=>x.sku===el.dataset.sku); if (!l) break; carro.pick ||= {};
-      if (pickOk(l)) delete carro.pick[l.sku]; else carro.pick[l.sku] = pickClave(l);
+      if (pickOk(l) && !pickPend(l)) delete carro.pick[l.sku]; else { carro.pick[l.sku] = pickClave(l); if (carro.pendEnt) delete carro.pendEnt[l.sku]; }
+      persistirBorrador();
       if (navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
       render(); break; }
     case 'pk-quitar': { const n = quitarNoMarcados(); render(); toast(plural(n,'producto quitado','productos quitados')+' del pedido'+(carro.clienteId&&!carro.editId&&DB.vpAuto!==false?' y anotados como venta perdida.':'.')); break; }
     case 'pk-falta': carro.pickEd = el.dataset.sku || null; render(); break;
+    case 'pk-menos-ok': { const sku = el.dataset.sku, l = carroItems().find(x=>x.sku===sku); carro.pickEd = null; if (l){ (carro.pick ||= {})[sku] = pickClave(l); if (carro.pendEnt) delete carro.pendEnt[sku]; } persistirBorrador(); render(); break; }
+    case 'pk-nohay': { const sku = el.dataset.sku; if (carro.pick) delete carro.pick[sku]; if (carro.pendEnt) delete carro.pendEnt[sku]; carro.pickNo = true; persistirBorrador(); render(); break; }
+    case 'pk-ver': carro.pkVer = el.dataset.k; render(); break;
+    case 'pk-todos': { carro.pick ||= {}; carroItems().forEach(l=>{ if (!pickPend(l)) carro.pick[l.sku] = pickClave(l); }); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} persistirBorrador(); render(); toast('Todo marcado como separado.'); break; }
     case 'pk-pend': { const sku = el.dataset.sku; carro.pendEnt ||= {}; if (carro.pendEnt[sku]) delete carro.pendEnt[sku]; else { carro.pendEnt[sku] = true; if (carro.pick) delete carro.pick[sku]; }
       persistirBorrador(); render(); toast(carro.pendEnt[sku] ? 'Queda pendiente de entrega. No cuenta como venta perdida.' : 'Ya no queda pendiente.'); break; }
     case 'pk-mas': case 'pk-menos': { const p = prod(el.dataset.sku), it = carro.items[el.dataset.sku]; if (!p || !it) break;
