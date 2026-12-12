@@ -1119,6 +1119,15 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.119: puntaje del cliente */
+.sc-tag-l{font-weight:800;border-color:transparent}.sc-A{background:#DCFAE6;color:#067647}.sc-B{background:#D1E9FF;color:#175CD3}.sc-C{background:#FEF0C7;color:#B54708}.sc-D{background:#FEE4E2;color:#B42318}
+.scx{display:flex;flex-direction:column;gap:10px;padding:12px;margin:6px 0 8px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;background:var(--surface)}
+.scx-h{display:flex;gap:12px;align-items:center}.scx-r{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:radial-gradient(closest-side,var(--surface) 74%,transparent 76%),conic-gradient(var(--c) calc(var(--p)*1%),var(--surface-2) 0)}.scx-r b{font-size:22px;color:var(--c)}.scx-r span{font-size:11px;color:var(--muted);font-weight:700}
+.scx-t{display:flex;flex-direction:column;gap:2px;min-width:0}.scx-t b{font-size:14px}.scx-t span{font-size:13px;color:var(--fg)}
+.scx-d{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.scx-d li{display:grid;grid-template-columns:minmax(0,1fr) 70px 38px;gap:8px;align-items:center}.scx-d li>div:first-child{display:flex;flex-direction:column;min-width:0}.scx-d b{font-size:13px}.scx-d span{font-size:11.5px;color:var(--muted);overflow-wrap:break-word}
+.scx-b{height:7px;border-radius:7px;background:var(--surface-2);overflow:hidden}.scx-b i{display:block;height:100%;background:var(--c)}.scx-d li.peor b{color:#B42318}.scx-d em{font-style:normal;font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.scx-cr{margin:0;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:13px}.scx-cr .w{color:#B54708;font-weight:700}
+:root[data-theme="dark"] .sc-A{background:#053321;color:#75E0A7}:root[data-theme="dark"] .sc-B{background:#102A56;color:#84CAFF}:root[data-theme="dark"] .sc-C{background:#4E1D09;color:#FEC84B}:root[data-theme="dark"] .sc-D{background:#55160C;color:#FDA29B}
 /* 2.118: vencimientos inteligentes */
 .vp-proy{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;font-size:13px}.vp-proy span{color:var(--muted);font-size:12.5px}.vp-proy.ok{background:#ECFDF3}.vp-proy.ok b{color:#067647}.vp-proy.mal{background:#FFFAEB}.vp-proy.mal b{color:#B54708}
 .vp-pb{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:4px}.vp-pb i{display:block;height:100%;background:#17B26A}.vp-proy.mal .vp-pb i{background:#F79009}
@@ -1609,7 +1618,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.118.0';
+const VERSION = '2.119.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4382,6 +4391,60 @@ function importarPedidoCatalogo(txt, como){
 
 
 
+
+/* ================= 2.119: Puntaje del cliente (frecuencia, valor, pago, tendencia y surtido) ================= */
+let SC_CACHE = {k:'', m:new Map(), ruta:{}};
+function scoreBaseRuta(ruta){
+  const k = DB.pedidos.length+'|'+hoy(); if (SC_CACHE.k!==k){ SC_CACHE = {k, m:new Map(), ruta:{}}; }
+  if (SC_CACHE.ruta[ruta]) return SC_CACHE.ruta[ruta];
+  const desde = Date.now()-90*DIA_MS, gasto = {}, skus = {};
+  DB.pedidos.forEach(p=>{ if (!vigente(p) || p.anterior || new Date(p.fecha).getTime()<desde) return; const c = cli(p.clienteId); if (!c || (ruta && c.ruta!==ruta)) return;
+    gasto[c.id] = (gasto[c.id]||0) + p.total; (skus[c.id] ||= new Set()); p.items.forEach(l=>skus[c.id].add(l.sku)); });
+  const g = Object.values(gasto), s = Object.values(skus).map(x=>x.size);
+  return SC_CACHE.ruta[ruta] = {gMed: mediana(g)/3 || 0, sMed: mediana(s) || 0};
+}
+function scoreCliente(c){
+  const k = DB.pedidos.length+'|'+hoy(); if (SC_CACHE.k!==k) SC_CACHE = {k, m:new Map(), ruta:{}};
+  if (SC_CACHE.m.has(c.id)) return SC_CACHE.m.get(c.id);
+  const H = habitoCliente(c.id); if (!H.n){ SC_CACHE.m.set(c.id, null); return null; }
+  const B = scoreBaseRuta(c.ruta||''), ahora = Date.now(), en = (p, a, b) => { const t = ahora - new Date(p.fecha).getTime(); return t>=a*DIA_MS && t<b*DIA_MS; };
+  const g90 = H.hs.filter(p=>en(p,0,90)), mes = g90.reduce((a,p)=>a+p.total,0)/3;
+  const r30 = H.hs.filter(p=>en(p,0,30)).reduce((a,p)=>a+p.total,0), p60 = H.hs.filter(p=>en(p,30,90)).reduce((a,p)=>a+p.total,0)/2;
+  const sk = new Set(); g90.forEach(p=>p.items.forEach(l=>sk.add(l.sku)));
+  const di = deudaInfo(c.id), atr = di && di.nVenc ? di.atraso : 0;
+  const pagados = H.hs.filter(p=>p.pago==='credito' && p.pagado && en(p,0,180)), tarde = pagados.filter(p=>{ const ult = (p.abonos||[]).map(a=>a.fecha).sort().pop() || p.cobro?.fecha; return ult && new Date(ult).getTime() > venceDe(p)+3*DIA_MS; }).length;
+  // dimensiones
+  const fr = H.n<2 ? 8 : H.dias<=H.cada ? 25 : H.dias<=H.cada*1.5 ? 17 : H.dias<=H.cada*2.5 ? 9 : 3;
+  const rv = B.gMed ? mes/B.gMed : (mes?1:0), va = rv>=1.5 ? 25 : rv>=1 ? 20 : rv>=.6 ? 14 : rv>0 ? 7 : 0;
+  let pa = atr>30 ? 0 : atr>7 ? 8 : atr>0 ? 15 : 25; if (pagados.length>=2) pa = Math.max(0, pa - Math.round(tarde/pagados.length*10));
+  const rt = p60 ? r30/p60 : null, te = rt===null ? 8 : rt>=1.1 ? 15 : rt>=.8 ? 11 : rt>=.5 ? 5 : 0;
+  const ra = B.sMed ? sk.size/B.sMed : 1, am = ra>=1.2 ? 10 : ra>=.8 ? 7 : ra>=.5 ? 4 : 1;
+  const pts = fr+va+pa+te+am, letra = pts>=80 ? 'A' : pts>=60 ? 'B' : pts>=40 ? 'C' : 'D';
+  const dims = [
+    {k:'fr', t:'Frecuencia', v:fr, m:25, d:H.n<2?'Una compra':H.cada?'Compra cada ~'+plural(H.cada,'día')+' · última '+(H.dias===0?'hoy':'hace '+plural(H.dias,'día')):'—'},
+    {k:'va', t:'Valor', v:va, m:25, d:clp(Math.round(mes))+'/mes'+(B.gMed?' · ruta '+clp(Math.round(B.gMed)):'')},
+    {k:'pa', t:'Pago', v:pa, m:25, d:atr?'Vencida hace '+plural(atr,'día')+' ('+clp(di.vencido)+')':pagados.length?(tarde?plural(tarde,'pago atrasado','pagos atrasados')+' de '+pagados.length:'Paga a tiempo'):di?'Debe '+clp(di.total)+' al día':'Sin deuda'},
+    {k:'te', t:'Tendencia', v:te, m:15, d:rt===null?'Sin historia previa':(rt>=1?'+':'−')+Math.round(Math.abs(rt-1)*100)+'% vs. meses anteriores'},
+    {k:'am', t:'Surtido', v:am, m:10, d:sk.size+' productos'+(B.sMed?' · ruta '+Math.round(B.sMed):'')}];
+  const peor = dims.slice().sort((a,b)=>a.v/a.m-b.v/b.m)[0];
+  const acc = (pts>=80 || peor.v/peor.m>=.8) ? 'Cliente sano: mantén la frecuencia y ofrécele novedades'+(peor.v/peor.m<.5?' (ojo con '+peor.t.toLowerCase()+')':'')+'.'
+    : peor.k==='pa' ? 'Cobra lo vencido antes de venderle a crédito.'
+    : peor.k==='fr' ? 'Recupéralo: lleva '+plural(H.dias,'día')+' sin comprar. Visítalo o escríbele hoy.'
+    : peor.k==='te' ? 'Viene comprando menos. Pregúntale qué cambió y revisa precios de la competencia.'
+    : peor.k==='am' ? 'Compra pocos productos: ofrécele surtido (lo que lleva la ruta y él no).'
+    : 'Ticket bajo para la ruta: arma un pedido sugerido más completo.';
+  const credSug = atr>30 || letra==='D' ? 0 : Math.round(mes*(letra==='A'?2:letra==='B'?1.5:1)/10000)*10000;
+  const S = {pts, letra, dims, acc, peor:peor.k, credSug, mes, atr};
+  SC_CACHE.m.set(c.id, S); return S;
+}
+function scoreHtml(c){
+  const S = scoreCliente(c); if (!S) return '';
+  const col = {A:'#079455', B:'#2E90FA', C:'#F79009', D:'#D92D20'}[S.letra], lim = Number(c.limite)||0;
+  return `<div class="scx" style="--c:${col}"><div class="scx-h"><div class="scx-r" style="--p:${S.pts}" role="img" aria-label="Puntaje ${S.pts} de 100"><b>${S.letra}</b><span>${S.pts}</span></div>
+    <div class="scx-t"><b>Puntaje del cliente</b><span>${esc(S.acc)}</span></div></div>
+    <ul class="scx-d">${S.dims.map(d=>`<li class="${d.k===S.peor&&d.v/d.m<.5?'peor':''}"><div><b>${d.t}</b><span>${esc(d.d)}</span></div><div class="scx-b"><i style="width:${Math.round(d.v/d.m*100)}%;background:${d.v/d.m>=.8?'#17B26A':d.v/d.m>=.5?'#F79009':'#F04438'}"></i></div><em>${d.v}/${d.m}</em></li>`).join('')}</ul>
+    <p class="scx-cr">${S.credSug?`💳 Crédito sugerido: hasta <b>${clp(S.credSug)}</b>${lim?` · límite actual ${clp(lim)}${lim>S.credSug*1.3?' <span class="w">(alto para su puntaje)</span>':''}`:''}`:'💳 Sugerido: <b>solo contado</b> hasta que regularice'}</p></div>`;
+}
 /* ================= 2.118: Vencimientos inteligentes (FEFO, proyección y a quién ofrecer) ================= */
 let vencOfAbierta = null;
 function vencConsumir(sku, uds, pid){
@@ -5712,6 +5775,7 @@ function filaCliente(c,i,v,esHoy){
     di ? `<span class="tag ${di.nVenc?'venc':'debe'}">${di.nVenc?'Vencida':'Debe'} ${clp(deuda)} · ${di.nVenc?'hace '+plural(di.atraso,'día'):esc(textoVence(di))}</span>` : '',
     (()=>{ if (rg.length || v) return ''; const H = habitoCliente(c.id); return H.n>=2 && H.cada && H.dias!=null && H.dias>=H.cada ? `<span class="tag sig" title="Suele comprar cada ${H.cada} días">Toca comprar · hace ${H.dias} d</span>` : ''; })(),
     rg.length ? (diaSel==='riesgo' ? `<span class="tag riesgo" style="white-space:normal">⚠ ${esc(rg.join(' · '))}</span>` : '<span class="tag riesgo">⚠ En riesgo</span>') : '',
+    (()=>{ const S = scoreCliente(c); return S ? `<span class="tag sc-tag-l sc-${S.letra}" title="Puntaje del cliente">${S.letra} · ${S.pts}</span>` : ''; })(),
     c.comuna ? `<span class="muted">${esc(c.comuna)}</span>` : ''].filter(Boolean).join(' ');
   return `<li class="cli cli-c ${est?'est-'+est:''} ${v?'hecho':''}${compro?' compro':''}">
     <span class="cli-num ${compro?'ok':v?'nc':marca}${sig?' sig':''}" ${compro?'title="Compró hoy"':v?'title="No compró: visita cerrada"':''} aria-hidden="true">${compro?ico('pedido',14):(v?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':i+1)}</span>
@@ -5719,6 +5783,7 @@ function filaCliente(c,i,v,esHoy){
       <button type="button" class="cli-name cli-nb" data-a="cli-det" data-id="${esc(c.id)}" aria-expanded="${det}">${esc(c.nombre)}${diaSel===hoyDia()&&fueraDeDia(c)?` <span class="tag fuera">Fuera de día${c.dias.length?' · '+esc(textoDias(c.dias)):''}</span>`:''}${esSucursal(c)?' <span class="tag">Sucursal</span>':''}${nEsp(c)?` <span class="tag esp">Precios especiales · ${nEsp(c)}</span>`:''}<span class="cli-chev" aria-hidden="true">${det?'▴':'▾'}</span></button>
       ${linea?`<p class="cli-line">${linea}</p>`:''}
       ${det?`<div class="cli-det">
+        ${scoreHtml(c)}
         ${rg.length?`<p class="cli-meta"><span class="pill warn" style="white-space:normal;max-width:100%;height:auto;line-height:1.35">⚠ ${esc(rg.join(' · '))}</span></p>`:''}
         ${meta?`<p class="cli-meta tnum">${meta}</p>`:''}
         ${c.giro?`<p class="cli-meta">${esc(c.giro)}</p>`:''}
