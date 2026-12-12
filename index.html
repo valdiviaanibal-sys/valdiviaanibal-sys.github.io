@@ -1119,6 +1119,28 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.114.2: tarjetas de vencimientos y solicitudes de oferta */
+.vx{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;background:var(--surface);min-width:0}
+.vx-top{display:flex;gap:12px;align-items:flex-start;min-width:0}.vx-top>.pd-foto{flex:none;border-radius:14px}
+.vx-sinf{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--surface-2);font-size:24px}
+.vx-tit{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.vx-tit>b{font-size:15px;line-height:1.25;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.vx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vx-est{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,transparent);color:color-mix(in srgb,var(--c) 78%,#000)}
+.vx-urg{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--fg)}.vx-urg.alto{background:color-mix(in srgb,var(--c) 15%,transparent);color:color-mix(in srgb,var(--c) 80%,#000)}
+.vx-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.vx-datos>div:nth-child(3){grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}@media (min-width:460px){.vx-datos{grid-template-columns:repeat(3,minmax(0,1fr))}.vx-datos>div:nth-child(3){grid-column:auto;flex-direction:column;align-items:stretch}}.vx-datos>div{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:var(--surface-2);min-width:0}
+.vx-datos span,.vx-precios span{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}.vx-datos b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vx-precios{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line-2)}.vx-precios>div{display:flex;flex-direction:column;line-height:1.15}.vx-precios b{font-size:17px;font-variant-numeric:tabular-nums}.vx-precios i{font-style:normal;color:var(--muted)}
+.vx-precios em{font-style:normal;font-size:12px;font-weight:800;color:#B42318}.vx-precios .ok b{color:#067647}
+.vx-nota{margin:0;font-size:13px;color:var(--muted)}.vx-nota.ok{color:#067647;font-weight:700}
+.vx-pie{display:flex;flex-wrap:wrap;gap:2px 0;font-size:12px;color:var(--muted)}.vx-pie span:not(:last-child)::after{content:"·";margin:0 6px}
+.vx-env{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vx-env span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.vx-env span.si{background:#DCFAE6;border-color:#ABEFC6;color:#067647}.vx-env small{font-size:11px;color:var(--muted)}
+.vx-acc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vx-acc.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.vx-acc.dos{grid-template-columns:2fr 1fr}
+.vx-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.vx-b i{font-style:normal;font-size:18px;line-height:1}.vx-b.pri{background:var(--accent);border-color:var(--accent);color:#fff}.vx-b.mal{color:#B42318;background:transparent}.vx-b.ancho{grid-column:1/-1}.vx-acc.dos .vx-b.ancho{grid-column:auto}
+.vx-b:active{transform:scale(.97)}
+.vx-form{border-top:1px dashed var(--line);padding-top:10px}
+@media (max-width:340px){.vx-acc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root[data-theme="dark"] .vx-est,:root[data-theme="dark"] .vx-urg.alto{color:color-mix(in srgb,var(--c) 55%,#fff)}:root[data-theme="dark"] .vx-env span.si{background:#053321;border-color:#085D3A;color:#75E0A7}
 /* 2.114.1: picking por tarjetas */
 .pick{gap:12px}.pk-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.pk-h h2{margin:0}
 .pk-ring{--c:var(--ok-dot,#17B26A);flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--surface) 76%,transparent 78%),conic-gradient(var(--c) calc(var(--p)*1%),var(--surface-2) 0);line-height:1}.pk-ring b{font-size:20px}.pk-ring span{font-size:11px;color:var(--muted)}
@@ -1543,7 +1565,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.114.1';
+const VERSION = '2.114.2';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -7315,15 +7337,19 @@ function cardSolOfertas(){
   const valP = L.filter(s=>s.estado==='pendiente').reduce((a,s)=>a+(s.uds||0)*(s.precio||0),0);
   const item = s=>{ const e = SOL_C[s.estado]||SOL_C.pendiente, u = vend(s.vid) || s.solicita || {}, ap = solSt.aprob===s.id, d = vencDias(s.vence);
     const dcto = s.estado==='aprobada' && s.precio && s.ofertaPrecio ? Math.round((1-s.ofertaPrecio/s.precio)*100) : (s.sugerido && s.precio ? Math.round((1-s.sugerido/s.precio)*100) : 0);
-    return `<li class="vc-it" style="--c:${e}">
-      <div class="vc-dias"><b>${d<0?'+'+(-d):d}</b><span>${d<0?'días venc.':d===1?'día':'días'}</span></div>
-      ${fotoHtml(s.sku,46)}
-      <div class="vc-info"><div class="row between" style="gap:6px;flex-wrap:nowrap;align-items:flex-start"><b>${esc(s.desc)}</b><span class="vc-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span></div>
-        <span class="xs muted">${esc(s.nro)} · ${esc(u.nombre||'—')} (Ruta ${esc(u.ruta||'—')}) · ${s.uds?s.uds.toLocaleString('es-CL')+' un':'sin cantidad'} · vence ${esc(fechaDMA(s.vence))}</span>
-        <div class="sol-pr"><span>Lista <b>${clp(s.precio)}</b></span>${s.sugerido?`<span>Sugerido <b>${clp(s.sugerido)}</b></span>`:''}${s.estado==='aprobada'?`<span class="ok">Oferta <b>${clp(s.ofertaPrecio)}</b>${dcto>0?' · −'+dcto+'%':''}</span>`:dcto>0?`<span>−${dcto}%</span>`:''}</div>
-        ${s.estado==='aprobada'?`<span class="xs">Válida hasta el ${esc(fechaDMA(s.hasta))}${s.respNota?' · '+esc(s.respNota):''}</span>`:s.estado==='rechazada'&&s.respNota?`<span class="xs muted">${esc(s.respNota)}</span>`:''}${s.nota?`<span class="xs muted">Nota: ${esc(s.nota)}</span>`:''}
-      <div class="vc-acc">${s.estado==='pendiente'&&s.vid===DB.actual?`<button class="btn sm primary" type="button" data-a="sol-wa" data-id="${esc(s.id)}">Mensaje</button><button class="btn sm primary" type="button" data-a="sol-pdf" data-id="${esc(s.id)}">PDF</button><button class="btn sm" type="button" data-a="sol-correo" data-id="${esc(s.id)}">Correo</button><button class="btn sm ghost" type="button" data-a="sol-anular" data-id="${esc(s.id)}">Anular</button>`:''}${s.envio&&s.estado==='pendiente'?`<span class="xs muted" style="align-self:center">Enviada:${s.envio.wa?' mensaje WhatsApp':''}${s.envio.pdf?(s.envio.wa?' ·':'')+' PDF':''}${s.envio.correo?(s.envio.wa||s.envio.pdf?' ·':'')+' correo':''} ${fechaHoraCorta(s.envio.correo||s.envio.pdf||s.envio.wa)}</span>`:''}${s.estado==='pendiente'&&adm&&!ap?`<button class="btn sm primary" type="button" data-a="sol-resp" data-id="${esc(s.id)}">Responder</button>`:''}${adm&&(s.estado==='aprobada'||s.estado==='rechazada')?`<a class="btn sm primary" href="${esc(urlWaResp(s))}" target="_blank" rel="noopener">Responder por WhatsApp</a>`:''}</div></div>
-      ${ap?`<div style="grid-column:1/-1"><div class="grid2 sol-form"><div class="field"><label for="sa-precio">Precio oferta (c/u, ${lblIva()})</label><input class="input num" id="sa-precio" inputmode="numeric" value="${s.sugerido||''}"></div><div class="field"><label for="sa-hasta">Válida hasta</label><input class="input" id="sa-hasta" type="date" min="${hoy()}" value="${esc(s.vence>=hoy()?s.vence:hoy())}"></div><div class="field" style="grid-column:1/-1"><label for="sa-nota">Nota para el vendedor (opcional)</label><input class="input" id="sa-nota" maxlength="120"></div><div class="row" style="grid-column:1/-1"><button class="btn primary" type="button" data-a="sol-aprobar" data-id="${esc(s.id)}">Aprobar y aplicar precio</button><button class="btn danger" type="button" data-a="sol-rechazar" data-id="${esc(s.id)}">Rechazar</button><button class="btn" type="button" data-a="sol-cerrar">Cancelar</button></div></div></div>`:''}</li>`; };
+    const env = s.envio||{}, mio = s.estado==='pendiente' && s.vid===DB.actual, val = (s.uds||0)*(s.precio||0);
+    const urg = d<0 ? 'Vencido hace '+plural(-d,'día') : d===0 ? 'Vence hoy' : 'Vence en '+plural(d,'día');
+    return `<li class="vx" style="--c:${e}">
+      <div class="vx-top">${fotoHtml(s.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
+        <div class="vx-tit"><b>${esc(s.desc)}</b><div class="vx-chips"><span class="vx-est">${(SOL_EST[s.estado]||SOL_EST.pendiente)[1]}</span>${s.estado==='pendiente'||s.estado==='aprobada'?`<span class="vx-urg ${d<=7?'alto':''}">⏱ ${urg}</span>`:''}</div></div></div>
+      <div class="vx-datos"><div><span>Unidades</span><b>${s.uds?s.uds.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(s.vence))}</b></div><div><span>Valor lista</span><b>${val?clp(val):'—'}</b></div></div>
+      <div class="vx-precios"><div><span>Lista</span><b>${clp(s.precio)}</b></div>${s.sugerido?`<i aria-hidden="true">→</i><div><span>Sugerido</span><b>${clp(s.sugerido)}</b>${s.precio&&s.estado!=='aprobada'?`<em>−${Math.round((1-s.sugerido/s.precio)*100)}%</em>`:''}</div>`:''}${s.estado==='aprobada'?`<i aria-hidden="true">→</i><div class="ok"><span>Oferta</span><b>${clp(s.ofertaPrecio)}</b>${dcto>0?`<em>−${dcto}%</em>`:''}</div>`:''}</div>
+      ${s.estado==='aprobada'?`<p class="vx-nota ok">✓ Válida hasta el ${esc(fechaDMA(s.hasta))}${s.respNota?' · '+esc(s.respNota):''}</p>`:s.estado==='rechazada'&&s.respNota?`<p class="vx-nota">${esc(s.respNota)}</p>`:''}${s.nota?`<p class="vx-nota">📝 ${esc(s.nota)}</p>`:''}
+      <div class="vx-pie"><span>${esc(s.nro)}</span><span>${esc(u.nombre||'—')} · Ruta ${esc(u.ruta||'—')}</span><span>${esc(fechaDMA(fechaLocal(s.fecha)))}</span></div>
+      ${s.estado==='pendiente'?`<div class="vx-env" aria-label="Envío a la central"><span class="${env.wa?'si':''}">${env.wa?'✓':'○'} WhatsApp</span><span class="${env.pdf?'si':''}">${env.pdf?'✓':'○'} PDF</span><span class="${env.correo?'si':''}">${env.correo?'✓':'○'} Correo</span>${env.wa||env.pdf||env.correo?`<small>${esc(fechaHoraCorta(env.correo||env.pdf||env.wa))}</small>`:'<small>Aún no se envía</small>'}</div>`:''}
+      ${mio?`<div class="vx-acc"><button class="vx-b pri" type="button" data-a="sol-wa" data-id="${esc(s.id)}"><i aria-hidden="true">💬</i>Mensaje</button><button class="vx-b pri" type="button" data-a="sol-pdf" data-id="${esc(s.id)}"><i aria-hidden="true">📄</i>PDF</button><button class="vx-b" type="button" data-a="sol-correo" data-id="${esc(s.id)}"><i aria-hidden="true">✉️</i>Correo</button><button class="vx-b mal" type="button" data-a="sol-anular" data-id="${esc(s.id)}"><i aria-hidden="true">✕</i>Anular</button></div>`:''}
+      ${s.estado==='pendiente'&&adm&&!ap||adm&&(s.estado==='aprobada'||s.estado==='rechazada')?`<div class="vx-acc">${s.estado==='pendiente'&&adm&&!ap?`<button class="vx-b pri ancho" type="button" data-a="sol-resp" data-id="${esc(s.id)}"><i aria-hidden="true">✍️</i>Responder</button>`:''}${adm&&(s.estado==='aprobada'||s.estado==='rechazada')?`<a class="vx-b pri ancho" href="${esc(urlWaResp(s))}" target="_blank" rel="noopener"><i aria-hidden="true">💬</i>Responder por WhatsApp</a>`:''}</div>`:''}
+      ${ap?`<div class="vx-form"><div class="grid2 sol-form"><div class="field"><label for="sa-precio">Precio oferta (c/u, ${lblIva()})</label><input class="input num" id="sa-precio" inputmode="numeric" value="${s.sugerido||''}"></div><div class="field"><label for="sa-hasta">Válida hasta</label><input class="input" id="sa-hasta" type="date" min="${hoy()}" value="${esc(s.vence>=hoy()?s.vence:hoy())}"></div><div class="field" style="grid-column:1/-1"><label for="sa-nota">Nota para el vendedor (opcional)</label><input class="input" id="sa-nota" maxlength="120"></div><div class="row" style="grid-column:1/-1"><button class="btn primary" type="button" data-a="sol-aprobar" data-id="${esc(s.id)}">Aprobar y aplicar precio</button><button class="btn danger" type="button" data-a="sol-rechazar" data-id="${esc(s.id)}">Rechazar</button><button class="btn" type="button" data-a="sol-cerrar">Cancelar</button></div></div></div>`:''}</li>`; };
   const chips = ['pendiente','aprobada','rechazada','anulada'].filter(e=>cnt(e)).map(e=>`<span class="vc-chip" style="--c:${SOL_C[e]}"><b>${cnt(e)}</b> ${SOL_EST[e][1]}${cnt(e)>1?'s':''}</span>`).join('');
   return `<details class="card vc" id="solof" data-pl="solof" ${plegAbierto('solof')?'open':''}>
     <summary class="vc-sum"><span class="vc-ic" style="--c:${nP?'#EA580C':'#0F9F78'}" aria-hidden="true">🏷️</span>
@@ -7332,15 +7358,13 @@ function cardSolOfertas(){
     ${L.length?`<div class="vc-chips">${chips}</div>`:''}
     <div class="vc-cuerpo">
     <p class="xs muted" style="margin:0">${adm?'Aprueba un precio y se aplica en el catálogo; luego envía la respuesta al vendedor.':'Se piden desde «Pedir oferta» en Vencimientos. Cuando el administrador responda, pega su mensaje abajo.'}</p>
-    ${solPend().length>1?`<div class="sol-masivo"><span class="xs"><b>Enviar las ${solPend().length} pendientes</b></span><div class="vc-acc" style="margin:0"><button class="btn sm primary" type="button" data-a="sol-wa" data-id="todas">1. Mensaje</button><button class="btn sm primary" type="button" data-a="sol-pdf" data-id="todas">2. PDF</button><button class="btn sm" type="button" data-a="sol-correo" data-id="todas">Correo</button></div></div>`:''}
+    ${solPend().length>1?`<div class="sol-masivo"><span class="xs"><b>📦 Enviar las ${solPend().length} pendientes juntas</b></span><div class="vx-acc tres"><button class="vx-b pri" type="button" data-a="sol-wa" data-id="todas"><i aria-hidden="true">💬</i>Mensaje</button><button class="vx-b pri" type="button" data-a="sol-pdf" data-id="todas"><i aria-hidden="true">📄</i>PDF</button><button class="vx-b" type="button" data-a="sol-correo" data-id="todas"><i aria-hidden="true">✉️</i>Correo</button></div></div>`:''}
     ${L.length?`<div class="seg vc-seg" role="group" aria-label="Filtrar solicitudes">${[['todos','Todas ('+L.length+')'],...['pendiente','aprobada','rechazada','anulada'].filter(e=>cnt(e)).map(e=>[e,SOL_EST[e][1]+(cnt(e)>1?'s':'')+' ('+cnt(e)+')'])].map(([v,t])=>`<button type="button" data-a="sol-f" data-v="${v}" aria-pressed="${solF===v}">${t}</button>`).join('')}</div>
     <ul class="vc-lista">${ver.map(item).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:''}
     <details class="mini"><summary class="small"><b>${adm?'Pegar solicitud de WhatsApp':'Pegar respuesta de WhatsApp'}</b></summary>
     <div class="field" style="margin-top:8px"><label for="sol-txt">${adm?'Pegar solicitud recibida por WhatsApp':'Pegar respuesta recibida por WhatsApp'}</label><textarea class="input" id="sol-txt" rows="3" placeholder="Pega aquí el mensaje"></textarea></div>
     <div class="row"><button class="btn" type="button" data-a="sol-pegar">${adm?'Agregar solicitud':'Aplicar respuesta'}</button></div></details>
     <details class="mini"><summary class="small"><b>Datos de la central</b></summary><div class="grid2" style="margin-top:8px"><div class="field"><label for="ce-wa">WhatsApp de la central</label><input class="input" id="ce-wa" inputmode="tel" value="${esc(centralCfg().wa||'')}" placeholder="9 1234 5678"></div><div class="field"><label for="ce-correo">Correo de la central</label><input class="input" id="ce-correo" type="email" value="${esc(centralCfg().correo||'')}" placeholder="precios@central.cl"></div><div class="row" style="grid-column:1/-1"><button class="btn sm" type="button" data-a="central-guardar">Guardar datos de la central</button></div></div></details>
-    <div class="field" style="margin-top:8px"><label for="sol-txt">${adm?'Pegar solicitud recibida por WhatsApp':'Pegar respuesta recibida por WhatsApp'}</label><textarea class="input" id="sol-txt" rows="3" placeholder="Pega aquí el mensaje"></textarea></div>
-    <div class="row"><button class="btn" type="button" data-a="sol-pegar">${adm?'Agregar solicitud':'Aplicar respuesta'}</button></div>
     </div></details>`;
 }
 /* 2.92: vencimientos plegables, con semáforo, filtros y valor en riesgo */
@@ -7359,12 +7383,13 @@ function cardVenc(){
     ${L.length?`<div class="vc-chips">${chips}</div>`:''}
     <div class="vc-cuerpo">
     ${L.length?`<div class="seg vc-seg" role="group" aria-label="Filtrar vencimientos">${[['todos','Todos ('+L.length+')'],...['venc','urg','pronto','ok'].filter(g=>cnt(g)).map(g=>[g,VENC_G[g][0]+' ('+cnt(g)+')'])].map(([v,t])=>`<button type="button" data-a="venc-f" data-v="${v}" aria-pressed="${vencF===v}">${t}</button>`).join('')}</div>
-    <ul class="vc-lista">${ver.map(({x,p,d,g,val})=>`<li class="vc-it" style="--c:${VENC_G[g][1]}">
-      <div class="vc-dias"><b>${d<0?'+'+(-d):d}</b><span>${d<0?'días venc.':d===1?'día':'días'}</span></div>
-      ${fotoHtml(x.sku,46)}
-      <div class="vc-info"><b>${esc(p?.desc||x.sku)}</b><span class="xs muted">SKU ${esc(x.sku)}${x.cant?' · '+x.cant.toLocaleString('es-CL')+' un':''}${val?' · '+clp(val):''}</span><span class="xs" style="color:var(--c);font-weight:700">${txtVence(x.fecha)}${x.nota?' · '+esc(x.nota):''}</span>
-        <div class="vc-acc"><button class="btn sm ${g==='ok'?'':'primary'}" type="button" data-a="sol-abrir" data-id="${esc(x.id)}">Pedir oferta</button><button class="btn sm ghost" type="button" data-a="venc-quitar" data-id="${esc(x.id)}">Quitar</button></div></div>
-      ${solSt.vencId===x.id?`<div style="grid-column:1/-1">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
+    <ul class="vc-lista">${ver.map(({x,p,d,g,val})=>`<li class="vx" style="--c:${VENC_G[g][1]}">
+      <div class="vx-top">${fotoHtml(x.sku,56)||'<span class="vx-sinf" aria-hidden="true">📦</span>'}
+        <div class="vx-tit"><b>${esc(p?.desc||x.sku)}</b><div class="vx-chips"><span class="vx-urg ${g==='venc'||g==='urg'?'alto':''}">⏱ ${txtVence(x.fecha)}</span>${(DB.solOfertas||[]).some(o=>o.sku===x.sku&&o.estado==='pendiente')?'<span class="vx-est" style="--c:#EA580C">Oferta pedida</span>':''}</div></div></div>
+      <div class="vx-datos"><div><span>Unidades</span><b>${x.cant?x.cant.toLocaleString('es-CL'):'—'}</b></div><div><span>Vence</span><b>${esc(fechaDMA(x.fecha))}</b></div><div><span>En riesgo</span><b>${val?clp(val):'—'}</b></div></div>
+      ${x.nota?`<p class="vx-nota">📝 ${esc(x.nota)}</p>`:''}<div class="vx-pie"><span>SKU ${esc(x.sku)}</span>${p?.precio?`<span>Lista ${clp(p.precio)}</span>`:''}</div>
+      <div class="vx-acc dos"><button class="vx-b ${g==='ok'?'':'pri'} ancho" type="button" data-a="sol-abrir" data-id="${esc(x.id)}"><i aria-hidden="true">🏷️</i>Pedir oferta</button><button class="vx-b mal" type="button" data-a="venc-quitar" data-id="${esc(x.id)}"><i aria-hidden="true">✕</i>Quitar</button></div>
+      ${solSt.vencId===x.id?`<div class="vx-form">${formSolOferta(x)}</div>`:''}</li>`).join('')||'<li class="xs muted">Nada en este grupo.</li>'}</ul>`:'<p class="small muted">Anota la fecha de vencimiento de lo que llevas en el camión. Te avisamos '+VENC_AVISO+' días antes y aparece en el pedido para que lo vendas primero.</p>'}
     ${vencAdd||!L.length?`<div class="vc-add">
     <form id="f-venc" class="grid2" autocomplete="off" style="margin-top:8px">
       <div class="field" style="grid-column:1/-1"><label for="vc-prod">Producto</label><input class="input" id="vc-prod" list="dl-prod" placeholder="Escribe SKU o nombre"><datalist id="dl-prod">${DB.productos.map(p=>`<option value="${esc(p.sku)} · ${esc(p.desc)}"></option>`).join('')}</datalist></div>
