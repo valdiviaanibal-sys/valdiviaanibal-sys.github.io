@@ -1119,6 +1119,26 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.116: reparto */
+.rp{display:flex;flex-direction:column;gap:12px}.rp h1{margin:0}
+.rp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.rp-kpi>div{display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.rp-kpi b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}.rp-kpi span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rp-kpi .at{border-color:#FDA29B;background:#FEF3F2}.rp-kpi .at b{color:#B42318}.rp-kpi .hy b{color:#B54708}.rp-kpi .co b{color:#067647}
+.rp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.rp-bar-b{display:flex;gap:6px;flex-wrap:wrap}
+.rp-mapa-c{padding:0;overflow:hidden}.rp-mapa{height:260px;background:var(--surface-2)}.rp-mapa-pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:8px 12px;font-size:12px;color:var(--muted)}.rp-mapa-pie .warn{color:#B54708;font-weight:700}
+.rp-pin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:800 13px/1 system-ui,sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rp-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rp-p{border:1px solid var(--line);border-left:5px solid #2563EB;border-radius:16px;background:var(--surface);overflow:hidden}.rp-p.at{border-left-color:#DC2626}.rp-p.hy{border-left-color:#EA580C}
+.rp-h{display:flex;width:100%;gap:12px;align-items:flex-start;padding:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rp-n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2563EB;color:#fff;font-weight:800}.rp-p.at .rp-n{background:#DC2626}.rp-p.hy .rp-n{background:#EA580C}
+.rp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rp-t>b{font-size:15px;line-height:1.25;overflow-wrap:break-word}.rp-t>span:not(.rp-ch){font-size:13px;color:var(--muted)}
+.rp-ch{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}.rp-ch em{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface-2)}.rp-ch .at{background:#FEE4E2;color:#B42318}.rp-ch .hy{background:#FEF0C7;color:#B54708}.rp-ch .co{background:#DCFAE6;color:#067647}.rp-ch .sg{background:#F2F4F7;color:#667085}
+.rp-fl{flex:none;font-size:22px;color:var(--muted);transition:transform .2s}.rp-p.ab .rp-fl{transform:rotate(90deg)}
+.rp-d{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+.rp-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.rp-l li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--surface-2)}.rp-l li>span{display:flex;flex-direction:column;min-width:0}.rp-l b{font-size:13.5px;overflow-wrap:break-word}.rp-l small{font-size:12px;color:var(--muted)}
+.rp-ck{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--line-2);background:var(--surface);cursor:pointer}.rp-ck:active{background:#DCFAE6;border-color:#17B26A}
+.rp-cob{margin:0;padding:8px 12px;border-radius:12px;background:#ECFDF3;color:#067647;font-size:13px}
+.rp-acc{grid-template-columns:repeat(3,minmax(0,1fr))}.rp-vacio{display:flex;flex-direction:column;gap:6px;padding:20px}
+:root[data-theme="dark"] .rp-kpi .at{background:#55160C;border-color:#912018}:root[data-theme="dark"] .rp-cob{background:#053321;color:#75E0A7}
 /* 2.115: confirmación al cliente */
 .cf-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:10px}.cf-k{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--surface-2)}.cf-k b{font-size:18px;font-variant-numeric:tabular-nums;line-height:1.1}.cf-k span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .cf-k.ok b{color:#067647}.cf-k.pe b{color:#175CD3}.cf-k.me b{color:#B54708}.cf-k.no b{color:#B42318}.cf-k.tot{grid-column:span 2}
@@ -1573,7 +1593,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.115.0';
+const VERSION = '2.116.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3078,7 +3098,7 @@ function vInicio(){
   { const pf = u ? DB.pedidos.filter(x=>pendFact(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; const urg = pf.filter(pendMesAnt);
     if (pf.length) tareas.unshift([urg.length?'':'info', plural(pf.length,'venta pendiente','ventas pendientes')+' de facturar ('+clp(pf.reduce((a,x)=>a+x.total,0))+')'+(urg.length?'; '+plural(urg.length,'es','son')+' del mes pasado.':'.'), '#documentos', 'Ver', 'doc-tipo" data-v="pendiente']); }
   { const sc = u ? porConfirmar() : []; if (sc.length) tareas.unshift(['', plural(sc.length,'pedido')+' de WhatsApp sin confirmar al cliente. Avísale qué va, qué llega otro día y qué no hay.', '#documentos', 'Ver', 'doc-conf" data-v="1']); }
-  const pe = u ? DB.pedidos.filter(x=>pendEntrega(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; if (pe.length) tareas.unshift(['', plural(pe.length,'pedido')+' pendiente'+(pe.length>1?'s':'')+' de entrega a clientes.', '#documentos', 'Ver']);
+  const pe = u ? DB.pedidos.filter(x=>pendEntrega(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; if (pe.length) tareas.unshift(['', plural(pe.length,'pedido')+' pendiente'+(pe.length>1?'s':'')+' de entrega a clientes.', '#reparto', 'Armar reparto']);
   { const dr = diasSinRespaldo(); if (u && DB.pedidos.length && (dr===null || dr>=3)) tareas.push(['', dr===null ? 'Aún no has hecho un respaldo de tus datos. Si pierdes el teléfono, pierdes pedidos y clientes.' : 'Tu último respaldo fue hace '+plural(dr,'día')+'.', '#perfil', 'Respaldar']); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
   const cps = u ? cuponesPend(DB.actual) : []; if (cps.length) tareas.unshift(['', plural(cps.length,'cupón Unired','cupones Unired')+' por pagar ('+clp(cps.reduce((a,c)=>a+c.monto,0))+'). Muéstralo en caja y registra el comprobante.', '#caja', 'Ver']);
@@ -4342,6 +4362,81 @@ function importarPedidoCatalogo(txt, como){
 
 
 
+
+/* ================= 2.116: Reparto de pedidos pendientes de entrega ================= */
+let repOrden = 'cerca', repDesde = null, repAbierta = null, repMapa = null;
+function repParadas(){
+  const peds = DB.pedidos.filter(p=>pendEntrega(p) && (esAdmin() ? p.vendedorId===DB.actual || !yo() : p.vendedorId===DB.actual));
+  const M = new Map(), h = hoy();
+  peds.forEach(p=>{ const c = cli(p.clienteId); if (!c) return; let r = M.get(c.id); if (!r){ r = {c, peds:[], lineas:[], uds:0, valor:0, cobrar:0, prom:'', vencida:false, desde:''}; M.set(c.id, r); }
+    r.peds.push(p); const en = entregaDe(p);
+    p.items.filter(l=>lineaPend(p,l)).forEach(l=>{ const u = unidadesItem(l.cant,l.modo,l.disp); r.lineas.push({p, l, u}); r.uds += u; r.valor += lineaSubtotal(l); });
+    r.cobrar += saldoPed(p);
+    if (en.prometida && (!r.prom || en.prometida<r.prom)) r.prom = en.prometida;
+    const f = fechaLocal(p.fecha); if (!r.desde || f<r.desde) r.desde = f; });
+  const L = [...M.values()]; L.forEach(r=>{ r.vencida = !!r.prom && r.prom<h; r.hoy = r.prom===h; r.dias = Math.round((Date.parse(h)-Date.parse(r.desde))/DIA_MS); });
+  return L;
+}
+function repOrdenar(L){
+  const con = L.filter(r=>r.c.geo), sin = L.filter(r=>!r.c.geo);
+  if (repOrden==='fecha'){ const k = r => (r.vencida?'0':r.hoy?'1':r.prom?'2':'3')+(r.prom||r.desde); return [...L].sort((a,b)=>k(a).localeCompare(k(b))); }
+  const out = []; let pos = repDesde || (con.length ? null : null), pend = [...con];
+  if (!pos && pend.length){ pend.sort((a,b)=>(b.vencida-a.vencida)||(a.prom||'9').localeCompare(b.prom||'9')); const f = pend.shift(); out.push(f); pos = f.c.geo; }
+  while (pend.length){ let bi = 0, bd = Infinity; pend.forEach((r,i)=>{ const d = distKm(pos, r.c.geo); if (d<bd){ bd = d; bi = i; } }); const r = pend.splice(bi,1)[0]; out.push(r); pos = r.c.geo; }
+  return [...out, ...sin];
+}
+function textoReparto(){
+  const L = repOrdenar(repParadas()), u = yo()||{};
+  const T = ['*🚚 Hoja de reparto · '+fechaDMA(hoy())+'*', (u.nombre||'')+(u.ruta?' · Ruta '+u.ruta:''), plural(L.length,'parada')+' · '+L.reduce((a,r)=>a+r.uds,0).toLocaleString('es-CL')+' un · '+clp(L.reduce((a,r)=>a+r.valor,0)), ''];
+  L.forEach((r,i)=>{ T.push('*'+(i+1)+'. '+r.c.nombre+'*'+(r.vencida?' ⚠️ atrasado':'')); if (dirCli(r.c)) T.push('📍 '+dirCli(r.c)); r.lineas.forEach(x=>T.push('  ☐ '+(x.l.modo==='display'?x.l.cant+' '+envAb(envDe(prod(x.l.sku)),x.l.cant):x.u+' un')+' '+x.l.desc)); if (r.cobrar) T.push('  💵 Cobrar '+clp(r.cobrar)); T.push(''); });
+  return T.join('\n');
+}
+function textoAvisoCli(r){
+  return 'Hola '+(r.c.contacto?r.c.contacto.split(' ')[0]:r.c.nombre)+', hoy te llevamos lo pendiente de tu pedido:\n'+r.lineas.map(x=>'• '+(x.l.modo==='display'?x.l.cant+' '+envAb(envDe(prod(x.l.sku)),x.l.cant):x.u+' un')+' '+x.l.desc).join('\n')+(r.cobrar?'\nQueda por pagar: '+clp(r.cobrar)+'.':'')+'\n¿Estás en el local? Gracias.\n— '+((yo()||{}).nombre||'');
+}
+function vReparto(){
+  const u = yo(); if (!u) return sinVendedor();
+  const P = repParadas(), L = repOrdenar(P), conGeo = L.filter(r=>r.c.geo);
+  let km = 0, prev = repOrden==='cerca' ? repDesde : null; const tramo = {};
+  L.forEach(r=>{ if (!r.c.geo) return; if (prev){ const d = distKm(prev, r.c.geo); tramo[r.c.id] = d; km += d; } prev = r.c.geo; });
+  const nV = P.filter(r=>r.vencida).length, nH = P.filter(r=>r.hoy).length, cob = P.reduce((a,r)=>a+r.cobrar,0);
+  if (!P.length) return `<div><p class="eyebrow">Entregas</p><h1>Reparto de pendientes</h1><div class="card rp-vacio"><b>✓ No tienes entregas pendientes</b><p class="small muted">Cuando en el picking marques un producto como «Otro día», o guardes un pedido con entrega pendiente, aparecerá aquí ordenado para repartir.</p></div></div>`;
+  setTimeout(repPintarMapa, 0);
+  return `<div class="rp"><p class="eyebrow">Entregas</p><h1>Reparto de pendientes</h1>
+  <div class="rp-kpi"><div><b>${P.length}</b><span>${P.length===1?'parada':'paradas'}</span></div><div><b>${P.reduce((a,r)=>a+r.uds,0).toLocaleString('es-CL')}</b><span>unidades</span></div><div><b>${clp(P.reduce((a,r)=>a+r.valor,0))}</b><span>mercadería</span></div>${cob?`<div class="co"><b>${clp(cob)}</b><span>por cobrar</span></div>`:''}${nV?`<div class="at"><b>${nV}</b><span>atrasada${nV>1?'s':''}</span></div>`:''}${nH?`<div class="hy"><b>${nH}</b><span>para hoy</span></div>`:''}</div>
+  <div class="rp-bar"><div class="seg-mini" role="group" aria-label="Orden"><button type="button" class="${repOrden==='cerca'?'on':''}" data-a="rep-orden" data-k="cerca">📍 Más cerca</button><button type="button" class="${repOrden==='fecha'?'on':''}" data-a="rep-orden" data-k="fecha">📅 Por fecha</button></div>
+    <div class="rp-bar-b">${repOrden==='cerca'?`<button type="button" class="btn sm" data-a="rep-gps">${repDesde?'↻ Desde mi ubicación':'◎ Partir desde aquí'}</button>`:''}<button type="button" class="btn sm" data-a="rep-copiar">📋 Hoja de reparto</button></div></div>
+  ${conGeo.length?`<div class="card rp-mapa-c"><div id="rp-mapa" class="rp-mapa" role="img" aria-label="Mapa del reparto con ${conGeo.length} paradas numeradas"></div><div class="rp-mapa-pie"><span>${repOrden==='cerca'&&km?'≈ '+km.toFixed(1).replace('.',',')+' km en línea recta'+(repDesde?' desde tu ubicación':''):plural(conGeo.length,'parada')+' en el mapa'}</span>${L.length-conGeo.length?`<span class="warn">${plural(L.length-conGeo.length,'cliente')} sin ubicación (van al final)</span>`:''}</div></div>`:''}
+  <ol class="rp-lista">${L.map((r,i)=>{ const ab = repAbierta===r.c.id, cel = r.c.fono && esCelular(r.c.fono);
+    return `<li class="rp-p ${r.vencida?'at':r.hoy?'hy':''} ${ab?'ab':''}">
+      <button type="button" class="rp-h" data-a="rep-abrir" data-id="${esc(r.c.id)}" aria-expanded="${ab}"><span class="rp-n">${i+1}</span>
+        <span class="rp-t"><b>${esc(r.c.nombre)}</b><span>${esc(dirCli(r.c)||'Sin dirección en la ficha')}</span>
+        <span class="rp-ch">${r.vencida?`<em class="at">⚠️ Atrasado · era el ${esc(fechaDMA(r.prom).slice(0,5))}</em>`:r.hoy?'<em class="hy">📅 Comprometido hoy</em>':r.prom?`<em>📅 ${esc(fechaDMA(r.prom).slice(0,5))}</em>`:`<em>Pendiente hace ${plural(r.dias,'día')}</em>`}<em>${r.uds.toLocaleString('es-CL')} un</em>${r.cobrar?`<em class="co">💵 ${clp(r.cobrar)}</em>`:''}${tramo[r.c.id]!=null?`<em>↦ ${tramo[r.c.id]<1?Math.round(tramo[r.c.id]*1000)+' m':tramo[r.c.id].toFixed(1).replace('.',',')+' km'}</em>`:''}${!r.c.geo?'<em class="sg">sin ubicación</em>':''}</span></span><span class="rp-fl" aria-hidden="true">›</span></button>
+      ${ab?`<div class="rp-d"><ul class="rp-l">${r.lineas.map(x=>`<li><button type="button" class="rp-ck" data-a="ent-linea" data-id="${esc(x.p.id)}" data-sku="${esc(x.l.sku)}" aria-label="Marcar entregado ${esc(x.l.desc)}"></button>${fotoHtml(x.l.sku,40)}<span><b>${esc(x.l.desc)}</b><small>${x.l.modo==='display'?x.l.cant+' '+envAb(envDe(prod(x.l.sku)),x.l.cant)+' · ':''}${x.u.toLocaleString('es-CL')} un · ${esc(nroDoc(x.p))}</small></span></li>`).join('')}</ul>
+        ${r.cobrar?`<p class="rp-cob">💵 Al entregar, cobra <b>${clp(r.cobrar)}</b> (${r.peds.filter(p=>saldoPed(p)>0).map(p=>esc(MEDIOS[p.pago]||p.pago)).join(', ')}).</p>`:''}
+        <div class="vx-acc rp-acc"><button type="button" class="vx-b pri ancho" data-a="rep-entregar" data-id="${esc(r.c.id)}"><i aria-hidden="true">✓</i>Entregar todo</button>${r.c.geo?`<a class="vx-b" href="https://waze.com/ul?ll=${r.c.geo.lat},${r.c.geo.lng}&navigate=yes" target="_blank" rel="noopener"><i aria-hidden="true">🧭</i>Waze</a>`:''}${cel?`<a class="vx-b" href="https://wa.me/${fonoDig(r.c.fono)}?text=${encodeURIComponent(textoAvisoCli(r))}" target="_blank" rel="noopener"><i aria-hidden="true">💬</i>Avisar</a>`:''}${r.c.fono?`<a class="vx-b" href="tel:+${fonoDig(r.c.fono)}"><i aria-hidden="true">📞</i>Llamar</a>`:''}</div></div>`:''}
+    </li>`; }).join('')}</ol>
+  <p class="xs muted">Toca un cliente para ver qué le llevas. Marca cada producto al entregarlo o usa «Entregar todo». El orden «Más cerca» encadena al cliente más próximo; es en línea recta, no por calles.</p></div>`;
+}
+async function repPintarMapa(){
+  const el = document.getElementById('rp-mapa'); if (!el) return;
+  const L = repOrdenar(repParadas()).filter(r=>r.c.geo); if (!L.length) return;
+  try {
+    if (!document.getElementById('leaf-css')){ const l = document.createElement('link'); l.id = 'leaf-css'; l.rel = 'stylesheet'; l.href = CSS_LEAF; document.head.appendChild(l); }
+    if (!window.L) await cargarScript(CDN_LEAF);
+    if (!document.getElementById('rp-mapa')) return;
+    if (repMapa){ try { repMapa.remove(); } catch(_){} repMapa = null; }
+    const map = repMapa = window.L.map(el, {zoomControl:true, attributionControl:true});
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    const ll = L.map(r=>[r.c.geo.lat, r.c.geo.lng]);
+    if (repOrden==='cerca' && repDesde){ ll.unshift([repDesde.lat, repDesde.lng]); window.L.circleMarker([repDesde.lat, repDesde.lng], {radius:8, color:'#fff', weight:3, fillColor:'#0F172A', fillOpacity:1}).addTo(map).bindPopup('Tú'); }
+    window.L.polyline(ll, {color:'#2563EB', weight:4, opacity:.7, dashArray:'8 8'}).addTo(map);
+    L.forEach((r,i)=>{ const col = r.vencida ? '#DC2626' : r.hoy ? '#EA580C' : '#2563EB';
+      window.L.marker([r.c.geo.lat, r.c.geo.lng], {icon:window.L.divIcon({className:'rp-pin', html:`<span style="background:${col}">${i+1}</span>`, iconSize:[30,30], iconAnchor:[15,15]})}).addTo(map)
+        .bindPopup('<b>'+(i+1)+'. '+esc(r.c.nombre)+'</b><br>'+r.uds.toLocaleString('es-CL')+' un'+(r.cobrar?' · cobrar '+clp(r.cobrar):'')+(dirCli(r.c)?'<br><span style="color:#6b6a64">📍 '+esc(dirCli(r.c))+'</span>':'')); });
+    map.fitBounds(window.L.latLngBounds(ll).pad(0.2), {maxZoom:16});
+  } catch(e){ el.innerHTML = '<p class="small muted" style="padding:16px">No se pudo cargar el mapa (sin internet). La lista de paradas está abajo.</p>'; }
+}
 /* ================= 2.115: Confirmación del pedido al cliente ================= */
 let docConf = false;
 const esRemoto = p => !!(p.origen || p.distancia);
@@ -7857,6 +7952,7 @@ function vMas(){
       ['bono','Mi bono del mes', 'Efectividad, corte de factura y comisión según el anexo', 'bono','#CA8A04', ''],
       ['cierre','Cierre de jornada', ja?'Cuadre de caja, visitas y pendientes':'Resumen del día', 'cierre','#7C3AED', ''],
       ['mapa','Mapa de la ruta', 'Clientes por estado, deuda, calor de ventas y satélite', 'jornada','#16A34A', ''],
+      ['reparto','Reparto de pendientes', (()=>{ const R = repParadas(); return R.length ? plural(R.length,'parada')+' · '+R.reduce((a,x)=>a+x.uds,0).toLocaleString('es-CL')+' un por entregar' : 'Sin entregas pendientes'; })(), 'stock','#2563EB', (()=>{ const v = repParadas().filter(x=>x.vencida).length; return v ? v+' atrasada'+(v>1?'s':'') : ''; })()],
       ['recorrido','Recorrido GPS', 'Historial de la ruta por día, en el mapa', 'jornada','#0891B2', ''],
       ['checklist','Check List Flota', checklistSemana()?'Hecho esta semana':'Pendiente esta semana', 'check','#0D9488', pen.checklist?'Pendiente':''],
     ]],
@@ -9016,7 +9112,7 @@ function vQr(){
     <p class="xs muted" style="margin:0">La primera vez que llega un QR de un teléfono, su llave queda registrada. Si después cambia, la app avisa.</p></section>`;
 }
 
-const RENDER = {qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
+const RENDER = {reparto:vReparto, qr:vQr, coberturas:vCoberturas, panel:vPanel, ayuda:vAyuda, recorrido:vRecorrido, mapa:vMapa, dashboard:vDashboard, stock:vStock, caja:vCaja, documentos:vDocumentos, inicio:vInicio, jornada:vJornada, clientes:vClientes, pedido:vPedido, abastecimiento:vAbast, checklist:vChecklist, productos:vProductos, vendedores:vVendedores, perfil:vPerfil, mas:vMas, cobranza:vCobranza, cierre:vCierre, bono:vBono, catalogo:vCatalogo, traspasos:vTraspasos, merma:vMerma, perdidas:vPerdidas, competencia:vCompetencia};
 function vistaActual(){ const h = location.hash.replace('#',''); return RENDER[h] ? h : 'inicio'; }
 let vistaPrev = null;
 function render(){
@@ -9278,6 +9374,11 @@ document.addEventListener('click', async e=>{
     case 'pk-menos-ok': { const sku = el.dataset.sku, l = carroItems().find(x=>x.sku===sku); carro.pickEd = null; if (l){ (carro.pick ||= {})[sku] = pickClave(l); if (carro.pendEnt) delete carro.pendEnt[sku]; } persistirBorrador(); render(); break; }
     case 'pk-nohay': { const sku = el.dataset.sku; if (carro.pick) delete carro.pick[sku]; if (carro.pendEnt) delete carro.pendEnt[sku]; carro.pickNo = true; persistirBorrador(); render(); break; }
     case 'pk-ver': carro.pkVer = el.dataset.k; render(); break;
+    case 'rep-orden': repOrden = el.dataset.k; render(); break;
+    case 'rep-gps': { toast('Buscando tu ubicación…'); const g = await gps(); if (g){ repDesde = {lat:g.lat, lng:g.lng, t:Date.now()}; render(); toast('Ruta ordenada desde donde estás.'); } else toast(gpsMsg(), 7000); break; }
+    case 'rep-abrir': repAbierta = repAbierta===id ? null : id; render(); break;
+    case 'rep-entregar': { const R = repParadas().find(x=>x.c.id===id); if (!R) break; const ahora = new Date().toISOString(); R.peds.forEach(p=>{ p.entrega = {estado:'entregado', fecha:ahora, por:DB.actual}; }); guardar(); repAbierta = null; render(); toast('✓ '+R.c.nombre+': entregado '+plural(R.peds.length,'pedido')+(R.cobrar?'. Recuerda cobrar '+clp(R.cobrar)+'.':'.'), 6000); break; }
+    case 'rep-copiar': { try { await navigator.clipboard.writeText(textoReparto()); toast('Hoja de reparto copiada.'); } catch(_){ toast('No se pudo copiar.'); } break; }
     case 'conf-marcar': { const p = DB.pedidos.find(x=>x.id===id); if (!p) break; p.confirmado = {fecha:new Date().toISOString(), por:DB.actual, via:el.dataset.via||'wa'}; guardar(); setTimeout(render, 400); if (el.dataset.via==='copia'){ const tx = textoConfirma(p); try { await navigator.clipboard.writeText(tx); toast('Confirmación copiada. Pégala en el chat del cliente.'); } catch(_){ toast('No se pudo copiar.'); } } break; }
     case 'conf-quitar': { const p = DB.pedidos.find(x=>x.id===id); if (p){ delete p.confirmado; guardar(); render(); } break; }
     case 'doc-conf': { docConf = !docConf; render(); break; }
