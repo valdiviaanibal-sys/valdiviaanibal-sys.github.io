@@ -1119,6 +1119,15 @@ div.tl-c{cursor:default}
 .tra-rd{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#EF9F27 9%,transparent);border:1px solid color-mix(in srgb,#EF9F27 35%,transparent)}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
+/* 2.117: llegó lo que pidieron */
+.lg{display:flex;flex-direction:column;gap:12px;border:1px solid #B2DDFF;background:linear-gradient(180deg,color-mix(in srgb,#2E90FA 7%,var(--surface)),var(--surface) 140px)}
+.lg-h{display:flex;gap:12px;align-items:flex-start}.lg-h h2{margin:0}.lg-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#D1E9FF;font-size:20px}
+.lg-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}.lg-k>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--surface-2)}.lg-k b{font-size:17px;font-variant-numeric:tabular-nums}.lg-k span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.lg-k .ok b{color:#067647}
+.lg-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.lg-it{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-left:5px solid #2E90FA;border-radius:14px;background:var(--surface)}.lg-it.av{border-left-color:#17B26A}
+.lg-t{display:flex;flex-direction:column;gap:2px}.lg-t b{font-size:15px}
+.lg-ps{display:flex;flex-direction:column;gap:6px}.lg-p{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600}.lg-p>span:last-child{display:flex;flex-direction:column;min-width:0}.lg-p small{font-size:11.5px;color:var(--muted);font-weight:500}
+.lg-acc{display:flex}.lg-acc>*{flex:1 1 0;min-width:0}
+:root[data-theme="dark"] .lg{border-color:#1849A9}:root[data-theme="dark"] .lg-ic{background:#102A56}
 /* 2.116: reparto */
 .rp{display:flex;flex-direction:column;gap:12px}.rp h1{margin:0}
 .rp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.rp-kpi>div{display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.rp-kpi b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}.rp-kpi span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
@@ -1593,7 +1602,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.116.0';
+const VERSION = '2.117.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3098,6 +3107,7 @@ function vInicio(){
   { const pf = u ? DB.pedidos.filter(x=>pendFact(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; const urg = pf.filter(pendMesAnt);
     if (pf.length) tareas.unshift([urg.length?'':'info', plural(pf.length,'venta pendiente','ventas pendientes')+' de facturar ('+clp(pf.reduce((a,x)=>a+x.total,0))+')'+(urg.length?'; '+plural(urg.length,'es','son')+' del mes pasado.':'.'), '#documentos', 'Ver', 'doc-tipo" data-v="pendiente']); }
   { const sc = u ? porConfirmar() : []; if (sc.length) tareas.unshift(['', plural(sc.length,'pedido')+' de WhatsApp sin confirmar al cliente. Avísale qué va, qué llega otro día y qué no hay.', '#documentos', 'Ver', 'doc-conf" data-v="1']); }
+  { const lg = u ? llegoGrupos() : []; if (lg.length) tareas.unshift(['info', '📣 Llegó lo que '+plural(lg.length,'cliente pidió','clientes pidieron')+' y no tenías ('+clp(lg.reduce((a,g)=>a+g.monto,0))+'). Avísales y recupera la venta.', '#perdidas', 'Avisar']); }
   const pe = u ? DB.pedidos.filter(x=>pendEntrega(x) && (esAdmin() || x.vendedorId===DB.actual)) : []; if (pe.length) tareas.unshift(['', plural(pe.length,'pedido')+' pendiente'+(pe.length>1?'s':'')+' de entrega a clientes.', '#reparto', 'Armar reparto']);
   { const dr = diasSinRespaldo(); if (u && DB.pedidos.length && (dr===null || dr>=3)) tareas.push(['', dr===null ? 'Aún no has hecho un respaldo de tus datos. Si pierdes el teléfono, pierdes pedidos y clientes.' : 'Tu último respaldo fue hace '+plural(dr,'día')+'.', '#perfil', 'Respaldar']); }
   if (u && trPend().length) tareas.unshift(['', plural(trPend().length,'traspaso')+' de stock por recibir.', '#traspasos', 'Recibir']);
@@ -4363,6 +4373,39 @@ function importarPedidoCatalogo(txt, como){
 
 
 
+
+/* ================= 2.117: Llegó lo que pidieron (cerrar el ciclo de la venta perdida) ================= */
+function compraDespues(cid, sku, desde){ return DB.pedidos.find(p=>vigente(p) && !p.anterior && p.clienteId===cid && p.fecha>desde && p.items.some(l=>l.sku===sku)); }
+function llegoGrupos(){
+  const desde = desdeDias(30), M = new Map();
+  perdidasDe(DB.actual, desde).forEach(r=>{ if (r.descartado || r.org==='habitual') return; const p = prod(r.sku), c = cli(r.cid); if (!p || !c) return;
+    const st = stkVenta(r.sku).fisico; if (st<=0) return; if (compraDespues(r.cid, r.sku, r.fecha||r.dia)) return;
+    let g = M.get(c.id); if (!g){ g = {c, L:[], monto:0, avisado:null, dias:0}; M.set(c.id, g); }
+    const ya = g.L.find(x=>x.p.sku===r.sku); if (ya){ ya.uds += r.uds; ya.rs.push(r); } else g.L.push({p, r, rs:[r], uds:r.uds, st});
+    g.monto += r.uds*(r.precio||p.precio||0); if (r.avisado && (!g.avisado || r.avisado>g.avisado)) g.avisado = r.avisado;
+    const d = Math.round((Date.now()-new Date(r.fecha||r.dia).getTime())/DIA_MS); g.dias = Math.max(g.dias, d); });
+  return [...M.values()].sort((a,b)=>(!!a.avisado-!!b.avisado) || b.monto-a.monto);
+}
+function recuperadoMes(){
+  const mk = mesClave(new Date()); let t = 0, n = 0;
+  (DB.perdidas||[]).filter(r=>r.vid===DB.actual && r.avisado).forEach(r=>{ const p = compraDespues(r.cid, r.sku, r.avisado); if (p && mesClave(new Date(p.fecha))===mk){ const l = p.items.find(x=>x.sku===r.sku); t += lineaSubtotal(l); n++; } });
+  return {t, n};
+}
+function textoLlego(g){
+  const nom = g.c.contacto ? g.c.contacto.split(' ')[0] : g.c.nombre;
+  return 'Hola '+nom+' 👋 ¡Buenas noticias! Ya llegó lo que me pediste y no tenía:\n'+g.L.map(x=>'• '+x.p.desc).join('\n')+'\n¿Te lo dejo en tu próximo pedido? Respóndeme con la cantidad y te lo llevo.\n— '+((yo()||{}).nombre||'');
+}
+function cardLlego(){
+  const G = llegoGrupos(), R = recuperadoMes();
+  if (!G.length && !R.n) return '';
+  return `<section class="card lg"><div class="lg-h"><span class="lg-ic" aria-hidden="true">📣</span><div><h2>Llegó lo que pidieron</h2><p class="xs muted">Clientes que pidieron algo sin stock (últimos 30 días) y hoy lo tienes en el camión.</p></div></div>
+    <div class="lg-k"><div><b>${G.length}</b><span>por avisar</span></div><div><b>${clp(G.reduce((a,g)=>a+g.monto,0))}</b><span>por recuperar</span></div><div class="ok"><b>${clp(R.t)}</b><span>recuperado este mes</span></div></div>
+    ${G.length?`<ul class="lg-l">${G.map(g=>{ const cel = g.c.fono && esCelular(g.c.fono); return `<li class="lg-it ${g.avisado?'av':''}">
+      <div class="lg-t"><b>${esc(g.c.nombre)}</b><span class="xs muted">${g.avisado?'✓ Avisado '+esc(fechaHoraCorta(g.avisado).slice(0,5)):'Lo pidió hace '+plural(g.dias,'día')} · ${clp(g.monto)}</span></div>
+      <div class="lg-ps">${g.L.map(x=>`<span class="lg-p">${fotoHtml(x.p.sku,28)}<span>${esc(x.p.desc)}<small>pidió ${x.p.disp>1?stockDU(x.uds,x.p.disp,envDe(x.p)):x.uds+' un'} · hay ${x.p.disp>1?stockDU(x.st,x.p.disp,envDe(x.p)):x.st+' un'}</small></span></span>`).join('')}</div>
+      <div class="vx-acc lg-acc">${cel?`<a class="vx-b pri" href="https://wa.me/${fonoDig(g.c.fono)}?text=${encodeURIComponent(textoLlego(g))}" target="_blank" rel="noopener" data-a="lg-avisar" data-id="${esc(g.c.id)}"><i aria-hidden="true">💬</i>${g.avisado?'Avisar de nuevo':'Avisar'}</a>`:''}<button type="button" class="vx-b ${cel?'':'pri'}" data-a="lg-pedido" data-id="${esc(g.c.id)}"><i aria-hidden="true">🛒</i>Cargar pedido</button><button type="button" class="vx-b mal" data-a="lg-descartar" data-id="${esc(g.c.id)}"><i aria-hidden="true">✕</i>Descartar</button></div></li>`; }).join('')}</ul>`:'<p class="small muted" style="margin:0">Nada pendiente por avisar. ✓</p>'}
+    ${R.n?`<p class="xs muted" style="margin:0">Recuperado = lo que esos clientes compraron después de tu aviso (${plural(R.n,'producto')} este mes).</p>`:''}</section>`;
+}
 /* ================= 2.116: Reparto de pedidos pendientes de entrega ================= */
 let repOrden = 'cerca', repDesde = null, repAbierta = null, repMapa = null;
 function repParadas(){
@@ -8120,7 +8163,7 @@ function vPerdidas(){
     return `<li class="vp-reg" style="--k:${o[1]}"><span class="vp-oc">${esc(o[0])}</span><div class="vp-in"><div class="vp-r1"><b>${esc(c?.nombre||'Cliente')}</b><b class="tnum">${clp(mto(x))}</b></div>
       <span class="xs muted">${esc(x.desc)} · ${p&&p.disp>1?stockDU(x.uds,p.disp,envDe(p)):x.uds+' un'} · ${fechaDM(x.fecha||x.dia)} ${new Date(x.fecha||x.dia).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})}${x.alAbast?' · ✓ pedido a la central':''}</span></div>
       <button type="button" class="vp-del" data-a="vp-del" data-id="${esc(x.id)}" aria-label="Borrar este registro">✕</button></li>`; };
-  return `<div><h1>Venta perdida</h1><p class="muted small">Lo que dejaste de vender por no tener stock. Se anota solo cuando en el picking falta un producto, cuando intentas agregar algo sin stock, cuando el cliente no puede llevar lo que suele comprar, o cuando viene en un pedido del catálogo.</p></div>
+  return `${cardLlego()}<div><h1>Venta perdida</h1><p class="muted small">Lo que dejaste de vender por no tener stock. Se anota solo cuando en el picking falta un producto, cuando intentas agregar algo sin stock, cuando el cliente no puede llevar lo que suele comprar, o cuando viene en un pedido del catálogo.</p></div>
   <div class="seg" role="group" aria-label="Período">${[[1,'Hoy'],[7,'7 días'],[30,'30 días'],[0,'Todo']].map(([k,t])=>`<button type="button" data-a="vp-per" data-v="${k}" aria-pressed="${perdPer===k}">${t}</button>`).join('')}</div>
   <section class="card vp-card">
     <div class="sc-kpi"><div><span class="xs muted">Dejaste de vender</span><b class="tnum" style="color:${tot?'#D92D20':'inherit'}">${clp(tot)}</b><span class="xs muted">${lblIva()}</span></div><div><span class="xs muted">Productos</span><b class="tnum">${R.length}</b><span class="xs muted">${plural(L.length,'registro')}</span></div><div><span class="xs muted">Clientes</span><b class="tnum">${cli0}</b><span class="xs muted">afectados</span></div></div>
@@ -9375,6 +9418,12 @@ document.addEventListener('click', async e=>{
     case 'pk-nohay': { const sku = el.dataset.sku; if (carro.pick) delete carro.pick[sku]; if (carro.pendEnt) delete carro.pendEnt[sku]; carro.pickNo = true; persistirBorrador(); render(); break; }
     case 'pk-ver': carro.pkVer = el.dataset.k; render(); break;
     case 'rep-orden': repOrden = el.dataset.k; render(); break;
+    case 'lg-avisar': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; const ahora = new Date().toISOString(); g.L.forEach(x=>{ x.r.avisado = ahora; }); guardar(); setTimeout(render, 400); break; }
+    case 'lg-pedido': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; const prev = carro; if (prev && carroConItems(prev) && prev.clienteId && prev.clienteId!==id) BORR[prev.clienteId] = copiaBorr(prev);
+      carro = BORR[id] || Object.assign(carroVacio(), {clienteId:id}); let n = 0;
+      g.L.forEach(x=>{ const pp = x.p, env = ventaDe(pp)!=='unidad' && pp.disp>1, q = env ? Math.max(1, Math.round(x.uds/pp.disp)) : x.uds, st = stkVenta(pp.sku).fisico, maxQ = env ? Math.floor(st/pp.disp) : st; const cant = Math.max(0, Math.min(q, maxQ)); if (cant){ carro.items[pp.sku] = {cant, modo:env?'display':'unidad'}; n++; } x.r.avisado ||= new Date().toISOString(); });
+      carro.paso = 2; guardar(); persistirBorrador(); irA('pedido'); toast(plural(n,'producto cargado','productos cargados')+' en el pedido de '+g.c.nombre+'. Ajusta y confirma.', 5000); break; }
+    case 'lg-descartar': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; g.L.forEach(x=>{ x.r.descartado = new Date().toISOString(); }); guardar(); render(); toast('Listo, no se mostrará más.'); break; }
     case 'rep-gps': { toast('Buscando tu ubicación…'); const g = await gps(); if (g){ repDesde = {lat:g.lat, lng:g.lng, t:Date.now()}; render(); toast('Ruta ordenada desde donde estás.'); } else toast(gpsMsg(), 7000); break; }
     case 'rep-abrir': repAbierta = repAbierta===id ? null : id; render(); break;
     case 'rep-entregar': { const R = repParadas().find(x=>x.c.id===id); if (!R) break; const ahora = new Date().toISOString(); R.peds.forEach(p=>{ p.entrega = {estado:'entregado', fecha:ahora, por:DB.actual}; }); guardar(); repAbierta = null; render(); toast('✓ '+R.c.nombre+': entregado '+plural(R.peds.length,'pedido')+(R.cobrar?'. Recuerda cobrar '+clp(R.cobrar)+'.':'.'), 6000); break; }
