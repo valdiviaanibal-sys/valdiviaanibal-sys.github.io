@@ -1120,6 +1120,10 @@ div.tl-c{cursor:default}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
 .aud-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aud-src .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;text-align:center;line-height:1.2}.aud-src .btn span{font-size:20px}
+/* 2.122.1: entrega de archivos */
+.fx{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--surface-2)}.fx-i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--surface);font-size:26px}.fx>div{display:flex;flex-direction:column;min-width:0}.fx b{overflow-wrap:anywhere;font-size:14px}.fx span{font-size:12px;color:var(--muted)}
+.fx-l{margin:6px 0 0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.ct-okb{padding:10px 12px;border-radius:12px;background:#ECFDF3;border:1px solid #ABEFC6;color:#067647;font-size:13.5px}
 /* 2.122: catálogo de ofertas */
 .cof-modo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}.cof-modo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);font:inherit;color:var(--fg);text-align:left;cursor:pointer}.cof-modo i{font-style:normal;font-size:24px}.cof-modo b{font-size:15px}.cof-modo span{font-size:12px;color:var(--muted)}
 .cof-modo button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.cof-modo button.of[aria-pressed="true"]{border-color:#EA580C;background:linear-gradient(135deg,#FEF3F2,#FFF6ED)}.cof-modo button.of[aria-pressed="true"] b{color:#B91C1C}
@@ -1685,7 +1689,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.122.0';
+const VERSION = '2.122.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4184,6 +4188,30 @@ function htmlCatalogo(o){
     '<main id="grid" class="grid"></main><p class="pie">Elige productos con «Agregar» y envía tu pedido por WhatsApp. '+(datos.iva?'Precios con IVA incluido.':'Precios netos.')+'<br>Generado el '+fechaHoraCorta(new Date())+'</p>'+
     '<div class="cart"><button id="ver" type="button" disabled></button></div><div id="sheet" class="sheet" hidden></div>'+
     '<script type="application/json" id="datos">'+json+'<\/script><script>'+(document.getElementById('qrgen-src')?.textContent||'')+'<\/script><script>'+CAT_JS+'<\/script></body></html>';
+}
+/* ================= 2.122.1: Entrega de archivos (PDF / Excel) a prueba de fallos =================
+   1) Compartir (WhatsApp, Drive, correo) con el archivo solo, sin título ni texto: algunos Android rechazan files+title.
+   2) Si el teléfono lo rechaza, panel «Tu archivo está listo» con botones que dan un toque nuevo al navegador:
+      Compartir otra vez · Guardar en el teléfono · Abrir. Nunca termina en un simple «no se pudo». */
+const pdfBlob = pdf => new Blob([Uint8Array.from(pdf, c=>c.charCodeAt(0) & 255)], {type:'application/pdf'});
+const tamTxt = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
+async function compartirSolo(f){
+  if (!(navigator.canShare && navigator.canShare({files:[f]}))) return {ok:false, err:'NoSoportado'};
+  try { await navigator.share({files:[f]}); return {ok:true}; }
+  catch(err){ return {ok:false, abort: err && err.name==='AbortError', err: (err && (err.name||err.message)) || 'Error'}; }
+}
+async function entregarArchivo(blob, nombre, o={}){
+  const f = new File([blob], nombre, {type: blob.type || 'application/octet-stream'});
+  if (!o.soloPanel){ const r = await compartirSolo(f); if (r.ok){ o.listo && o.listo('compartido'); return true; } if (r.abort) return false; o.err = r.err; }
+  if (enMarco){ toast('Desde este visor no se pueden generar archivos. Abre la app en el navegador.', 6000); return false; }
+  const ic = /pdf/.test(blob.type) ? '📄' : /sheet|excel|xlsx/.test(blob.type+nombre) ? '📊' : '📎';
+  qrAviso((o.titulo||'Tu archivo')+' está listo', `<div class="fx"><span class="fx-i" aria-hidden="true">${ic}</span><div><b>${esc(nombre)}</b><span>${tamTxt(blob.size)}${o.detalle?' · '+esc(o.detalle):''}</span></div></div>
+    <p class="small" style="margin:10px 0 0">${o.err&&o.err!=='NoSoportado'?'El teléfono no abrió el menú de compartir. Elige una opción:':'Elige qué hacer con el archivo:'}</p>
+    <ul class="fx-l"><li><b>📤 Compartir</b> — WhatsApp, Drive o correo.</li><li><b>⬇️ Guardar</b> — queda en <i>Descargas</i> del teléfono.</li><li><b>👁 Abrir</b> — lo ves en el visor de PDF del teléfono.</li></ul>${o.err&&o.err!=='NoSoportado'?`<p class="xs muted" style="margin:6px 0 0">Detalle técnico: ${esc(o.err)}</p>`:''}`,
+    [{t:'📤 Compartir', fn: async ()=>{ const r = await compartirSolo(f); if (r.ok){ o.listo && o.listo('compartido'); } else if (!r.abort){ bajar(blob, nombre); o.listo && o.listo('guardado'); toast('No se pudo compartir: se guardó en Descargas. Adjúntalo desde WhatsApp (clip › Documento).', 7000); } }},
+     {t:'⬇️ Guardar en el teléfono', fn: ()=>{ bajar(blob, nombre); o.listo && o.listo('guardado'); toast('Guardado en Descargas: '+nombre, 6000); }},
+     {t:'👁 Abrir', fn: ()=>{ const u = URL.createObjectURL(blob); const w = window.open(u, '_blank'); if (!w){ bajar(blob, nombre); toast('Se guardó en Descargas. Ábrelo desde ahí.', 6000); } setTimeout(()=>URL.revokeObjectURL(u), 60000); }}]);
+  return false;
 }
 /* ================= 2.122: Catálogo de ofertas ================= */
 const OF_TIPOS = {desc:['% Descuento','#DC2626'], promo:['Lleva y paga','#7C3AED'], vol:['Por volumen','#EA580C'], venc:['Por vencer','#B45309'], esp:['Precio especial','#2563EB']};
@@ -7738,10 +7766,9 @@ function pdfTraspaso(t){
 }
 const nombreTrPdf = t => 'traspaso_'+t.nro+'_'+(t.origen.ruta||'')+'-'+(t.destino.ruta||'')+'.pdf';
 async function compartirTrPdf(t, bajarSolo){
-  const pdf = pdfTraspaso(t), nombre = nombreTrPdf(t), blob = new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
-  if (!bajarSolo && navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f]}); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); } return; }
-  if (enMarco){ toast('Desde este visor no se puede generar el archivo. Abre la app en el navegador.', 6000); return; }
-  bajar(blob, nombre); toast('PDF del traspaso guardado en Descargas.', 5000);
+  const pdf = pdfTraspaso(t), nombre = nombreTrPdf(t), blob = pdfBlob(pdf);
+  if (bajarSolo && !enMarco){ bajar(blob, nombre); toast('PDF del traspaso guardado en Descargas.', 5000); return; }
+  await entregarArchivo(blob, nombre, {titulo:'El PDF del traspaso'});
 }
 const solPend = () => (DB.solOfertas||[]).filter(s=>s.estado==='pendiente' && s.vid===DB.actual);
 const nombreSolPdf = L => 'solicitud_oferta_'+(L.length===1?L[0].nro:(yo()?.ruta||'ruta')+'_'+hoy())+'.pdf';
@@ -7768,14 +7795,9 @@ function enviarSolWa(L){
 }
 async function enviarSolPdf(L){
   if (!L.length) return;
-  const pdf = pdfSolicitudes(L), nombre = nombreSolPdf(L), blob = new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
+  const pdf = pdfSolicitudes(L), nombre = nombreSolPdf(L);
   const marcar = ()=>{ L.forEach(s=>{ s.envio = Object.assign(s.envio||{}, {pdf:new Date().toISOString()}); }); guardar(); render(); };
-  if (navigator.canShare && navigator.canShare({files:[f]})){
-    try { await navigator.share({files:[f]}); marcar(); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); }
-    return; }
-  if (enMarco){ toast('Desde este visor no se puede adjuntar el PDF. Abre la app en el navegador.', 6000); return; }
-  bajar(blob, nombre); marcar();
-  toast('PDF guardado en Descargas. Adjúntalo en el chat de la central (clip › Documento).', 7000);
+  await entregarArchivo(pdfBlob(pdf), nombre, {titulo:'La solicitud en PDF', listo: marcar});
 }
 function enviarSolCorreo(L){
   const c = centralCfg(); if (!L.length) return;
@@ -8404,6 +8426,7 @@ function ctLineasDe(C){ // C = conteo guardado, o null para el borrador
 }
 function ctReporte(C){
   const L = ctLineasDe(C), R = ctResumen(L), u = C ? vend(C.vendedorId) : yo();
+  const sinDif = ctRepFiltro==='dif' && !R.dif && R.cont; if (sinDif) ctRepFiltro = 'ok';
   let V = L.filter(x=>ctRepFiltro==='dif' ? x.contado!=null && x.dif!==0 : ctRepFiltro==='fal' ? x.dif<0 : ctRepFiltro==='sob' ? x.dif>0 : ctRepFiltro==='nc' ? x.contado==null : ctRepFiltro==='ok' ? x.dif===0 : true);
   V = V.slice().sort((a,b)=>ctRepOrden==='valor' ? Math.abs(b.valor||0)-Math.abs(a.valor||0) || String(a.desc).localeCompare(b.desc) : ctRepOrden==='sku' ? String(a.sku).localeCompare(String(b.sku),'es',{numeric:true}) : String(a.desc).localeCompare(b.desc));
   const neto = R.sV - R.fV;
@@ -8411,6 +8434,7 @@ function ctReporte(C){
     <div class="ct-rh"><div><p class="eyebrow">${C?'Conteo aplicado':'Borrador sin aplicar'}</p><h2>Reporte de conteo</h2><p class="xs muted" style="margin:0">${esc(u?.nombre||'')}${u?.ruta?' · Ruta '+esc(u.ruta):''} · ${esc(fechaHoraCorta(C?C.fecha:new Date().toISOString()))}</p></div>${C?'<span class="pill ok">Aplicado</span>':'<span class="pill warn">Pendiente</span>'}</div>
     <div class="ct-kpi"><div><span>Contados</span><b>${R.cont}<small>/${R.n}</small></b><i class="pb"><em style="width:${R.pct}%"></em></i></div><div><span>Exactitud</span><b class="${R.exact>=95?'ok':R.exact>=85?'':'fal'}">${R.exact}%</b><small>${R.ok} cuadran</small></div>
       <div><span>Faltante</span><b class="fal">${R.fU.toLocaleString('es-CL')} un</b><small>−${clp(R.fV)}</small></div><div><span>Sobrante</span><b class="sob">${R.sU.toLocaleString('es-CL')} un</b><small>+${clp(R.sV)}</small></div><div class="w2"><span>Diferencia neta</span><b class="${neto<0?'fal':neto>0?'sob':'ok'}">${neto<0?'−':neto>0?'+':''}${clp(Math.abs(neto))}</b><small>valorizado a ${DB.productos.some(p=>Number(p.costo)>0)?'costo (o precio si no hay costo)':'precio de venta'}</small></div></div>
+    ${sinDif?`<div class="ct-okb">✓ <b>Sin diferencias.</b> Los ${R.cont} productos contados cuadran con el sistema.</div>`:''}
     <div class="ct-rf"><div class="seg-mini" role="group" aria-label="Mostrar">${[['dif','Diferencias',R.dif],['fal','Faltantes',L.filter(x=>x.dif<0).length],['sob','Sobrantes',L.filter(x=>x.dif>0).length],['ok','Cuadran',R.ok],['nc','No contados',R.n-R.cont],['todos','Todos',R.n]].map(([k,t,n])=>`<button type="button" class="${ctRepFiltro===k?'on':''}" data-a="ct-rf" data-v="${k}">${t} · ${n}</button>`).join('')}</div>
       <label class="ct-ord"><span class="sr">Ordenar</span><select class="input" data-a-ch="ct-ord">${[['valor','Mayor diferencia $'],['desc','Descripción'],['sku','SKU']].map(([k,t])=>`<option value="${k}" ${ctRepOrden===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
     <div class="ct-tw"><table class="ct-t"><thead><tr><th>Producto</th><th class="n" title="Sistema">Sist.</th><th class="n">Físico</th><th class="n">Dif.</th></tr></thead>
@@ -8440,7 +8464,9 @@ function ctXlsx(C){
   ordenCat(L.map(x=>x.p).filter(Boolean)); L.slice().sort((a,b)=>String(catDe(a.p||{})).localeCompare(catDe(b.p||{})) || String(a.desc).localeCompare(b.desc)).forEach(x=>filas.push([x.sku, x.desc, x.p?catDe(x.p):'', x.sistema, x.contado==null?'':x.contado, x.dif==null?'':x.dif, x.vu||0, x.dif==null?'':Math.round(x.valor), x.contado==null?'No contado':x.dif===0?'Cuadra':x.dif<0?'Falta':'Sobra']));
   filas.push([], ['', 'Faltante', '', '', '', -R.fU, '', -Math.round(R.fV)], ['', 'Sobrante', '', '', '', R.sU, '', Math.round(R.sV)], ['', 'Neto', '', '', '', R.sU-R.fU, '', Math.round(R.sV-R.fV)]);
   const wb = libro('Conteo', filas); wb.Sheets.Conteo['!cols'] = [{wch:12},{wch:42},{wch:18},{wch:12},{wch:12},{wch:14},{wch:13},{wch:14},{wch:11}];
-  XLSX.writeFile(wb, 'conteo_'+(u?.ruta||'ruta')+'_'+fechaLocal(C?C.fecha:new Date().toISOString())+'.xlsx');
+  const nombre = 'conteo_'+(u?.ruta||'ruta')+'_'+fechaLocal(C?C.fecha:new Date().toISOString())+'.xlsx';
+  const buf = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+  return entregarArchivo(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), nombre, {titulo:'El Excel del conteo'});
 }
 function pdfConteo(C){
   const W = 595, H = 842, M = 32, CW = W-2*M, MAPA = {'−':'-','→':'->','…':'...','’':"'",'–':'-','—':'-','·':'-','✓':'OK'};
@@ -8478,9 +8504,7 @@ function pdfConteo(C){
 }
 async function ctPdf(C){
   const u = C ? vend(C.vendedorId) : yo(), pdf = pdfConteo(C), nombre = 'conteo_'+(u?.ruta||'ruta')+'_'+fechaLocal(C?C.fecha:new Date().toISOString())+'.pdf';
-  const blob = new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
-  if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], title:'Conteo de stock'}); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); } return; }
-  bajar(blob, nombre); toast('PDF guardado en Descargas.');
+  await entregarArchivo(pdfBlob(pdf), nombre, {titulo:'El reporte de conteo', detalle: C ? 'conteo aplicado' : 'borrador'});
 }
 function ctRefrescar(sku){
   const p = prod(sku), li = document.querySelector('[data-ct="'+CSS.escape(sku)+'"]'); if (!p || !li) return;
@@ -8703,12 +8727,7 @@ function pdfEstadoCuenta(c){
 async function compartirEstadoCta(c){
   if (!deudaInfo(c.id)){ toast('Este cliente no tiene deudas pendientes.'); return; }
   const pdf = pdfEstadoCuenta(c), nombre = 'estado_cuenta_'+String(c.nombre).replace(/[^\w]+/g,'_').slice(0,40)+'_'+hoy()+'.pdf';
-  const blob = new Blob([Uint8Array.from(pdf,ch=>ch.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
-  if (navigator.canShare && navigator.canShare({files:[f]})){
-    try { await navigator.share({files:[f]}); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); }
-    return; }
-  if (enMarco){ toast('Desde este visor no se puede adjuntar el PDF. Abre la app en el navegador.', 6000); return; }
-  bajar(blob, nombre); toast('PDF guardado en Descargas. Adjúntalo en el chat del cliente (clip › Documento).', 7000);
+  await entregarArchivo(pdfBlob(pdf), nombre, {titulo:'El estado de cuenta'});
 }
 
 /* ================= Exhibición y precios de la competencia ================= */
@@ -9745,7 +9764,7 @@ document.addEventListener('click', async e=>{
       guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); break; }
     case 'ct-borrar': { const b = ctBorr(); if (b) delete b.vals[el.dataset.sku]; guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); break; }
     case 'ct-descartar': confirmar('Descartar conteo', 'Se borra lo que llevas contado. El stock no cambia.', ()=>{ if (DB.conteoBorr) delete DB.conteoBorr[DB.actual]; guardar(); render(); }, 'Descartar'); break;
-    case 'ct-xlsx': ctXlsx(id ? (DB.conteos||[]).find(c=>c.id===id) : null); break;
+    case 'ct-xlsx': await ctXlsx(id ? (DB.conteos||[]).find(c=>c.id===id) : null); break;
     case 'ct-pdf': await ctPdf(id ? (DB.conteos||[]).find(c=>c.id===id) : null); break;
     case 'dash-per': dashPer = el.dataset.k; dashPt = null; render(); break;
     case 'fc-mes': fcMes = cobMesMover(fcMesAct(), Number(el.dataset.d)||0); render(); break;
@@ -9773,10 +9792,7 @@ document.addEventListener('click', async e=>{
     case 'doc-pdf': case 'doc-compartir': {
       const p = DB.pedidos.find(x=>x.id===id); if (!p) break;
       const blob = pdfDoc(p), nombre = nombreArchivoDoc(p)+'.pdf';
-      const f = new File([blob], nombre, {type:'application/pdf'});
-      if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], title:nombre}); toast('Listo.'); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir.'); } }
-      else if (enMarco) toast('Desde este visor no se puede guardar. Abre la app desde su archivo.');
-      else { bajar(blob, nombre); toast('PDF guardado: '+nombre); }
+      await entregarArchivo(blob, nombre, {titulo:'El documento'});
       break; }
     case 'doc-foto-quitar': { const p = DB.pedidos.find(x=>x.id===id); if (p){ p.docFotoId = null; guardar(); render(); toast('Foto quitada.'); } break; }
     case 'doc-exportar': exportarDocs(); break;
