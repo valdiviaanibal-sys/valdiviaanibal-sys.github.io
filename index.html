@@ -1120,6 +1120,26 @@ div.tl-c{cursor:default}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
 .aud-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aud-src .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;text-align:center;line-height:1.2}.aud-src .btn span{font-size:20px}
+/* 2.121.1: conteo — cabecera, filtros, categorías y botón flotante */
+.ct-c{gap:14px}.ct-c .ct-h{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ct-hero{display:flex;gap:14px;align-items:center}.ct-hero .ct-ring{width:78px;height:78px}.ct-hero .ct-ring b{font-size:19px}
+.ct-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ct-ht>b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.ct-ht>b small{font-size:14px;font-weight:600;color:var(--muted)}.ct-ht>span{font-size:13px;color:var(--muted)}
+.ct-sb{display:flex;height:7px;border-radius:7px;background:var(--surface-2);overflow:hidden;margin-top:4px}.ct-sb i{display:block;height:100%}.ct-sb .ok{background:#17B26A}.ct-sb .fal{background:#F04438}.ct-sb .sob{background:#F79009}
+.ct-c .ct-hk{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.ct-c .ct-hk>div{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}.ct-c .ct-hk span{font-size:11.5px;letter-spacing:.02em}.ct-c .ct-hk b{font-size:19px}.ct-c .ct-hk small{font-size:12px}
+.ct-hk .k-ok b{color:#067647}.ct-hk .k-fal{border-color:#FDA29B;background:#FEF3F2}.ct-hk .k-fal b,.ct-hk .k-fal small{color:#B42318}.ct-hk .k-sob{border-color:#FEC84B;background:#FFFAEB}.ct-hk .k-sob b,.ct-hk .k-sob small{color:#B54708}.ct-hk .k-net{background:var(--surface-2)}
+.ct-info{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
+.ct-tools{position:sticky;top:calc(var(--hdr,64px) + env(safe-area-inset-top,0px));z-index:4;display:flex;flex-direction:column;gap:8px;margin:0 -12px;padding:8px 12px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.ct-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ct-fl button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font:inherit;color:var(--fg);cursor:pointer;min-width:0}.ct-fl b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}.ct-fl span{font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.ct-fl button.on{background:var(--accent);border-color:var(--accent)}.ct-fl button.on b,.ct-fl button.on span{color:#fff}.ct-fl .f-dif:not(.on) b{color:#B42318}.ct-fl .f-cont:not(.on) b{color:#067647}
+.ct-cn{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}.ct-cn::-webkit-scrollbar{display:none}
+.ct-cn button{position:relative;flex:none;display:flex;gap:6px;align-items:center;padding:6px 10px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;font-weight:700;color:var(--fg);cursor:pointer;overflow:hidden;white-space:nowrap}.ct-cn em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.ct-cn i{position:absolute;left:0;bottom:0;height:3px;background:#17B26A}
+.ct-cn button.done{background:#ECFDF3;border-color:#ABEFC6}.ct-cn button.done em{color:#067647}.ct-cn button.dif i{background:#F04438}
+.ct-cat span.done{color:#067647;font-weight:800}
+.ct-fab{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:center;margin-top:10px;pointer-events:none}
+.ct-fab-b{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(100%,460px);padding:10px 16px;border:0;border-radius:18px;background:var(--accent);color:#fff;font:inherit;text-align:left;box-shadow:0 10px 24px -8px rgba(16,24,40,.45);cursor:pointer}.ct-fab-b:disabled{background:#98A2B3;box-shadow:none}
+.ct-fab-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.18);font-size:18px}.ct-fab-t{flex:1;min-width:0;display:flex;flex-direction:column}.ct-fab-t b{font-size:15px}.ct-fab-t small{font-size:12px;opacity:.85}.ct-fab-b>span:last-child{font-size:24px;opacity:.8}
+.ct-in .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+:root[data-theme="dark"] .ct-hk .k-fal{background:#55160C;border-color:#912018}:root[data-theme="dark"] .ct-hk .k-sob{background:#4E1D09;border-color:#93370D}:root[data-theme="dark"] .ct-cn button.done{background:#053321;border-color:#085D3A}
 /* 2.121: toma de inventario */
 .ct-c{display:flex;flex-direction:column;gap:12px}.ct-h{display:flex;gap:12px;align-items:center}
 .ct-ring{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:radial-gradient(closest-side,var(--surface) 74%,transparent 76%),conic-gradient(#17B26A calc(var(--p)*1%),var(--surface-2) 0)}.ct-ring b{font-size:20px}.ct-ring span{font-size:11px;color:var(--muted)}
@@ -1654,7 +1674,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.121.0';
+const VERSION = '2.121.1';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -8258,6 +8278,7 @@ function vMermaReporte(){
 }
 /* ================= 2.121: Toma de inventario (conteo físico con avance, reporte y ajuste) ================= */
 let ctVista = 'contar', ctFiltro = 'pend', ctRepFiltro = 'dif', ctRepOrden = 'valor', ctVer = null, ctT = null;
+const hsh32 = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h<<5)+h+t.charCodeAt(i))>>>0; return h.toString(36); };
 const ctVU = p => p ? (Number(p.costo)>0 ? Number(p.costo) : Number(p.precio)||0) : 0;
 function ctBorr(crear){ DB.conteoBorr ||= {}; let b = DB.conteoBorr[DB.actual]; if (!b && crear){ b = DB.conteoBorr[DB.actual] = {id:uid(), inicio:new Date().toISOString(), vals:{}, extra:[]}; } return b; }
 function ctUds(v, p){ if (!v) return null; const c = v.c===''||v.c==null ? 0 : Number(v.c), u = v.u===''||v.u==null ? 0 : Number(v.u); if ((v.c===''||v.c==null) && (v.u===''||v.u==null)) return null; return (c||0)*(Number(p?.disp)||1) + (u||0); }
@@ -8274,19 +8295,26 @@ function ctLinea(p){
 }
 function ctResumen(L){
   const c = L.filter(x=>x.contado!=null), d = c.filter(x=>x.dif!==0), f = d.filter(x=>x.dif<0), so = d.filter(x=>x.dif>0);
-  return {n:L.length, cont:c.length, dif:d.length, ok:c.length-d.length, fU:f.reduce((a,x)=>a-x.dif,0), fV:f.reduce((a,x)=>a-x.valor,0), sU:so.reduce((a,x)=>a+x.dif,0), sV:so.reduce((a,x)=>a+x.valor,0),
+  return {n:L.length, cont:c.length, dif:d.length, ok:c.length-d.length, nF:f.length, nS:so.length, fU:f.reduce((a,x)=>a-x.dif,0), fV:f.reduce((a,x)=>a-x.valor,0), sU:so.reduce((a,x)=>a+x.dif,0), sV:so.reduce((a,x)=>a+x.valor,0),
     exact: c.length ? Math.round((c.length-d.length)/c.length*100) : 0, pct: L.length ? Math.round(c.length/L.length*100) : 0};
 }
 function ctEstado(x){ return x.contado==null ? ['pend','Por contar'] : x.dif===0 ? ['ok','✓ Cuadra'] : x.dif<0 ? ['fal','Faltan '+(-x.dif).toLocaleString('es-CL')+' un · −'+clp(-x.valor)] : ['sob','Sobran '+x.dif.toLocaleString('es-CL')+' un · +'+clp(x.valor)]; }
 function ctCabeza(R){
-  return `<div class="ct-ring" style="--p:${R.pct}" role="img" aria-label="${R.cont} de ${R.n} contados"><b>${R.cont}</b><span>de ${R.n}</span></div>
-    <div class="ct-hk"><div><span>Cuadran</span><b class="ok">${R.ok}</b></div><div><span>Faltan</span><b class="fal">${R.fU.toLocaleString('es-CL')} un</b><small>${R.fV?'−'+clp(R.fV):''}</small></div><div><span>Sobran</span><b class="sob">${R.sU.toLocaleString('es-CL')} un</b><small>${R.sV?'+'+clp(R.sV):''}</small></div></div>`;
+  const pc = n => R.n ? (n/R.n*100).toFixed(2)+'%' : '0%', neto = R.sV-R.fV;
+  return `<div class="ct-hero"><div class="ct-ring" style="--p:${R.pct}" role="img" aria-label="${R.cont} de ${R.n} contados"><b>${R.pct}%</b></div>
+      <div class="ct-ht"><b>${R.cont.toLocaleString('es-CL')} <small>de ${R.n.toLocaleString('es-CL')} contados</small></b><span>${R.n-R.cont ? 'Faltan '+plural(R.n-R.cont,'producto')+' por contar' : '✓ Contaste todo'}</span>
+        <div class="ct-sb" aria-hidden="true"><i class="ok" style="width:${pc(R.ok)}"></i><i class="fal" style="width:${pc(R.nF)}"></i><i class="sob" style="width:${pc(R.nS)}"></i></div></div></div>
+    <div class="ct-hk"><div class="k-ok"><span>✓ Cuadran</span><b>${R.ok}</b></div><div class="k-fal"><span>↓ Faltan</span><b>${R.fU.toLocaleString('es-CL')} un</b><small>${R.fV?'−'+clp(R.fV):'—'}</small></div><div class="k-sob"><span>↑ Sobran</span><b>${R.sU.toLocaleString('es-CL')} un</b><small>${R.sV?'+'+clp(R.sV):'—'}</small></div>${R.cont?`<div class="k-net"><span>Neto</span><b>${neto<0?'−':neto>0?'+':''}${clp(Math.abs(neto))}</b><small>exactitud ${R.exact}%</small></div>`:''}</div>`;
+}
+function ctCats(L){
+  const M = new Map(); L.forEach(x=>{ const c = catDe(x.p); const m = M.get(c) || {c, n:0, k:0, d:0}; m.n++; if (x.contado!=null){ m.k++; if (x.dif) m.d++; } M.set(c, m); });
+  return [...M.values()];
 }
 function ctCard(x){
   const p = x.p, env = envDe(p), d = Number(p.disp)||1, [k, t] = ctEstado(x), v = x.v||{};
   return `<li class="ct ${k}" data-ct="${esc(p.sku)}">
     <div class="ct-top">${fotoHtml(p.sku,48)||'<span class="ct-sf" aria-hidden="true">📦</span>'}<div class="ct-tx"><b>${esc(nomProd(p.desc))}</b><span class="ct-m">SKU ${esc(p.sku)} · Sistema <b>${x.sistema.toLocaleString('es-CL')} un</b>${d>1?' ('+stockDU(x.sistema,d,env)+')':''}</span></div></div>
-    <div class="ct-in">${d>1?`<label><span>${envTit(p)}s ×${d}</span><input class="input num" inputmode="numeric" data-ctc="${esc(p.sku)}" value="${esc(v.c??'')}" placeholder="0" aria-label="${envTit(p)}s de ${esc(p.desc)}"></label><i aria-hidden="true">+</i>`:''}<label><span>${d>1?'Sueltas':'Unidades'}</span><input class="input num" inputmode="numeric" data-ctu="${esc(p.sku)}" value="${esc(v.u??'')}" placeholder="0" aria-label="Unidades sueltas de ${esc(p.desc)}"></label><i aria-hidden="true">=</i><div class="ct-tot"><span>Físico</span><b data-cttot>${x.contado==null?'—':x.contado.toLocaleString('es-CL')+' un'}</b></div></div>
+    <div class="ct-in">${d>1?`<label><span>${envTit(p)}s ×${d}</span><input class="input num" inputmode="numeric" data-ctc="${esc(p.sku)}" enterkeyhint="next" value="${esc(v.c??'')}" placeholder="0" aria-label="${envTit(p)}s de ${esc(p.desc)}"></label><i aria-hidden="true">+</i>`:''}<label><span>${d>1?'Sueltas':'Unidades'}</span><input class="input num" inputmode="numeric" data-ctu="${esc(p.sku)}" enterkeyhint="next" value="${esc(v.u??'')}" placeholder="0" aria-label="Unidades sueltas de ${esc(p.desc)}"></label><i aria-hidden="true">=</i><div class="ct-tot"><span>Físico</span><b data-cttot>${x.contado==null?'—':x.contado.toLocaleString('es-CL')+' un'}</b></div></div>
     <div class="ct-pie"><span class="ct-est" data-ctest>${esc(t)}</span><span class="ct-q"><button type="button" class="btn sm" data-a="ct-igual" data-sku="${esc(p.sku)}">= Sistema</button><button type="button" class="btn sm" data-a="ct-cero" data-sku="${esc(p.sku)}">0</button>${x.contado!=null?`<button type="button" class="btn sm ghost" data-a="ct-borrar" data-sku="${esc(p.sku)}" aria-label="Borrar conteo de ${esc(p.desc)}">✕</button>`:''}</span></div></li>`;
 }
 function ctListaHtml(){
@@ -8295,20 +8323,22 @@ function ctListaHtml(){
   if (n){ const enU = new Set(L.map(x=>x.sku)); V = L.filter(x=>norm(textoBusq(x.p)).includes(n)); DB.productos.filter(p=>!enU.has(p.sku) && norm(textoBusq(p)).includes(n)).slice(0,20).forEach(p=>V.push(ctLinea(p))); }
   if (!V.length) return `<p class="ct-vac">${ctFiltro==='pend'&&!n?'✓ Contaste todo. Revisa el <b>Reporte</b> y aplica el ajuste.':'Nada en este filtro.'}</p>`;
   let cat = '', out = '';
-  V.forEach(x=>{ const c = catDe(x.p); if (c!==cat){ cat = c; const tc = L.filter(y=>catDe(y.p)===c), cc = tc.filter(y=>y.contado!=null).length; out += `<li class="ct-cat"><b>${esc(c)}</b><span>${cc}/${tc.length}</span></li>`; } out += ctCard(x); });
+  V.forEach(x=>{ const c = catDe(x.p); if (c!==cat){ cat = c; const tc = L.filter(y=>catDe(y.p)===c), cc = tc.filter(y=>y.contado!=null).length; out += `<li class="ct-cat" id="ctc-${esc(hsh32(c))}"><b>${esc(c)}</b><span class="${cc===tc.length?'done':''}">${cc===tc.length?'✓ ':''}${cc}/${tc.length}</span></li>`; } out += ctCard(x); });
   return `<ul class="ct-l">${out}</ul>`;
 }
 function vConteo(){
   const b = ctBorr(), L = ctUniverso().map(ctLinea), R = ctResumen(L);
-  const tabs = `<div class="seg" role="group" aria-label="Conteo">${[['contar','Contar'],['reporte','Reporte'+(R.cont?' · '+R.cont:'')],['hist','Historial']].map(([k,t])=>`<button type="button" data-a="ct-vista" data-v="${k}" aria-pressed="${ctVista===k}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg" role="group" aria-label="Conteo">${[['contar','Contar'],['reporte','Reporte'+(R.cont?' · '+R.cont:'')],['hist','Historial']].map(([k,t])=>`<button type="button" data-a="ct-vista" data-v="${k}" aria-pressed="${ctVista===k}"${k==='reporte'?' id="ct-tab-r"':''}>${t}</button>`).join('')}</div>`;
   if (ctVista==='hist') return tabs + ctHistorial();
   if (ctVista==='reporte') return tabs + ctReporte(ctVer ? (DB.conteos||[]).find(c=>c.id===ctVer) : null);
+  const cats = ctCats(L); setTimeout(()=>{ const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight+'px'); }, 0);
   return tabs + `<section class="card ct-c"><div class="ct-h" id="ct-head">${ctCabeza(R)}</div>
-    <p class="xs muted" style="margin:0">${b?'Conteo iniciado el '+esc(fechaHoraCorta(b.inicio))+'. Se guarda solo: puedes cerrar la app y seguir después.':'Escribe lo que hay físicamente en el camión. Se guarda solo mientras cuentas.'}</p>
-    <div class="cl-search"><label class="sr" for="cv-q">Buscar producto</label><input id="cv-q" type="search" class="input" placeholder="Buscar por nombre o SKU (también productos sin stock)" value="${esc(conteoQ)}"></div>
-    <div class="seg-mini" role="group" aria-label="Filtro">${[['pend','Por contar',R.n-R.cont],['cont','Contados',R.cont],['dif','Con diferencia',R.dif],['todos','Todos',R.n]].map(([k,t,n])=>`<button type="button" class="${ctFiltro===k?'on':''}" data-a="ct-filtro" data-v="${k}">${t} · ${n}</button>`).join('')}</div>
-    <div id="cv-lista">${ctListaHtml()}</div>
-    <div class="ct-bar"><button type="button" class="btn primary" data-a="ct-vista" data-v="reporte" ${R.cont?'':'disabled'}>Ver reporte y aplicar (${R.cont})</button>${b?`<button type="button" class="btn ghost" data-a="ct-descartar">Descartar conteo</button>`:''}</div></section>`;
+    <div class="ct-info"><span>${b?'🕒 Iniciado '+esc(fechaHoraCorta(b.inicio))+' · se guarda solo':'Escribe lo que hay en el camión. Se guarda solo.'}</span>${b?'<button type="button" class="lnk" data-a="ct-descartar">Descartar</button>':''}</div>
+    <div class="ct-tools"><div class="cl-search"><label class="sr" for="cv-q">Buscar producto</label><input id="cv-q" type="search" class="input" placeholder="🔍 Buscar nombre o SKU" value="${esc(conteoQ)}"></div>
+    <div class="ct-fl" role="group" aria-label="Filtro">${[['pend','Por contar',R.n-R.cont],['cont','Contados',R.cont],['dif','Diferencias',R.dif],['todos','Todos',R.n]].map(([k,t,n])=>`<button type="button" class="${ctFiltro===k?'on':''} f-${k}" data-a="ct-filtro" data-v="${k}" aria-pressed="${ctFiltro===k}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
+    ${cats.length>1?`<div class="ct-cn" aria-label="Ir a categoría">${cats.map(c=>`<button type="button" data-a="ct-cat" data-k="${esc(hsh32(c.c))}" class="${c.k===c.n?'done':c.d?'dif':''}"><span>${esc(c.c)}</span><em>${c.k}/${c.n}</em><i style="width:${Math.round(c.k/c.n*100)}%"></i></button>`).join('')}</div>`:''}</div>
+    <div id="cv-lista">${ctListaHtml()}</div></section>
+    <div class="ct-fab"><button type="button" class="ct-fab-b" data-a="ct-vista" data-v="reporte" ${R.cont?'':'disabled'}><span class="ct-fab-i" aria-hidden="true">📋</span><span class="ct-fab-t"><b>Ver reporte</b><small id="ct-fab-s">${R.cont?R.cont+' contados · '+R.dif+' con diferencia':'Cuenta al menos un producto'}</small></span><span aria-hidden="true">›</span></button></div>`;
 }
 function ctLineasDe(C){ // C = conteo guardado, o null para el borrador
   if (C) return C.lineas.map(l=>({...l, p:prod(l.sku), vu: l.vu ?? ctVU(prod(l.sku)), valor: l.valor ?? l.dif*ctVU(prod(l.sku))})).concat((C.noContados||[]).map(n=>({sku:n.sku, desc:n.desc, sistema:n.sistema, contado:null, dif:null, valor:0, p:prod(n.sku)})));
@@ -8397,7 +8427,9 @@ async function ctPdf(C){
 function ctRefrescar(sku){
   const p = prod(sku), li = document.querySelector('[data-ct="'+CSS.escape(sku)+'"]'); if (!p || !li) return;
   const x = ctLinea(p), [k, t] = ctEstado(x); li.className = 'ct '+k; li.querySelector('[data-cttot]').textContent = x.contado==null ? '—' : x.contado.toLocaleString('es-CL')+' un'; li.querySelector('[data-ctest]').textContent = t;
-  const h = document.getElementById('ct-head'); if (h) h.innerHTML = ctCabeza(ctResumen(ctUniverso().map(ctLinea)));
+  const R = ctResumen(ctUniverso().map(ctLinea)), h = document.getElementById('ct-head'); if (h) h.innerHTML = ctCabeza(R);
+  const fs = document.getElementById('ct-fab-s'), fb = fs && fs.closest('button'); if (fs){ fs.textContent = R.cont ? R.cont+' contados · '+R.dif+' con diferencia' : 'Cuenta al menos un producto'; fb.disabled = !R.cont; }
+  const tr = document.getElementById('ct-tab-r'); if (tr) tr.textContent = 'Reporte'+(R.cont?' · '+R.cont:'');
   clearTimeout(ctT); ctT = setTimeout(guardar, 400);
 }
 function vMerma(){
@@ -9638,6 +9670,7 @@ document.addEventListener('click', async e=>{
       break; }
     case 'ct-vista': ctVista = el.dataset.v; if (ctVista!=='reporte') ctVer = null; render(); window.scrollTo(0,0); break;
     case 'ct-filtro': ctFiltro = el.dataset.v; render(); break;
+    case 'ct-cat': { if (ctFiltro==='pend' && !document.getElementById('ctc-'+el.dataset.k)){ ctFiltro = 'todos'; render(); } const t = document.getElementById('ctc-'+el.dataset.k); if (t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-150, behavior:'smooth'}); break; }
     case 'ct-rf': ctRepFiltro = el.dataset.v; render(); break;
     case 'ct-abrir': ctVer = id; ctVista = 'reporte'; render(); window.scrollTo(0,0); break;
     case 'ct-volver': ctVer = null; ctVista = 'hist'; render(); break;
@@ -10414,6 +10447,8 @@ document.addEventListener('click', async e=>{
   const ok = await abrirCamComp(input);
   if (!ok) input.click();
 }, true);
+document.addEventListener('keydown', e=>{ const t = e.target; if (e.key!=='Enter' || !t.dataset || !(t.dataset.ctc || t.dataset.ctu)) return; e.preventDefault();
+  const all = [...document.querySelectorAll('#cv-lista [data-ctc],#cv-lista [data-ctu]')], i = all.indexOf(t), nx = all[i+1]; if (nx){ nx.focus(); nx.select && nx.select(); nx.scrollIntoView({block:'center', behavior:'smooth'}); } else t.blur(); });
 document.addEventListener('change', e=>{
   if (e.target.id==='sg-orden'){ sgSt.orden = e.target.value; sgGuardarCfg(); render(); return; }
   if (e.target.dataset && e.target.dataset.aCh==='ct-ord'){ ctRepOrden = e.target.value; render(); return; }
