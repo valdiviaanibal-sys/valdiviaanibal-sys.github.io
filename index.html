@@ -1120,6 +1120,17 @@ div.tl-c{cursor:default}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
 .aud-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aud-src .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;text-align:center;line-height:1.2}.aud-src .btn span{font-size:20px}
+/* 2.122: catálogo de ofertas */
+.cof-modo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}.cof-modo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);font:inherit;color:var(--fg);text-align:left;cursor:pointer}.cof-modo i{font-style:normal;font-size:24px}.cof-modo b{font-size:15px}.cof-modo span{font-size:12px;color:var(--muted)}
+.cof-modo button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.cof-modo button.of[aria-pressed="true"]{border-color:#EA580C;background:linear-gradient(135deg,#FEF3F2,#FFF6ED)}.cof-modo button.of[aria-pressed="true"] b{color:#B91C1C}
+.cof{display:flex;flex-direction:column;gap:10px;border-top:4px solid #EA580C}.cof-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cof-h h2{margin:2px 0}.cof-mx{flex:none;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#B91C1C,#EA580C);color:#fff;font-weight:800;font-size:14px}
+.cof-sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cof-sug::-webkit-scrollbar{display:none}.chip-s{flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font:inherit;font-size:12.5px;cursor:pointer;color:var(--fg)}
+.cof-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}.cof-t button{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:inherit;cursor:pointer;color:var(--muted)}.cof-t b{font-size:18px}.cof-t span{font-size:11.5px;font-weight:700}
+.cof-t button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--c)}
+.cof-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto}.cof-l li{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.cof-l li.off{opacity:.5}.cof-l li.off .cof-tx b{text-decoration:line-through}
+.cof-ck{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--line-2);background:var(--surface);color:#fff;font-weight:900;cursor:pointer}.cof-ck[aria-pressed="true"]{background:#EA580C;border-color:#EA580C}.cof-sf{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--surface-2);font-size:20px}
+.cof-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cof-tx>b{font-size:13.5px;line-height:1.25;overflow-wrap:break-word}.cof-tg{display:flex;flex-wrap:wrap;gap:4px}.cof-tg em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}.cof-tg em.ag{--c:#475467}
+.cof-pr{font-size:12.5px;color:var(--muted)}.cof-pr s{color:var(--muted)}.cof-pr b{color:#B91C1C;font-size:14px}.cof-pie{display:flex;gap:16px;justify-content:flex-end}
 /* 2.121.1: conteo — cabecera, filtros, categorías y botón flotante */
 .ct-c{gap:14px}.ct-c .ct-h{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .ct-hero{display:flex;gap:14px;align-items:center}.ct-hero .ct-ring{width:78px;height:78px}.ct-hero .ct-ring b{font-size:19px}
@@ -1674,7 +1685,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.121.1';
+const VERSION = '2.122.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -3889,7 +3900,8 @@ function agregarSugerido(sku, cant, modo){
 }
 
 /* ================= Catálogo para clientes (archivo HTML con carrito, se comparte por WhatsApp) ================= */
-const CAT_CSS = String.raw`
+const CAT_CSS = String.raw`.ofh{background:linear-gradient(135deg,#B91C1C,#EA580C 60%,#F59E0B)!important;color:#fff}.ofh small{color:#FFE4D6!important;font-weight:700}.ofh h1{color:#fff!important}.ofe{margin:0;color:#FFE4D6!important;font-weight:600}.ofk{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ofk>div{flex:1 1 90px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column}.ofk b{font-size:20px;color:#fff}.ofk span{font-size:11.5px;color:#FFE4D6}.ofk .urg{background:#fff}.ofk .urg b{color:#B91C1C}.ofk .urg span{color:#9A3412}
+
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
 :root{--bg:#F3F5F9;--surface:#fff;--fg:#0E1726;--muted:#5B6678;--line:#E1E6EF;--accent:#1F5EDB;--accent-fg:#fff;--brand:#0E1B33;--ok:#13804B;--ok-bg:#DDF6E8;--of:#C2410C;--of-bg:#FFF0E0;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1220;--surface:#131C2E;--fg:#E8EDF6;--muted:#97A3B8;--line:#23304A;--accent:#5B8CFF;--accent-fg:#081022;--brand:#081022;--ok:#2BC874;--ok-bg:#0F3324;--of:#FF9B52;--of-bg:#3A1F0B;color-scheme:dark}}
@@ -4142,7 +4154,7 @@ pintar();
 function htmlCatalogo(o){
   const u = yo() || {}, e = DB.empresa || {}, c = o.clienteId ? cli(o.clienteId) : null, vid = DB.actual;
   const st = DB.stock[vid] || {};
-  const prods = DB.productos.filter(p=>p.precio>0).filter(p=>!o.soloFoto || FP[p.sku]).map(p=>{
+  const prods = DB.productos.filter(p=>p.precio>0).filter(p=>!o.soloFoto || FP[p.sku]).filter(p=>catFiltra(p, o)).map(p=>{
     const pc = precioCliente(p, c?.id), ag = (st[p.sku]?.fisico ?? 0) <= 0 ? ((st[p.sku]?.transito ?? 0) > 0 ? 2 : 1) : 0;
     return {p, pc, ag};
   }).filter(x=>!(o.ocultarAg && x.ag));
@@ -4155,12 +4167,17 @@ function htmlCatalogo(o){
     p: prods.map(({p,pc,ag})=>{ const ref = pc.tipo!=='lista' && p.precio>pc.precio ? p.precio : 0;
       return {s:p.sku, d:p.desc, c:catDe(p), f:famDe(p), p:pc.precio, l:ref, x:Math.max(1,Number(p.disp)||1), e:envDe(p)==='caja'?'c':envDe(p)==='tira'?'t':'d', v:ventaDe(p)==='unidad'?'u':ventaDe(p)==='envase'?'e':undefined, i:o.fotos!==false ? (FP[p.sku]||'') : '', a:ag||0, pm:[p.promo?'Lleva '+p.promo.n+' paga '+p.promo.m:'', volTxt(p)].filter(Boolean).join(' · ')||undefined, o: ref ? (pc.tipo==='especial'?'Precio especial':'−'+pctTxt(pctDesc(ref,pc.precio))) : ''}; })
   };
-  const titulo = (e.razon||'Catálogo')+' · Catálogo';
+  const OFM = o.modo==='ofertas';
+  if (OFM){ datos.p.sort((a,b)=>{ const ia = ofertaInfo(prod(a.s), c?.id), ib = ofertaInfo(prod(b.s), c?.id); return ib.ahorroPct-ia.ahorroPct || a.d.localeCompare(b.d,'es'); }); }
+  const titulo = OFM ? (o.ofTitulo||'Ofertas')+' · '+(e.razon||'') : (e.razon||'Catálogo')+' · Catálogo';
   const conOf = datos.p.some(x=>x.o);
+  const maxAh = OFM ? Math.max(0, ...prods.map(x=>ofertaInfo(x.p, c?.id).ahorroPct)) : 0, dRest = Math.round((Date.parse(o.vence+'T23:59:59')-Date.now())/DIA_MS);
   const json = JSON.stringify(datos).replace(/</g,'\\u003c');
-  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title><style>'+CAT_CSS+'</style></head><body>'+
-    '<header class="top"><small>Catálogo de productos'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(e.razon||'Nuestros productos')+'</h1>'+
-    '<p>'+[u.nombre?'Vendedor: '+esc(u.nombre):'', 'Precios válidos hasta el '+esc(fechaDMA(o.vence))].filter(Boolean).join(' · ')+'</p>'+
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(titulo)+'</title><style>'+CAT_CSS+'</style></head><body'+(OFM?' class="ofm"':'')+'>'+
+    (OFM ? '<header class="top ofh"><small>🔥 Catálogo de ofertas'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(o.ofTitulo||'Ofertas')+'</h1><p class="ofe">'+esc(e.razon||'')+'</p>'+
+      '<div class="ofk"><div><b>'+datos.p.length+'</b><span>ofertas</span></div>'+(maxAh?'<div><b>−'+maxAh+'%</b><span>ahorro máximo</span></div>':'')+'<div class="'+(dRest<=2?'urg':'')+'"><b>'+(dRest<=0?'Hoy':dRest===1?'1 día':dRest+' días')+'</b><span>'+(dRest<=0?'último día':'quedan · hasta '+esc(fechaDMA(o.vence)))+'</span></div></div>'
+    : '<header class="top"><small>Catálogo de productos'+(u.ruta?' · Ruta '+esc(u.ruta):'')+'</small><h1>'+esc(e.razon||'Nuestros productos')+'</h1>')+
+    '<p>'+[u.nombre?'Vendedor: '+esc(u.nombre):'', OFM?'':'Precios válidos hasta el '+esc(fechaDMA(o.vence))].filter(Boolean).join(' · ')+'</p>'+
     (o.mensaje||c ? '<p class="saludo">'+(c?'Hola <b>'+esc(c.nombre)+'</b>. ':'')+esc(o.mensaje||'')+'</p>' : '')+'</header>'+
     '<div class="bar"><input id="q" type="search" placeholder="Buscar producto o SKU" aria-label="Buscar producto"><div class="chips"><button class="chip" data-f="">Todos · '+datos.p.length+'</button>'+(conOf?'<button class="chip" data-f="of">Ofertas</button>':'')+'<button class="chip" data-f="car">En mi pedido</button></div>'+
       (Object.keys(nCat).length>1 ? '<div class="chips">'+ordC.filter(c=>nCat[c]).map(c=>'<button class="chip" data-c="'+esc(c)+'">'+esc(c)+' · '+nCat[c]+'</button>').join('')+'</div><div class="chips" id="fams" hidden></div>' : '')+'</div>'+
@@ -4168,22 +4185,43 @@ function htmlCatalogo(o){
     '<div class="cart"><button id="ver" type="button" disabled></button></div><div id="sheet" class="sheet" hidden></div>'+
     '<script type="application/json" id="datos">'+json+'<\/script><script>'+(document.getElementById('qrgen-src')?.textContent||'')+'<\/script><script>'+CAT_JS+'<\/script></body></html>';
 }
+/* ================= 2.122: Catálogo de ofertas ================= */
+const OF_TIPOS = {desc:['% Descuento','#DC2626'], promo:['Lleva y paga','#7C3AED'], vol:['Por volumen','#EA580C'], venc:['Por vencer','#B45309'], esp:['Precio especial','#2563EB']};
+function ofertaInfo(p, cid){
+  const pc = precioCliente(p, cid), ref = pc.tipo!=='lista' && p.precio>pc.precio ? p.precio : 0, of = (typeof ofertaVigente==='function') ? ofertaVigente(p.sku) : null, t = [];
+  if (pc.tipo==='oferta' && ref) t.push('desc'); if (pc.tipo==='especial' && ref) t.push('esp'); if (p.promo) t.push('promo'); if (p.vol) t.push('vol');
+  const lote = (typeof vencMios==='function') ? vencMios().find(x=>x.sku===p.sku && vencDias(x.fecha)>=0 && vencDias(x.fecha)<=VENC_AVISO) : null;
+  if (of || (lote && ref)) t.push('venc');
+  const hasta = [pc.tipo==='oferta' ? p.ofertaHasta : '', of?.hasta||''].filter(Boolean).sort()[0] || '';
+  const pct = ref ? pctDesc(ref, pc.precio) : 0;
+  const pmPct = Math.max(p.promo && p.promo.n>p.promo.m ? Math.round((1-p.promo.m/p.promo.n)*100) : 0, p.vol && p.vol.precio>0 && p.vol.precio<pc.precio ? Math.round((1-p.vol.precio/pc.precio)*100) : 0);
+  return {tipos:t, ref, precio:pc.precio, pct, hasta, ahorroPct: Math.max(pct, pmPct), etiqueta: pct ? '−'+pctTxt(pct) : p.promo ? 'Lleva '+p.promo.n+' paga '+p.promo.m : p.vol ? volTxt(p) : pc.tipo==='especial' ? 'Precio especial' : ''};
+}
+function catEsOferta(p, o){
+  const I = ofertaInfo(p, o.clienteId), T = o.ofTipos || {desc:1,promo:1,vol:1,venc:1,esp:1};
+  return I.tipos.some(k=>T[k]) && !(o.ofExcl||{})[p.sku];
+}
+const catFiltra = (p, o) => o.modo!=='ofertas' || catEsOferta(p, o);
 let catSt = null;
 function catDefaults(){ const u = yo() || {}, e = DB.empresa || {}; const d = new Date(Date.now()+7*DIA_MS);
-  return {clienteId:'', wa: (u.fono && esCelular(u.fono)) ? u.fono : (e.fono||u.fono||''), vence: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), ocultarAg:false, txtAg:'Producto en tránsito a la sucursal', soloFoto:false, fotos:true, nota: DB.catNota||'', mensaje:'Le compartimos nuestro catálogo. Elija sus productos y envíenos el pedido por WhatsApp; lo confirmamos a la brevedad.'}; }
-const nombreCatalogo = () => { const c = catSt.clienteId ? cli(catSt.clienteId) : null; return 'Catalogo_'+String(DB.empresa?.razon||'Ruta').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'_').slice(0,30)+(c?'_'+String(c.codigo||c.nombre).replace(/[^\w-]+/g,'_').slice(0,20):'')+'_'+hoy()+'.html'; };
+  return {clienteId:'', wa: (u.fono && esCelular(u.fono)) ? u.fono : (e.fono||u.fono||''), vence: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), ocultarAg:false, txtAg:'Producto en tránsito a la sucursal', soloFoto:false, fotos:true, modo:'todo', ofTipos:{desc:1,promo:1,vol:1,venc:1,esp:1}, ofExcl:{}, ofTitulo:'Ofertas de la semana', nota: DB.catNota||'', mensaje:'Le compartimos nuestro catálogo. Elija sus productos y envíenos el pedido por WhatsApp; lo confirmamos a la brevedad.'}; }
+const nombreCatalogo = () => { const c = catSt.clienteId ? cli(catSt.clienteId) : null; return (catSt.modo==='ofertas'?'Ofertas_':'Catalogo_')+String(DB.empresa?.razon||'Ruta').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'_').slice(0,30)+(c?'_'+String(c.codigo||c.nombre).replace(/[^\w-]+/g,'_').slice(0,20):'')+'_'+hoy()+'.html'; };
 function catOpciones(){ return {...catSt, wa: fonoDig(catSt.wa)}; }
 function vCatalogo(){
   const u = yo(); if (!u) return sinVendedor();
   if (!catSt) catSt = catDefaults();
   const st = DB.stock[DB.actual] || {};
   const base = DB.productos.filter(p=>p.precio>0);
-  const sel = base.filter(p=>!catSt.soloFoto || FP[p.sku]).filter(p=>!(catSt.ocultarAg && (st[p.sku]?.fisico ?? 0) <= 0));
+  catSt.ofTipos ||= {desc:1,promo:1,vol:1,venc:1,esp:1}; catSt.ofExcl ||= {}; catSt.modo ||= 'todo';
+  const sel = base.filter(p=>!catSt.soloFoto || FP[p.sku]).filter(p=>!(catSt.ocultarAg && (st[p.sku]?.fisico ?? 0) <= 0)).filter(p=>catFiltra(p, catSt));
   const conFoto = sel.filter(p=>FP[p.sku]).length;
+  const ofAll = base.map(p=>({p, I:ofertaInfo(p, catSt.clienteId), ag:(st[p.sku]?.fisico ?? 0) <= 0})).filter(x=>x.I.tipos.length);
   const peso = sel.reduce((a,p)=>a+(catSt.fotos&&FP[p.sku]?FP[p.sku].length:0)+260, 32000);
   const waOk = esCelular(catSt.wa);
   const c = catSt.clienteId ? cli(catSt.clienteId) : null;
   return `<div><h1>Catálogo para clientes</h1><p class="muted small">Genera un archivo con tus productos, fotos y precios. El cliente lo abre en su teléfono, arma su pedido y te lo envía por WhatsApp.</p></div>
+  <div class="cof-modo" role="group" aria-label="Tipo de catálogo"><button type="button" data-a="cat-modo" data-v="todo" aria-pressed="${catSt.modo!=='ofertas'}"><i aria-hidden="true">🗂️</i><b>Catálogo completo</b><span>${base.length} productos con precio</span></button><button type="button" class="of" data-a="cat-modo" data-v="ofertas" aria-pressed="${catSt.modo==='ofertas'}"><i aria-hidden="true">🔥</i><b>Solo ofertas</b><span>${ofAll.length?plural(ofAll.length,'producto en oferta','productos en oferta'):'No hay ofertas activas'}</span></button></div>
+  ${catSt.modo==='ofertas'?cardOfertasCat(ofAll, st):''}
   <section class="card"><h2>1. Para quién</h2>
     <div class="field"><label for="cat-cli">Cliente (opcional)</label><select class="input" id="cat-cli"><option value="">Todos los clientes · precios de lista y ofertas</option>${DB.clientes.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>`<option value="${esc(x.id)}" ${x.id===catSt.clienteId?'selected':''}>${esc(x.nombre)}${x.codigo?' · '+esc(x.codigo):''}${nEsp(x)?' · '+nEsp(x)+' precios especiales':''}</option>`).join('')}</select>
       <span class="xs muted">${c?`Usa los precios especiales de ${esc(c.nombre)} y deja su nombre, RUT y dirección listos en el pedido.`:'Elige un cliente para usar sus precios especiales.'}</span></div>
@@ -4197,10 +4235,10 @@ function vCatalogo(){
     ${catSt.ocultarAg?'':`<div class="field"><label for="cat-agt">Aviso para los productos sin stock</label><input class="input" id="cat-agt" maxlength="60" value="${esc(catSt.txtAg||'')}" placeholder="${esc('Producto en tránsito a la sucursal')}"><span class="xs muted">Sale sobre la foto y en el pedido del cliente. Ej: «Llega el jueves», «Producto en tránsito a la sucursal».</span></div>`}
     <label class="chk"><input type="checkbox" id="cat-sf" ${catSt.soloFoto?'checked':''}> Solo productos con foto</label>
     <label class="chk"><input type="checkbox" id="cat-fotos" ${catSt.fotos?'checked':''}> Incluir fotos</label>
-    <div class="total-line"><span>Productos en el catálogo</span><b class="num">${sel.length} de ${DB.productos.length}</b></div>
+    <div class="total-line"><span>Productos en el catálogo</span><b class="num">${sel.length} de ${catSt.modo==='ofertas'?ofAll.length+' en oferta':DB.productos.length}</b></div>
     ${(()=>{ const sinPrecio = DB.productos.length - base.length, sinStock = catSt.ocultarAg ? base.filter(p=>(st[p.sku]?.fisico ?? 0) <= 0).length : 0, sinFoto = catSt.soloFoto ? base.filter(p=>!FP[p.sku]).length : 0;
       const r = [sinStock?`<li><b>${sinStock}</b> sin stock en tu camión <span class="muted">(elige «Mostrarlos con aviso» para enviar el catálogo completo)</span></li>`:'', sinPrecio?`<li><b>${sinPrecio}</b> sin precio <span class="muted">(ponles precio en Productos y precios)</span></li>`:'', sinFoto?`<li><b>${sinFoto}</b> sin foto <span class="muted">(desmarca «Solo productos con foto»)</span></li>`:''].filter(Boolean);
-      return r.length ? `<div class="notice"><b>Quedan fuera ${DB.productos.length - sel.length}:</b><ul style="margin:4px 0 0;padding-left:18px">${r.join('')}</ul></div>` : ''; })()}
+      return r.length && catSt.modo!=='ofertas' ? `<div class="notice"><b>Quedan fuera ${DB.productos.length - sel.length}:</b><ul style="margin:4px 0 0;padding-left:18px">${r.join('')}</ul></div>` : ''; })()}
     <div class="total-line"><span>Con foto</span><span class="num">${conFoto} de ${sel.length}</span></div>
     <div class="total-line"><span>Tamaño aproximado del archivo</span><span class="num">${(peso/1048576).toFixed(1).replace('.',',')} MB</span></div>
     ${!Object.keys(FP).length?'<p class="notice">Aún no hay fotos cargadas en este teléfono. Cárgalas en Productos → Fotos.</p>':''}
@@ -4213,11 +4251,28 @@ function vCatalogo(){
     <div id="cat-previa-box"></div>
   </section>`;
 }
+function cardOfertasCat(ofAll, st){
+  const T = catSt.ofTipos, X = catSt.ofExcl, cnt = k => ofAll.filter(x=>x.I.tipos.includes(k)).length;
+  const L = ofAll.filter(x=>x.I.tipos.some(k=>T[k])).sort((a,b)=>b.I.ahorroPct-a.I.ahorroPct || a.p.desc.localeCompare(b.p.desc,'es'));
+  const inc = L.filter(x=>!X[x.p.sku] && !(catSt.ocultarAg && x.ag)), mx = Math.max(0, ...inc.map(x=>x.I.ahorroPct));
+  const antes = inc.filter(x=>x.I.hasta && x.I.hasta < catSt.vence), minH = antes.map(x=>x.I.hasta).sort()[0];
+  if (!ofAll.length) return `<section class="card cof"><h2>🔥 Catálogo de ofertas</h2><div class="notice">No tienes productos en oferta. Crea ofertas en <b>Productos</b> (precio oferta, «lleva N paga M» o precio por volumen) o pide precio de oferta para lo que está por vencer.</div></section>`;
+  return `<section class="card cof"><div class="cof-h"><div><p class="eyebrow">Catálogo de ofertas</p><h2>${inc.length} ${inc.length===1?'oferta':'ofertas'} en el catálogo</h2></div>${mx?`<span class="cof-mx">hasta −${mx}%</span>`:''}</div>
+    <div class="field"><label for="cat-oft">Título del catálogo</label><input class="input" id="cat-oft" maxlength="40" value="${esc(catSt.ofTitulo||'')}" placeholder="Ofertas de la semana"></div>
+    <div class="cof-sug">${['Ofertas de la semana','Liquidación','Ofertas de fin de mes','Especial Navidad','Precios de temporada'].map(t=>`<button type="button" class="chip-s" data-a="cat-oft-s" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <p class="lbl" style="margin:6px 0 4px">Qué ofertas incluir</p>
+    <div class="cof-t">${Object.entries(OF_TIPOS).map(([k,[t,col]])=>{ const n = cnt(k); return n ? `<button type="button" data-a="cat-oftipo" data-v="${k}" aria-pressed="${!!T[k]}" style="--c:${col}"><b>${n}</b><span>${t}</span></button>` : ''; }).join('')}</div>
+    ${antes.length?`<div class="notice small">⏰ <b>${plural(antes.length,'oferta termina','ofertas terminan')}</b> antes del ${esc(fechaDMA(catSt.vence))} (la primera el ${esc(fechaDMA(minH))}). <button type="button" class="lnk" data-a="cat-oft-venc" data-v="${esc(minH)}">Ajustar vigencia al ${esc(fechaDMA(minH))}</button></div>`:''}
+    <ul class="cof-l">${L.map(x=>{ const off = !!X[x.p.sku], I = x.I; return `<li class="${off?'off':''} ${x.ag?'ag':''}"><button type="button" class="cof-ck" data-a="cat-ofx" data-id="${esc(x.p.sku)}" aria-pressed="${!off}" aria-label="${off?'Incluir':'Quitar'} ${esc(x.p.desc)}">${off?'':'✓'}</button>${fotoHtml(x.p.sku,44)||'<span class="cof-sf" aria-hidden="true">📦</span>'}
+      <div class="cof-tx"><b>${esc(nomProd(x.p.desc))}</b><div class="cof-tg">${I.tipos.map(k=>`<em style="--c:${OF_TIPOS[k][1]}">${k==='desc'&&I.pct?'−'+pctTxt(I.pct):k==='promo'?'Lleva '+x.p.promo.n+' paga '+x.p.promo.m:k==='vol'?esc(volTxt(x.p)):OF_TIPOS[k][0]}</em>`).join('')}${x.ag?'<em class="ag">Sin stock</em>':''}</div>
+        <span class="cof-pr">${I.ref?`<s>${clp(I.ref)}</s> `:''}<b>${clp(I.precio)}</b>${I.hasta?` · hasta ${esc(fechaDMA(I.hasta).slice(0,5))}`:''}</span></div></li>`; }).join('')}</ul>
+    <div class="cof-pie"><button type="button" class="lnk" data-a="cat-ofx-todos" data-v="1">Incluir todas</button><button type="button" class="lnk" data-a="cat-ofx-todos" data-v="0">Quitar todas</button></div></section>`;
+}
 async function compartirCatalogo(soloBajar){
   const html = htmlCatalogo(catOpciones()), nombre = nombreCatalogo();
   const blob = new Blob([html], {type:'text/html'});
   if (!soloBajar){ const f = new File([blob], nombre, {type:'text/html'});
-    if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], title:'Catálogo', text:(DB.empresa?.razon||'')+' · Catálogo de productos'}); return; } catch(err){ if (err && err.name==='AbortError') return; } }
+    if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], title:catSt.modo==='ofertas'?(catSt.ofTitulo||'Ofertas'):'Catálogo', text: catSt.modo==='ofertas' ? '🔥 '+(catSt.ofTitulo||'Ofertas')+' · '+(DB.empresa?.razon||'')+'. Válidas hasta el '+fechaDMA(catSt.vence)+'. Abre el archivo, elige y envíame tu pedido.' : (DB.empresa?.razon||'')+' · Catálogo de productos'}); return; } catch(err){ if (err && err.name==='AbortError') return; } }
     toast('Este teléfono no permite compartir el archivo directo. Se descargó: envíalo por WhatsApp como documento.', 7000); }
   bajar(blob, nombre);
 }
@@ -4265,19 +4320,21 @@ function pdfCatalogo(o){
     for (let i=1;i<7;i++) bits += EAN_PAR[s[0]][i-1]==='L' ? EAN_L[s[i]] : G(Number(s[i]));
     bits += '01010'; for (let i=7;i<13;i++) bits += R(Number(s[i])); bits += '101';
     let i = 0; while (i<bits.length){ if (bits[i]==='1'){ let j = i; while (j<bits.length && bits[j]==='1') j++; rect(x+i*mw,yt,(j-i)*mw,h,'#111111'); i = j; } else i++; } return bits.length*mw; };
-  const titulo = e.razon || 'Nuestros productos', vence = fechaDMA(o.vence), iva = preciosConIva()?'IVA incluido':'Precios netos';
+  const titulo = (o.modo==='ofertas' ? (o.ofTitulo||'Ofertas') : '') || e.razon || 'Nuestros productos', vence = fechaDMA(o.vence), iva = preciosConIva()?'IVA incluido':'Precios netos';
   /* páginas: cada una guarda su contenido, enlaces, tipo y sección; los números se resuelven al final */
   const pags = [], tarde = [];
   const abrir = (tipo, sec)=>{ const pg = {P:[], A:[], tipo, sec}; P = pg.P; A = pg.A; pags.push(pg); return pg; };
   const enPag = (pg, fn)=>{ const p0 = P, a0 = A; P = pg.P; A = pg.A; fn(); P = p0; A = a0; };
   const Y0 = 50, YMAX = H-40;
   /* ---------- productos ---------- */
-  const prods = DB.productos.filter(p=>p.precio>0).filter(p=>!o.soloFoto || FP[p.sku]).map(p=>({p, pc:precioCliente(p, c?.id), ag:(st[p.sku]?.fisico ?? 0) <= 0})).filter(x=>!(o.ocultarAg && x.ag));
+  const OFM = o.modo==='ofertas';
+  const prods = DB.productos.filter(p=>p.precio>0).filter(p=>!o.soloFoto || FP[p.sku]).filter(p=>catFiltra(p, o)).map(p=>({p, pc:precioCliente(p, c?.id), ag:(st[p.sku]?.fisico ?? 0) <= 0})).filter(x=>!(o.ocultarAg && x.ag));
   prods.forEach(x=>{ x.ref = x.pc.tipo!=='lista' && x.p.precio>x.pc.precio ? x.p.precio : 0; x.nuevo = esNuevo(x.p); x.oferta = !!(x.ref || x.p.vol || x.p.promo); });
   const ordC = categoriasProd().map(x=>x[0]);
   prods.sort((a,b)=>(ordC.indexOf(catDe(a.p))-ordC.indexOf(catDe(b.p))) || bFam(a.p,b.p) || (a.ag-b.ag) || a.p.desc.localeCompare(b.p.desc,'es'));
+  if (OFM) prods.forEach(x=>{ x.oferta = true; x.nuevo = false; x.ah = ofertaInfo(x.p, c?.id).ahorroPct; });
   const novs = prods.filter(x=>x.nuevo).sort((a,b)=>String(b.p.alta||'').localeCompare(String(a.p.alta||''))).slice(0,9);
-  const ofs = prods.filter(x=>x.oferta).sort((a,b)=>(b.ref?pctDesc(b.ref,b.pc.precio):0)-(a.ref?pctDesc(a.ref,a.pc.precio):0)).slice(0,9);
+  const ofs = prods.filter(x=>x.oferta).sort((a,b)=>OFM ? (b.ah||0)-(a.ah||0) : (b.ref?pctDesc(b.ref,b.pc.precio):0)-(a.ref?pctDesc(a.ref,a.pc.precio):0)).slice(0,9);
   const nNov = prods.filter(x=>x.nuevo).length, nOf = prods.filter(x=>x.oferta).length;
   const envN = p => { const e2 = envDe(p); return e2==='caja'?'Caja':e2==='tira'?'Tira':'Display'; };
   const pagDe = {}; /* sku -> página de su categoría */
@@ -4323,19 +4380,20 @@ function pdfCatalogo(o){
   const num = pg => pags.indexOf(pg)+1;
   /* ---------- 1. portada ---------- */
   const portada = abrir('portada');
-  const banda = 488; rect(0,0,W,banda,C.navy);
-  circ(W-60,90,120,null,C.ora,1.2); circ(W-60,90,82,C.navy2); circ(W-60,90,82,null,C.nlin,0.8); circ(W-148,188,10,C.ora);
+  const banda = 488; rect(0,0,W,banda,OFM?'#B91C1C':C.navy); if (OFM){ rect(0,banda-150,W,150,'#C2410C'); }
+  circ(W-60,90,120,null,OFM?'#FDBA74':C.ora,1.2); circ(W-60,90,82,OFM?'#991B1B':C.navy2); circ(W-60,90,82,null,OFM?'#F87171':C.nlin,0.8); circ(W-148,188,10,OFM?'#FDBA74':C.ora);
   const mesTxt = (()=>{ const d = new Date(); return d.toLocaleDateString('es-CL',{month:'long', year:'numeric'}); })();
-  tx('CATÁLOGO DE PRODUCTOS'+(u.ruta?' · RUTA '+u.ruta:''),M+6,58,{s:8,b:1,c:C.eye,tc:1.6});
+  tx((OFM?'CATÁLOGO DE OFERTAS':'CATÁLOGO DE PRODUCTOS')+(u.ruta?' · RUTA '+u.ruta:''),M+6,58,{s:8,b:1,c:OFM?'#FFE4D6':C.eye,tc:1.6});
   tx(mesTxt.charAt(0).toUpperCase()+mesTxt.slice(1),M+6,72,{s:8,c:C.lt});
   { const tl = lineas(titulo,CW-40,true,40,2); let ty = 330 - (tl.length-1)*44; tl.forEach(l=>{ tx(l,M+6,ty,{s:40,b:1,c:C.wh}); ty += 44; });
-    tx(cortar(e.giro || 'Distribución mayorista', CW-40, false, 13),M+6,ty-14,{s:13,c:C.lt}); }
-  { const t1 = 'Precios válidos hasta el '+vence; const w1 = wid(t1,true,10)+24; rrect(M+6,banda-62,w1,28,5,C.ora); tx(t1,M+18,banda-44,{s:10,b:1,c:C.wh});
+    tx(cortar(OFM ? (e.razon||'')+' · '+plural(prods.length,'producto en oferta','productos en oferta') : (e.giro || 'Distribución mayorista'), CW-40, false, 13),M+6,ty-14,{s:13,c:OFM?'#FFE4D6':C.lt}); }
+  { const t1 = (OFM?'Ofertas válidas hasta el ':'Precios válidos hasta el ')+vence; const w1 = wid(t1,true,10)+24; rrect(M+6,banda-62,w1,28,5,OFM?'#7F1D1D':C.ora); tx(t1,M+18,banda-44,{s:10,b:1,c:C.wh});
     const w2 = wid(iva,false,10)+24; rrect(M+6+w1+10,banda-62,w2,28,5,null,'#4a5a8a'); tx(iva,M+18+w1+10,banda-44,{s:10,c:'#dfe6f8'}); }
   y = banda + 40;
   if (c){ tx('PREPARADO PARA',M+6,y,{s:8,b:1,c:C.mut,tc:1.2}); tx(cortar(c.nombre,CW-12,true,22),M+6,y+26,{s:22,b:1}); tx([c.codigo?'Código de cliente '+c.codigo:'', 'Precios especiales aplicados'].filter(Boolean).join(' · '),M+6,y+42,{s:9.5,c:C.mut}); y += 66; }
   else { tx('PARA NUESTROS CLIENTES',M+6,y,{s:8,b:1,c:C.mut,tc:1.2}); const ml = lineas(o.mensaje||'',CW-12,false,11,3); let ty = y+20; ml.forEach(l=>{ tx(l,M+6,ty,{s:11,c:'#3a4458'}); ty += 15; }); y = ty + 12; }
-  { const tiles = [[prods.length,'productos',C.navy,null],[nNov,'novedades',C.grn,'nov'],[nOf,'ofertas y precios por volumen',C.ora,'of']].filter(t=>t[0]||!t[3]); const tw = (CW-12-(tiles.length-1)*10)/tiles.length;
+  { const mx = OFM ? Math.max(0, ...prods.map(x=>x.ah||0)) : 0;
+    const tiles = OFM ? [[prods.length,'productos en oferta','#B91C1C',null], mx?['−'+mx+'%','ahorro máximo','#EA580C',null]:null, [vence,'válidas hasta',C.navy,null]].filter(Boolean) : [[prods.length,'productos',C.navy,null],[nNov,'novedades',C.grn,'nov'],[nOf,'ofertas y precios por volumen',C.ora,'of']].filter(t=>t[0]||!t[3]); const tw = (CW-12-(tiles.length-1)*10)/tiles.length;
     tiles.forEach((t,i)=>{ const x = M+6+i*(tw+10); rrect(x,y,tw,56,8,C.soft); tx(String(t[0]),x+14,y+29,{s:22,b:1,c:t[2]}); tx(t[1],x+14,y+45,{s:8,c:C.mut}); }); y += 56; }
   { const yb = H-70; hl(M+6,W-M-6,yb-18,C.lin,0.8);
     tx('TU VENDEDOR',M+6,yb,{s:7.5,b:1,c:C.mut,tc:1.2}); tx(cortar(u.nombre||titulo,240,true,12),M+6,yb+17,{s:12,b:1}); tx(fonoTxt,M+6,yb+31,{s:9.5,c:C.mut});
@@ -4345,7 +4403,7 @@ function pdfCatalogo(o){
   /* ---------- 3. novedades y ofertas ---------- */
   let pgNov = null, pgOf = null;
   if (novs.length) pgNov = grilla(novs, 'dest', 'Novedades y ofertas', ()=>secHead('', 'Novedades', 'Recién llegados'+(nNov>novs.length?' · '+novs.length+' de '+nNov:''), C.grn), true);
-  if (ofs.length) pgOf = grilla(ofs, 'dest', 'Novedades y ofertas', ()=>secHead('', 'Ofertas', 'Mientras más compras, menos pagas'+(nOf>ofs.length?' · '+ofs.length+' de '+nOf:''), C.ora), true);
+  if (ofs.length) pgOf = grilla(ofs, 'dest', OFM?'Las mejores ofertas':'Novedades y ofertas', ()=>secHead('', OFM?'Las mejores ofertas':'Ofertas', OFM?'Mayor ahorro primero'+(nOf>ofs.length?' · '+ofs.length+' de '+nOf:''):'Mientras más compras, menos pagas'+(nOf>ofs.length?' · '+ofs.length+' de '+nOf:''), C.ora), true);
   /* ---------- 4. categorías ---------- */
   const cats = []; { const g = new Map(); prods.forEach(x=>{ const k = catDe(x.p); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); [...g].forEach(([k,items],i)=>{
     const nn = String(i+1).padStart(2,'0'); const pg = grilla(items, 'cat', k, ()=>secHead(nn, k, plural(items.length,'producto')), false); cats.push({k, n:items.length, pg, nn}); }); }
@@ -8701,7 +8759,7 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades', 'Novedades de diciembre (versiones 2.113 a 2.121)', 'inicio', false,
+  ['novedades', 'Novedades de diciembre (versiones 2.113 a 2.122)', 'inicio', false,
     AY_LISTA('<b>Códigos QR</b> para pedidos, traspasos y paso de datos entre teléfonos.',
       '<b>Pedidos del catálogo identificados</b>: RUT obligatorio, la app reconoce al cliente y avisa si el pedido llega repetido.',
       '<b>Picking por tarjetas</b>: Tengo · Menos · Otro día · No hay.',
@@ -8711,7 +8769,8 @@ const AYUDA = [
       '<b>Vencimientos inteligentes</b>: se descuentan solos al vender y te dicen a quién ofrecerlos.',
       '<b>Puntaje del cliente</b> y crédito sugerido.',
       '<b>Cierre</b> con indicadores y lista «antes de cerrar».',
-      '<b>Conteo de stock</b> con avance, diferencias en vivo, reporte completo (Excel, PDF y WhatsApp) e historial.')],
+      '<b>Conteo de stock</b> con avance, diferencias en vivo, reporte completo (Excel, PDF y WhatsApp) e historial.',
+      '<b>Catálogo solo con ofertas</b>: portada de ofertas, ahorro máximo y días que quedan.')],
   ['inicio-app', 'Primeros pasos', 'inicio', false,
     '<p>Ruta App funciona en el teléfono, con o sin internet. Todo lo que registras queda guardado <b>en este teléfono</b>.</p>'+
     AY_PASOS('Entra con tu <b>usuario</b> y <b>contraseña</b> (te los da el administrador).',
@@ -8852,6 +8911,13 @@ const AYUDA = [
       '<b>Pedido de un cliente</b>: en el catálogo el cliente toca <b>Enviar QR por WhatsApp</b> y te llega la imagen. Tú la abres con <b>Leer desde imagen</b> o la compartes a Ruta App y el pedido se carga solo.',
       '<b>Pasar datos a otro teléfono</b> (clientes, productos y precios): son varios códigos que van cambiando. En el otro teléfono usa <b>Recibir datos</b> y apunta a la pantalla hasta llegar al 100 %. Si lo apuntas con la cámara normal, toca el enlace y se abre Ruta App lista para recibir.')+
     AY_TIP('los códigos de traspaso y autorización van firmados: si alguien los altera, la app los rechaza.')],
+  ['catalogo-ofertas', 'Catálogo solo con ofertas', 'catalogo', false,
+    '<p>En <b>Más → Catálogo para clientes</b> elige arriba <b>🔥 Solo ofertas</b>. El catálogo (archivo y PDF) lleva únicamente los productos en oferta, ordenados por mayor ahorro.</p>'+
+    AY_LISTA('La app detecta sola cinco tipos de oferta: <b>% descuento</b> (precio oferta), <b>lleva N paga M</b>, <b>precio por volumen</b>, <b>por vencer</b> (oferta aprobada por la central) y <b>precio especial</b> del cliente. Activa o quita cada tipo con sus botones.',
+      'Ponle un <b>título</b> (o elige uno: «Ofertas de la semana», «Liquidación», «Especial Navidad»…).',
+      'En la lista marca o quita productos uno por uno. Los que no tienen stock quedan fuera por defecto.',
+      'Si alguna oferta termina antes de la vigencia del catálogo, la app te avisa y te deja <b>ajustar la vigencia</b> con un toque.',
+      'El cliente recibe una portada roja con el título, cuántas ofertas son, el ahorro máximo y <b>cuántos días quedan</b>. El PDF tiene portada de ofertas y la sección «Las mejores ofertas».')],
   ['catalogo-traza', 'Pedidos del catálogo: identificar al cliente y trazabilidad', 'catalogo', false,
     AY_LISTA('En el <b>catálogo general</b> el cliente debe escribir nombre o razón social, <b>RUT</b> (se valida el dígito verificador) y dirección. En el catálogo generado para un cliente, sus datos van fijos.',
       'Cada pedido lleva un <b>N° único</b>. Si llega dos veces (texto y QR), la app avisa «Este pedido ya se ingresó».',
@@ -8916,7 +8982,7 @@ function vAyuda(){
   return `<h1>Ayuda y manual</h1>
   <section class="card ay-hero"><p style="margin:0">Guía para usar Ruta App en terreno. Busca un tema o abre una sección. Versión ${esc(VERSION)}.</p>
     <div class="cl-search" style="margin-top:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="ay-q">Buscar en la ayuda</label><input id="ay-q" type="search" value="${esc(ayQ)}" autocomplete="off" placeholder="Ej: factura, picking, abono, impresora"></div>
-    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['novedades','✨ Novedades'],['dia','Mi día'],['pedido','Tomar pedido'],['picking','Picking'],['conteo','Conteo de stock'],['confirmacion','Confirmar al cliente'],['reparto','Reparto'],['cobranza','Cobrar'],['catalogo-traza','Pedidos del catálogo'],['qr','Códigos QR'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
+    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['novedades','✨ Novedades'],['dia','Mi día'],['pedido','Tomar pedido'],['picking','Picking'],['conteo','Conteo de stock'],['catalogo-ofertas','Catálogo de ofertas'],['confirmacion','Confirmar al cliente'],['reparto','Reparto'],['cobranza','Cobrar'],['catalogo-traza','Pedidos del catálogo'],['qr','Códigos QR'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
   </section>
   <div class="ay-lista" id="ay-lista">${vis.length ? vis.map(([id,t,vista,adm,html])=>`<details class="pleg ay-it" id="ay-${id}" ${(n || ayAbrir===id)?'open':''}><summary><span><b>${esc(t)}</b>${adm?'<span class="small muted">Solo administrador</span>':''}</span>${CHEV}</summary>
     <div class="ay-body">${html}${vista && RENDER[vista] && (!SOLO_ADMIN.includes(vista) || esAdmin()) ? `<div class="row" style="margin-top:6px"><a class="btn sm soft" href="#${vista}">Ir a ${esc(nom[vista] || vista)} →</a></div>` : ''}</div></details>`).join('')
@@ -9857,6 +9923,12 @@ document.addEventListener('click', async e=>{
     case 'pk-nohay': { const sku = el.dataset.sku; if (carro.pick) delete carro.pick[sku]; if (carro.pendEnt) delete carro.pendEnt[sku]; carro.pickNo = true; persistirBorrador(); render(); break; }
     case 'pk-ver': carro.pkVer = el.dataset.k; render(); break;
     case 'rep-orden': repOrden = el.dataset.k; render(); break;
+    case 'cat-modo': if (catSt){ catSt.modo = el.dataset.v; if (catSt.modo==='ofertas' && !catSt.agFijo){ catSt.ocultarAg = true; catSt.agFijo = true; } const MD = catDefaults().mensaje, MO = 'Aprovecha estas ofertas por tiempo limitado. Elige tus productos y envíame el pedido por WhatsApp; te lo confirmo a la brevedad.'; if (catSt.modo==='ofertas' && catSt.mensaje===MD) catSt.mensaje = MO; else if (catSt.modo!=='ofertas' && catSt.mensaje===MO) catSt.mensaje = MD; render(); } break;
+    case 'cat-oftipo': if (catSt){ const k = el.dataset.v; if (catSt.ofTipos[k]) delete catSt.ofTipos[k]; else catSt.ofTipos[k] = 1; render(); } break;
+    case 'cat-ofx': if (catSt){ if (catSt.ofExcl[id]) delete catSt.ofExcl[id]; else catSt.ofExcl[id] = 1; const y = window.scrollY; render(); window.scrollTo(0,y); } break;
+    case 'cat-ofx-todos': if (catSt){ if (el.dataset.v==='1') catSt.ofExcl = {}; else DB.productos.forEach(p=>{ if (ofertaInfo(p, catSt.clienteId).tipos.length) catSt.ofExcl[p.sku] = 1; }); render(); } break;
+    case 'cat-oft-s': if (catSt){ catSt.ofTitulo = el.dataset.v; render(); } break;
+    case 'cat-oft-venc': if (catSt){ catSt.vence = el.dataset.v; render(); toast('Vigencia del catálogo ajustada al '+fechaDMA(el.dataset.v)+'.'); } break;
     case 'lg-avisar': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; const ahora = new Date().toISOString(); g.L.forEach(x=>{ x.r.avisado = ahora; }); guardar(); setTimeout(render, 400); break; }
     case 'lg-pedido': { const g = llegoGrupos().find(x=>x.c.id===id); if (!g) break; const prev = carro; if (prev && carroConItems(prev) && prev.clienteId && prev.clienteId!==id) BORR[prev.clienteId] = copiaBorr(prev);
       carro = BORR[id] || Object.assign(carroVacio(), {clienteId:id}); let n = 0;
@@ -10316,6 +10388,7 @@ document.addEventListener('input', e=>{
   if (e.target.id==='tr-qo' || e.target.id==='tr-qd'){ const k = e.target.id==='tr-qo'?'o':'d'; trSt[k==='o'?'qo':'qd'] = e.target.value; const b = $('#tr-sug-'+k); if (b) b.innerHTML = trSug(k); }
   if (['tr-ext-n','tr-ext-r','tr-ext-u'].includes(e.target.id)){ trSt.ext = trSt.ext||{}; trSt.ext[{'tr-ext-n':'nombre','tr-ext-r':'ruta','tr-ext-u':'rut'}[e.target.id]] = e.target.value; const b = $('[data-a="tr-enviar"]'); if (b) b.disabled = !(trSt.destino && String(trSt.ext.nombre||'').trim()) || !Object.values(trSt.items).some(x=>x.cant>0); }
   if (e.target.id==='tr-q'){ trSt.q = e.target.value; clearTimeout(window.__trT); window.__trT = setTimeout(()=>{ render(); const i = $('#tr-q'); if (i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }, 250); }
+  if (catSt && e.target.id==='cat-oft'){ catSt.ofTitulo = e.target.value; }
   if (catSt && e.target.id==='cat-nota'){ catSt.nota = e.target.value; DB.catNota = e.target.value; clearTimeout(window.__catN); window.__catN = setTimeout(guardar, 600); }
   if (catSt && ['cat-wa','cat-msg'].includes(e.target.id)){ catSt[e.target.id==='cat-wa'?'wa':'mensaje'] = e.target.value; if (e.target.id==='cat-wa'){ clearTimeout(window.__catT); window.__catT = setTimeout(()=>{ const i = e.target.id; render(); const el = $('#'+i); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 600); } }
   if (e.target.id==='cierre-efectivo'){ cierreSt.efectivo = e.target.value; const D = datosCierre(), c = parsePrecio(e.target.value), out = $('#cierre-dif'); if (out){ if (e.target.value==='' || c==null) out.textContent = 'Cuenta los billetes y monedas y escribe el total.'; else { const d = c - D.cajaTot.saldo; out.innerHTML = d===0 ? '✅ La caja cuadra.' : (d>0?'Sobran ':'Faltan ')+'<b>'+clp(Math.abs(d))+'</b>. Revisa depósitos, gastos o cobros sin registrar.'; } } }
