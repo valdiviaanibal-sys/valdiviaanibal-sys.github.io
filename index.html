@@ -1120,6 +1120,32 @@ div.tl-c{cursor:default}
 .tra-rdl{display:flex;justify-content:space-between;align-items:center;gap:10px}.tra-rdl>span{min-width:0;font-size:.88rem}.tra-rdl .input{width:84px;flex:none}
 
 .aud-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aud-src .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;text-align:center;line-height:1.2}.aud-src .btn span{font-size:20px}
+/* 2.121: toma de inventario */
+.ct-c{display:flex;flex-direction:column;gap:12px}.ct-h{display:flex;gap:12px;align-items:center}
+.ct-ring{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:radial-gradient(closest-side,var(--surface) 74%,transparent 76%),conic-gradient(#17B26A calc(var(--p)*1%),var(--surface-2) 0)}.ct-ring b{font-size:20px}.ct-ring span{font-size:11px;color:var(--muted)}
+.ct-hk{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ct-hk>div{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:var(--surface-2);min-width:0}.ct-hk span{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.ct-hk b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.ct-hk small{font-size:11px;color:var(--muted);white-space:nowrap}
+b.ok{color:#067647}b.fal{color:#B42318}b.sob{color:#B54708}
+.ct-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ct-cat{display:flex;justify-content:space-between;align-items:baseline;padding:10px 2px 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.ct-cat b{color:var(--fg)}
+.ct{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-left:5px solid var(--line-2);border-radius:14px;background:var(--surface)}.ct.ok{border-left-color:#17B26A}.ct.fal{border-left-color:#F04438;background:color-mix(in srgb,#F04438 4%,var(--surface))}.ct.sob{border-left-color:#F79009;background:color-mix(in srgb,#F79009 5%,var(--surface))}
+.ct-top{display:flex;gap:10px;align-items:flex-start;min-width:0}.ct-sf{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--surface-2);font-size:22px}
+.ct-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ct-tx>b{font-size:15px;line-height:1.25;overflow-wrap:break-word}.ct-m{font-size:12.5px;color:var(--muted)}.ct-m b{color:var(--fg)}
+.ct-in{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.ct-in label{display:flex;flex-direction:column;gap:3px;flex:1 1 74px;min-width:0}.ct-in label span{font-size:11px;font-weight:700;color:var(--muted)}.ct-in .input{width:100%;font-size:18px;font-weight:700;text-align:center;padding:8px 6px}.ct-in>i{font-style:normal;color:var(--muted);padding-bottom:12px;font-weight:700}
+.ct-tot{flex:1 1 84px;display:flex;flex-direction:column;gap:3px;min-width:0}.ct-tot span{font-size:11px;font-weight:700;color:var(--muted)}.ct-tot b{display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--surface-2);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-pie{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.ct-est{font-size:13px;font-weight:800;color:var(--muted)}.ct.ok .ct-est{color:#067647}.ct.fal .ct-est{color:#B42318}.ct.sob .ct-est{color:#B54708}.ct-q{display:flex;gap:6px}
+.ct-vac{padding:16px;text-align:center;border-radius:12px;background:var(--surface-2);margin:0}
+.ct-bar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:8px;margin:0 -8px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border-radius:14px;z-index:3}.ct-bar .btn.primary{flex:1}
+.ct-r{display:flex;flex-direction:column;gap:12px}.ct-rh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ct-rh h2{margin:2px 0}
+.ct-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ct-kpi>div{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:var(--surface-2);min-width:0}.ct-kpi .w2{grid-column:1/-1}.ct-kpi span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.ct-kpi b{font-size:18px;font-variant-numeric:tabular-nums}.ct-kpi b small{font-size:12px;color:var(--muted)}.ct-kpi>div>small{font-size:11.5px;color:var(--muted)}
+.ct-kpi .pb{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.ct-kpi .pb em{display:block;height:100%;background:#17B26A}
+@media (min-width:560px){.ct-kpi{grid-template-columns:repeat(5,minmax(0,1fr))}.ct-kpi .w2{grid-column:auto}}
+.ct-rf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.ct-ord select{padding:6px 10px;font-size:13px}
+.ct-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ct-t{width:100%;border-collapse:collapse;font-size:13px}.ct-t th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px}.ct-t td{padding:8px;border-top:1px solid var(--line);vertical-align:top}.ct-t td.p{min-width:0;overflow-wrap:anywhere}.ct-t th{letter-spacing:0}.ct-t td.p small{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}.ct-t th,.ct-t td{padding:8px 6px}
+.ct-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ct-t td.d small{display:block;font-size:11.5px;font-weight:700}.ct-t tr.fal .d{color:#B42318;font-weight:800}.ct-t tr.sob .d{color:#B54708;font-weight:800}.ct-t tr.ok .d{color:#067647;font-weight:700}.ct-t tr.nc td{color:var(--muted)}
+.ct-t tfoot td{font-weight:800;background:var(--surface-2);border-top:2px solid var(--line-2)}.ct-vt{text-align:center;color:var(--muted)}
+.vx-acc.ct-exp{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-apl{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--surface-2)}
+.ct-h-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.ct-h-l button{display:flex;width:100%;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:inherit;text-align:left;cursor:pointer}.ct-h-l button>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ct-h-l span{font-size:12px;color:var(--muted)}.ct-h-l .r{align-items:flex-end;text-align:right}
 /* 2.120: cierre con indicadores */
 .ck{display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--accent)}.ck-h{display:flex;justify-content:space-between;gap:12px;align-items:center}.ck-h h2{margin:2px 0;font-size:28px;font-variant-numeric:tabular-nums}.ck-h em{font-style:normal;font-size:12.5px;font-weight:700}.ck-h em.up{color:#067647}.ck-h em.dn{color:#B42318}
 .ck-meta{flex:none;width:70px;height:70px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:radial-gradient(closest-side,var(--surface) 74%,transparent 76%),conic-gradient(#17B26A calc(var(--p)*1%),var(--surface-2) 0)}.ck-meta b{font-size:17px}.ck-meta span{font-size:11px;color:var(--muted)}
@@ -1152,7 +1178,7 @@ div.tl-c{cursor:default}
 .lg-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.lg-it{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-left:5px solid #2E90FA;border-radius:14px;background:var(--surface)}.lg-it.av{border-left-color:#17B26A}
 .lg-t{display:flex;flex-direction:column;gap:2px}.lg-t b{font-size:15px}
 .lg-ps{display:flex;flex-direction:column;gap:6px}.lg-p{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600}.lg-p>span:last-child{display:flex;flex-direction:column;min-width:0}.lg-p small{font-size:11.5px;color:var(--muted);font-weight:500}
-.lg-acc{display:flex}.lg-acc>*{flex:1 1 0;min-width:0}
+.vx-acc.lg-acc{display:flex}.vx-acc.lg-acc>*{flex:1 1 0;min-width:0}
 :root[data-theme="dark"] .lg{border-color:#1849A9}:root[data-theme="dark"] .lg-ic{background:#102A56}
 /* 2.116: reparto */
 .rp{display:flex;flex-direction:column;gap:12px}.rp h1{margin:0}
@@ -1172,7 +1198,7 @@ div.tl-c{cursor:default}
 .rp-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.rp-l li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--surface-2)}.rp-l li>span{display:flex;flex-direction:column;min-width:0}.rp-l b{font-size:13.5px;overflow-wrap:break-word}.rp-l small{font-size:12px;color:var(--muted)}
 .rp-ck{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--line-2);background:var(--surface);cursor:pointer}.rp-ck:active{background:#DCFAE6;border-color:#17B26A}
 .rp-cob{margin:0;padding:8px 12px;border-radius:12px;background:#ECFDF3;color:#067647;font-size:13px}
-.rp-acc{grid-template-columns:repeat(3,minmax(0,1fr))}.rp-vacio{display:flex;flex-direction:column;gap:6px;padding:20px}
+.vx-acc.rp-acc{display:flex}.vx-acc.rp-acc>*{flex:1 1 0;min-width:0}.vx-acc.rp-acc>.ancho{flex-basis:100%}.vx-acc.rp-acc{flex-wrap:wrap}.rp-vacio{display:flex;flex-direction:column;gap:6px;padding:20px}
 :root[data-theme="dark"] .rp-kpi .at{background:#55160C;border-color:#912018}:root[data-theme="dark"] .rp-cob{background:#053321;color:#75E0A7}
 /* 2.115: confirmación al cliente */
 .cf-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:10px}.cf-k{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--surface-2)}.cf-k b{font-size:18px;font-variant-numeric:tabular-nums;line-height:1.1}.cf-k span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
@@ -1628,7 +1654,7 @@ button.cbf-card:hover{outline:1px solid var(--cbf-p)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2.120.2';
+const VERSION = '2.121.0';
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -4431,6 +4457,7 @@ function cierrePanel(D, dif, dsr){
     ['vis', !D.sinVisita.length, D.sinVisita.length ? plural(D.sinVisita.length,'cliente sin visitar','clientes sin visitar') : 'Todos los clientes visitados', '#clientes'],
     ['conf', !X.sinConf.length, X.sinConf.length ? plural(X.sinConf.length,'pedido de WhatsApp sin confirmar','pedidos de WhatsApp sin confirmar') : 'Pedidos remotos confirmados', '#documentos'],
     ['ent', !D.pendEnt.length, D.pendEnt.length ? plural(D.pendEnt.length,'entrega pendiente','entregas pendientes')+' (quedan para el reparto)' : 'Sin entregas pendientes', '#reparto'],
+    ['conteo', !(ctBorr()&&Object.keys(ctBorr().vals).length), ctBorr()&&Object.keys(ctBorr().vals).length ? 'Conteo de stock sin aplicar ('+plural(Object.keys(ctBorr().vals).length,'producto')+')' : 'Sin conteos pendientes', '#merma'],
     ['resp', dsr===0, dsr===0 ? 'Respaldo de hoy hecho' : 'Respaldo: se genera al confirmar el cierre', '#perfil']];
   const listo = chk.filter(c=>c[1]).length;
   const k = (t, v, sub, cls='') => `<div class="ck-k ${cls}"><span>${t}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -8229,32 +8256,162 @@ function vMermaReporte(){
     <h3 style="margin:14px 0 6px">Productos con más merma</h3>${top.map(x=>`<div class="total-line"><span>${esc(nomProd(x.t))} <span class="xs muted">${x.u.toLocaleString('es-CL')} un</span></span><span class="num">${clp(x.v)}</span></div>`).join('')}`:'<p class="small muted">Sin mermas en este período.</p>'}
     <p class="xs muted">Valor a costo si el producto tiene costo cargado; si no, a precio de venta (con las mismas reglas de IVA de los precios).</p></section>`;
 }
-function filasConteo(q){
-  const mio = DB.stock[DB.actual] || {}, n = norm(q||'');
-  const L = ordenCat(DB.productos.filter(p=>n ? norm(textoBusq(p)).includes(n) : (mio[p.sku]?.fisico||0)>0 || conteoVals[p.sku]!==undefined)).slice(0,300);
-  if (!L.length) return '<p class="small muted">No hay productos con stock. Busca uno por nombre para contarlo.</p>';
-  return L.map(p=>{ const s = mio[p.sku]||{fisico:0}; return `<div class="total-line"><span>${esc(nomProd(p.desc))}<br><span class="xs muted">Sistema: <b>${s.fisico.toLocaleString('es-CL')} un</b> (${stockDU(s.fisico,p.disp,envDe(p))})</span></span><input class="input num" style="width:92px" inputmode="numeric" data-cv="${esc(p.sku)}" aria-label="Contado: ${esc(p.desc)}" placeholder="Contado" value="${conteoVals[p.sku]??''}"></div>`; }).join('');
+/* ================= 2.121: Toma de inventario (conteo físico con avance, reporte y ajuste) ================= */
+let ctVista = 'contar', ctFiltro = 'pend', ctRepFiltro = 'dif', ctRepOrden = 'valor', ctVer = null, ctT = null;
+const ctVU = p => p ? (Number(p.costo)>0 ? Number(p.costo) : Number(p.precio)||0) : 0;
+function ctBorr(crear){ DB.conteoBorr ||= {}; let b = DB.conteoBorr[DB.actual]; if (!b && crear){ b = DB.conteoBorr[DB.actual] = {id:uid(), inicio:new Date().toISOString(), vals:{}, extra:[]}; } return b; }
+function ctUds(v, p){ if (!v) return null; const c = v.c===''||v.c==null ? 0 : Number(v.c), u = v.u===''||v.u==null ? 0 : Number(v.u); if ((v.c===''||v.c==null) && (v.u===''||v.u==null)) return null; return (c||0)*(Number(p?.disp)||1) + (u||0); }
+function ctUniverso(){
+  const mio = DB.stock[DB.actual]||{}, b = ctBorr(), S = new Set();
+  DB.productos.forEach(p=>{ if ((mio[p.sku]?.fisico||0)>0) S.add(p.sku); });
+  if (b){ Object.keys(b.vals).forEach(k=>S.add(k)); (b.extra||[]).forEach(k=>S.add(k)); }
+  return ordenCat(DB.productos.filter(p=>S.has(p.sku)));
+}
+function ctLinea(p){
+  const b = ctBorr(), mio = DB.stock[DB.actual]||{}, sis = mio[p.sku]?.fisico||0, v = b?.vals[p.sku], fis = ctUds(v, p), vu = ctVU(p);
+  const dif = fis==null ? null : fis - sis;
+  return {p, sku:p.sku, desc:p.desc, sistema:sis, contado:fis, dif, vu, valor: dif==null ? 0 : dif*vu, v};
+}
+function ctResumen(L){
+  const c = L.filter(x=>x.contado!=null), d = c.filter(x=>x.dif!==0), f = d.filter(x=>x.dif<0), so = d.filter(x=>x.dif>0);
+  return {n:L.length, cont:c.length, dif:d.length, ok:c.length-d.length, fU:f.reduce((a,x)=>a-x.dif,0), fV:f.reduce((a,x)=>a-x.valor,0), sU:so.reduce((a,x)=>a+x.dif,0), sV:so.reduce((a,x)=>a+x.valor,0),
+    exact: c.length ? Math.round((c.length-d.length)/c.length*100) : 0, pct: L.length ? Math.round(c.length/L.length*100) : 0};
+}
+function ctEstado(x){ return x.contado==null ? ['pend','Por contar'] : x.dif===0 ? ['ok','✓ Cuadra'] : x.dif<0 ? ['fal','Faltan '+(-x.dif).toLocaleString('es-CL')+' un · −'+clp(-x.valor)] : ['sob','Sobran '+x.dif.toLocaleString('es-CL')+' un · +'+clp(x.valor)]; }
+function ctCabeza(R){
+  return `<div class="ct-ring" style="--p:${R.pct}" role="img" aria-label="${R.cont} de ${R.n} contados"><b>${R.cont}</b><span>de ${R.n}</span></div>
+    <div class="ct-hk"><div><span>Cuadran</span><b class="ok">${R.ok}</b></div><div><span>Faltan</span><b class="fal">${R.fU.toLocaleString('es-CL')} un</b><small>${R.fV?'−'+clp(R.fV):''}</small></div><div><span>Sobran</span><b class="sob">${R.sU.toLocaleString('es-CL')} un</b><small>${R.sV?'+'+clp(R.sV):''}</small></div></div>`;
+}
+function ctCard(x){
+  const p = x.p, env = envDe(p), d = Number(p.disp)||1, [k, t] = ctEstado(x), v = x.v||{};
+  return `<li class="ct ${k}" data-ct="${esc(p.sku)}">
+    <div class="ct-top">${fotoHtml(p.sku,48)||'<span class="ct-sf" aria-hidden="true">📦</span>'}<div class="ct-tx"><b>${esc(nomProd(p.desc))}</b><span class="ct-m">SKU ${esc(p.sku)} · Sistema <b>${x.sistema.toLocaleString('es-CL')} un</b>${d>1?' ('+stockDU(x.sistema,d,env)+')':''}</span></div></div>
+    <div class="ct-in">${d>1?`<label><span>${envTit(p)}s ×${d}</span><input class="input num" inputmode="numeric" data-ctc="${esc(p.sku)}" value="${esc(v.c??'')}" placeholder="0" aria-label="${envTit(p)}s de ${esc(p.desc)}"></label><i aria-hidden="true">+</i>`:''}<label><span>${d>1?'Sueltas':'Unidades'}</span><input class="input num" inputmode="numeric" data-ctu="${esc(p.sku)}" value="${esc(v.u??'')}" placeholder="0" aria-label="Unidades sueltas de ${esc(p.desc)}"></label><i aria-hidden="true">=</i><div class="ct-tot"><span>Físico</span><b data-cttot>${x.contado==null?'—':x.contado.toLocaleString('es-CL')+' un'}</b></div></div>
+    <div class="ct-pie"><span class="ct-est" data-ctest>${esc(t)}</span><span class="ct-q"><button type="button" class="btn sm" data-a="ct-igual" data-sku="${esc(p.sku)}">= Sistema</button><button type="button" class="btn sm" data-a="ct-cero" data-sku="${esc(p.sku)}">0</button>${x.contado!=null?`<button type="button" class="btn sm ghost" data-a="ct-borrar" data-sku="${esc(p.sku)}" aria-label="Borrar conteo de ${esc(p.desc)}">✕</button>`:''}</span></div></li>`;
+}
+function ctListaHtml(){
+  const L = ctUniverso().map(ctLinea), n = norm(conteoQ||'');
+  let V = L.filter(x=>ctFiltro==='pend' ? x.contado==null : ctFiltro==='cont' ? x.contado!=null : ctFiltro==='dif' ? x.contado!=null && x.dif!==0 : true);
+  if (n){ const enU = new Set(L.map(x=>x.sku)); V = L.filter(x=>norm(textoBusq(x.p)).includes(n)); DB.productos.filter(p=>!enU.has(p.sku) && norm(textoBusq(p)).includes(n)).slice(0,20).forEach(p=>V.push(ctLinea(p))); }
+  if (!V.length) return `<p class="ct-vac">${ctFiltro==='pend'&&!n?'✓ Contaste todo. Revisa el <b>Reporte</b> y aplica el ajuste.':'Nada en este filtro.'}</p>`;
+  let cat = '', out = '';
+  V.forEach(x=>{ const c = catDe(x.p); if (c!==cat){ cat = c; const tc = L.filter(y=>catDe(y.p)===c), cc = tc.filter(y=>y.contado!=null).length; out += `<li class="ct-cat"><b>${esc(c)}</b><span>${cc}/${tc.length}</span></li>`; } out += ctCard(x); });
+  return `<ul class="ct-l">${out}</ul>`;
 }
 function vConteo(){
-  const hist = (DB.conteos||[]).filter(c=>esAdmin()||c.vendedorId===DB.actual).slice(-5).reverse();
-  return `<section class="card"><h2>Conteo físico de stock</h2>
-    <p class="small muted">Cuenta lo que hay en el camión y escribe las <b>unidades</b> de cada producto. Solo se ajustan los que anotes; los demás no se tocan.</p>
-    <div class="cl-search"><label class="sr" for="cv-q">Buscar producto</label><input id="cv-q" type="search" class="input" placeholder="Buscar producto" value="${esc(conteoQ)}"></div>
-    <div id="cv-lista" style="margin-top:8px">${filasConteo(conteoQ)}</div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" type="button" data-a="cv-aplicar">Revisar y aplicar conteo</button></div></section>
-    ${hist.length?`<section class="card"><h2>Últimos conteos</h2>${hist.map(c=>{ const f = c.lineas.filter(l=>l.dif<0).reduce((a,l)=>a-l.dif,0), s = c.lineas.filter(l=>l.dif>0).reduce((a,l)=>a+l.dif,0); return `<div class="total-line"><span>${fechaCorta(c.fecha)} · ${hora(c.fecha)}<br><span class="xs muted">${plural(c.lineas.length,'producto')} contados · faltan ${f.toLocaleString('es-CL')} un · sobran ${s.toLocaleString('es-CL')} un${esAdmin()&&vend(c.vendedorId)?' · '+esc(vend(c.vendedorId).nombre):''}</span></span></div>`; }).join('')}</section>`:''}`;
+  const b = ctBorr(), L = ctUniverso().map(ctLinea), R = ctResumen(L);
+  const tabs = `<div class="seg" role="group" aria-label="Conteo">${[['contar','Contar'],['reporte','Reporte'+(R.cont?' · '+R.cont:'')],['hist','Historial']].map(([k,t])=>`<button type="button" data-a="ct-vista" data-v="${k}" aria-pressed="${ctVista===k}">${t}</button>`).join('')}</div>`;
+  if (ctVista==='hist') return tabs + ctHistorial();
+  if (ctVista==='reporte') return tabs + ctReporte(ctVer ? (DB.conteos||[]).find(c=>c.id===ctVer) : null);
+  return tabs + `<section class="card ct-c"><div class="ct-h" id="ct-head">${ctCabeza(R)}</div>
+    <p class="xs muted" style="margin:0">${b?'Conteo iniciado el '+esc(fechaHoraCorta(b.inicio))+'. Se guarda solo: puedes cerrar la app y seguir después.':'Escribe lo que hay físicamente en el camión. Se guarda solo mientras cuentas.'}</p>
+    <div class="cl-search"><label class="sr" for="cv-q">Buscar producto</label><input id="cv-q" type="search" class="input" placeholder="Buscar por nombre o SKU (también productos sin stock)" value="${esc(conteoQ)}"></div>
+    <div class="seg-mini" role="group" aria-label="Filtro">${[['pend','Por contar',R.n-R.cont],['cont','Contados',R.cont],['dif','Con diferencia',R.dif],['todos','Todos',R.n]].map(([k,t,n])=>`<button type="button" class="${ctFiltro===k?'on':''}" data-a="ct-filtro" data-v="${k}">${t} · ${n}</button>`).join('')}</div>
+    <div id="cv-lista">${ctListaHtml()}</div>
+    <div class="ct-bar"><button type="button" class="btn primary" data-a="ct-vista" data-v="reporte" ${R.cont?'':'disabled'}>Ver reporte y aplicar (${R.cont})</button>${b?`<button type="button" class="btn ghost" data-a="ct-descartar">Descartar conteo</button>`:''}</div></section>`;
+}
+function ctLineasDe(C){ // C = conteo guardado, o null para el borrador
+  if (C) return C.lineas.map(l=>({...l, p:prod(l.sku), vu: l.vu ?? ctVU(prod(l.sku)), valor: l.valor ?? l.dif*ctVU(prod(l.sku))})).concat((C.noContados||[]).map(n=>({sku:n.sku, desc:n.desc, sistema:n.sistema, contado:null, dif:null, valor:0, p:prod(n.sku)})));
+  return ctUniverso().map(ctLinea);
+}
+function ctReporte(C){
+  const L = ctLineasDe(C), R = ctResumen(L), u = C ? vend(C.vendedorId) : yo();
+  let V = L.filter(x=>ctRepFiltro==='dif' ? x.contado!=null && x.dif!==0 : ctRepFiltro==='fal' ? x.dif<0 : ctRepFiltro==='sob' ? x.dif>0 : ctRepFiltro==='nc' ? x.contado==null : ctRepFiltro==='ok' ? x.dif===0 : true);
+  V = V.slice().sort((a,b)=>ctRepOrden==='valor' ? Math.abs(b.valor||0)-Math.abs(a.valor||0) || String(a.desc).localeCompare(b.desc) : ctRepOrden==='sku' ? String(a.sku).localeCompare(String(b.sku),'es',{numeric:true}) : String(a.desc).localeCompare(b.desc));
+  const neto = R.sV - R.fV;
+  return `<section class="card ct-r">
+    <div class="ct-rh"><div><p class="eyebrow">${C?'Conteo aplicado':'Borrador sin aplicar'}</p><h2>Reporte de conteo</h2><p class="xs muted" style="margin:0">${esc(u?.nombre||'')}${u?.ruta?' · Ruta '+esc(u.ruta):''} · ${esc(fechaHoraCorta(C?C.fecha:new Date().toISOString()))}</p></div>${C?'<span class="pill ok">Aplicado</span>':'<span class="pill warn">Pendiente</span>'}</div>
+    <div class="ct-kpi"><div><span>Contados</span><b>${R.cont}<small>/${R.n}</small></b><i class="pb"><em style="width:${R.pct}%"></em></i></div><div><span>Exactitud</span><b class="${R.exact>=95?'ok':R.exact>=85?'':'fal'}">${R.exact}%</b><small>${R.ok} cuadran</small></div>
+      <div><span>Faltante</span><b class="fal">${R.fU.toLocaleString('es-CL')} un</b><small>−${clp(R.fV)}</small></div><div><span>Sobrante</span><b class="sob">${R.sU.toLocaleString('es-CL')} un</b><small>+${clp(R.sV)}</small></div><div class="w2"><span>Diferencia neta</span><b class="${neto<0?'fal':neto>0?'sob':'ok'}">${neto<0?'−':neto>0?'+':''}${clp(Math.abs(neto))}</b><small>valorizado a ${DB.productos.some(p=>Number(p.costo)>0)?'costo (o precio si no hay costo)':'precio de venta'}</small></div></div>
+    <div class="ct-rf"><div class="seg-mini" role="group" aria-label="Mostrar">${[['dif','Diferencias',R.dif],['fal','Faltantes',L.filter(x=>x.dif<0).length],['sob','Sobrantes',L.filter(x=>x.dif>0).length],['ok','Cuadran',R.ok],['nc','No contados',R.n-R.cont],['todos','Todos',R.n]].map(([k,t,n])=>`<button type="button" class="${ctRepFiltro===k?'on':''}" data-a="ct-rf" data-v="${k}">${t} · ${n}</button>`).join('')}</div>
+      <label class="ct-ord"><span class="sr">Ordenar</span><select class="input" data-a-ch="ct-ord">${[['valor','Mayor diferencia $'],['desc','Descripción'],['sku','SKU']].map(([k,t])=>`<option value="${k}" ${ctRepOrden===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
+    <div class="ct-tw"><table class="ct-t"><thead><tr><th>Producto</th><th class="n" title="Sistema">Sist.</th><th class="n">Físico</th><th class="n">Dif.</th></tr></thead>
+      <tbody>${V.length?V.map(x=>`<tr class="${x.contado==null?'nc':x.dif<0?'fal':x.dif>0?'sob':'ok'}"><td class="p">${esc(nomProd(x.desc))}<small>${esc(x.sku)}</small></td><td class="n">${x.sistema.toLocaleString('es-CL')}</td><td class="n">${x.contado==null?'—':x.contado.toLocaleString('es-CL')}</td><td class="n d">${x.dif==null?'—':x.dif===0?'✓ 0':(x.dif>0?'+':'')+x.dif.toLocaleString('es-CL')+' un'}${x.dif?`<small>${(x.valor>0?'+':'−')+clp(Math.abs(x.valor))}</small>`:''}</td></tr>`).join(''):`<tr><td colspan="4" class="ct-vt">Nada en este filtro.</td></tr>`}</tbody>
+      <tfoot><tr><td>${plural(V.length,'producto')}</td><td class="n">${V.reduce((a,x)=>a+x.sistema,0).toLocaleString('es-CL')}</td><td class="n">${V.filter(x=>x.contado!=null).reduce((a,x)=>a+x.contado,0).toLocaleString('es-CL')}</td><td class="n d">${(()=>{ const t = V.reduce((a,x)=>a+(x.dif||0),0); return (t>0?'+':'')+t.toLocaleString('es-CL')+' un'; })()}<small>${(()=>{ const t = V.reduce((a,x)=>a+(x.valor||0),0); return (t<0?'−':t>0?'+':'')+clp(Math.abs(t)); })()}</small></td></tr></tfoot></table></div>
+    <div class="vx-acc ct-exp"><button type="button" class="vx-b" data-a="ct-xlsx" data-id="${esc(C?.id||'')}"><i aria-hidden="true">📊</i>Excel</button><button type="button" class="vx-b" data-a="ct-pdf" data-id="${esc(C?.id||'')}"><i aria-hidden="true">📄</i>PDF</button><a class="vx-b" href="https://wa.me/?text=${encodeURIComponent(ctTexto(C))}" target="_blank" rel="noopener"><i aria-hidden="true">💬</i>WhatsApp</a></div>
+    ${C?`<button type="button" class="btn block" data-a="ct-volver">← Volver al historial</button>`:`<div class="ct-apl"><p class="small" style="margin:0">Al aplicar, el stock de los <b>${R.cont} productos contados</b> queda igual a lo físico${R.dif?' ('+plural(R.dif,'ajuste')+')':''}. ${R.n-R.cont?'Los '+(R.n-R.cont)+' no contados no se tocan.':''}</p><button type="button" class="btn primary block" data-a="cv-aplicar" ${R.cont?'':'disabled'}>Aplicar ajuste al stock</button><button type="button" class="btn block" data-a="ct-vista" data-v="contar">← Seguir contando</button></div>`}
+  </section>`;
+}
+function ctHistorial(){
+  const H = (DB.conteos||[]).filter(c=>esAdmin()||c.vendedorId===DB.actual).slice().reverse();
+  if (!H.length) return '<section class="card"><p class="small muted" style="margin:0">Aún no hay conteos aplicados.</p></section>';
+  return `<section class="card"><h2>Conteos aplicados</h2><ul class="ct-h-l">${H.map(c=>{ const R = ctResumen(ctLineasDe(c)), neto = R.sV-R.fV; return `<li><button type="button" data-a="ct-abrir" data-id="${esc(c.id)}"><div><b>${esc(fechaHoraCorta(c.fecha))}</b><span>${esc(vend(c.vendedorId)?.nombre||'')} · ${R.cont} contados · exactitud ${R.exact}%</span></div><div class="r"><b class="${neto<0?'fal':neto>0?'sob':'ok'}">${neto<0?'−':neto>0?'+':''}${clp(Math.abs(neto))}</b><span>${R.fU?'−'+R.fU.toLocaleString('es-CL')+' un':''}${R.fU&&R.sU?' · ':''}${R.sU?'+'+R.sU.toLocaleString('es-CL')+' un':''}${!R.fU&&!R.sU?'Todo cuadró':''}</span></div></button></li>`; }).join('')}</ul></section>`;
+}
+function ctTexto(C){
+  const L = ctLineasDe(C), R = ctResumen(L), u = C ? vend(C.vendedorId) : yo(), D = L.filter(x=>x.dif).sort((a,b)=>a.valor-b.valor);
+  const T = ['*📋 CONTEO DE STOCK'+(C?'':' (borrador)')+'*', (u?.nombre||'')+(u?.ruta?' · Ruta '+u.ruta:'')+' · '+fechaHoraCorta(C?C.fecha:new Date().toISOString()), '',
+    'Contados: '+R.cont+' de '+R.n+' · Exactitud '+R.exact+'%', 'Faltante: '+R.fU.toLocaleString('es-CL')+' un (−'+clp(R.fV)+')', 'Sobrante: '+R.sU.toLocaleString('es-CL')+' un (+'+clp(R.sV)+')', '*Neto: '+(R.sV-R.fV<0?'−':'+')+clp(Math.abs(R.sV-R.fV))+'*'];
+  if (D.length){ T.push('', '*Diferencias*'); D.slice(0,40).forEach(x=>T.push('• '+x.sku+' '+nomProd(x.desc)+': sistema '+x.sistema+' · físico '+x.contado+' · '+(x.dif>0?'+':'')+x.dif+' un ('+(x.valor<0?'−':'+')+clp(Math.abs(x.valor))+')')); if (D.length>40) T.push('… y '+(D.length-40)+' más (ver Excel o PDF)'); }
+  return T.join('\n');
+}
+function ctXlsx(C){
+  if (typeof XLSX==='undefined') return toast('No se pudo cargar el generador de Excel. Revisa tu conexión.');
+  const L = ctLineasDe(C), R = ctResumen(L), u = C ? vend(C.vendedorId) : yo();
+  const filas = [['Conteo de stock'+(C?'':' (borrador)')], ['Vendedor', u?.nombre||'', 'Ruta', u?.ruta||''], ['Fecha', fechaHoraCorta(C?C.fecha:new Date().toISOString())], ['Contados', R.cont+' de '+R.n, 'Exactitud', R.exact+'%'], [],
+    ['SKU','Descripción','Categoría','Sistema (un)','Físico (un)','Diferencia (un)','Valor unitario','Diferencia ($)','Estado']];
+  ordenCat(L.map(x=>x.p).filter(Boolean)); L.slice().sort((a,b)=>String(catDe(a.p||{})).localeCompare(catDe(b.p||{})) || String(a.desc).localeCompare(b.desc)).forEach(x=>filas.push([x.sku, x.desc, x.p?catDe(x.p):'', x.sistema, x.contado==null?'':x.contado, x.dif==null?'':x.dif, x.vu||0, x.dif==null?'':Math.round(x.valor), x.contado==null?'No contado':x.dif===0?'Cuadra':x.dif<0?'Falta':'Sobra']));
+  filas.push([], ['', 'Faltante', '', '', '', -R.fU, '', -Math.round(R.fV)], ['', 'Sobrante', '', '', '', R.sU, '', Math.round(R.sV)], ['', 'Neto', '', '', '', R.sU-R.fU, '', Math.round(R.sV-R.fV)]);
+  const wb = libro('Conteo', filas); wb.Sheets.Conteo['!cols'] = [{wch:12},{wch:42},{wch:18},{wch:12},{wch:12},{wch:14},{wch:13},{wch:14},{wch:11}];
+  XLSX.writeFile(wb, 'conteo_'+(u?.ruta||'ruta')+'_'+fechaLocal(C?C.fecha:new Date().toISOString())+'.xlsx');
+}
+function pdfConteo(C){
+  const W = 595, H = 842, M = 32, CW = W-2*M, MAPA = {'−':'-','→':'->','…':'...','’':"'",'–':'-','—':'-','·':'-','✓':'OK'};
+  const enc = s => { let o=''; for (const ch of String(s)){ const m = MAPA[ch]; if (m!==undefined){ o+=m; continue; } const c = ch.charCodeAt(0); o += (c<32?' ':(c<256?ch:'?')); } return o; };
+  const wid = (s,b,sz) => { let t=0; for (const ch of enc(s)){ const c = ch.normalize('NFD')[0].charCodeAt(0); t += (c>=32 && c<=126 ? HELV[b?'b':'r'][c-32] : 556); } return t/1000*sz; };
+  const rgb = h => [1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+  const esc2 = s => enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const pags = []; let P, y;
+  const rect = (x,yt,w,h,c)=>P.push(rgb(c)+' rg '+x.toFixed(1)+' '+(H-yt-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f');
+  const hl = (x1,x2,yt,c,wd)=>P.push(rgb(c)+' RG '+(wd||0.6)+' w '+x1.toFixed(1)+' '+(H-yt).toFixed(1)+' m '+x2.toFixed(1)+' '+(H-yt).toFixed(1)+' l S');
+  const tx = (s,x,yb,o)=>{ o=o||{}; const sz=o.s||9, b=!!o.b; s = String(s); const w = wid(s,b,sz); const xx = o.al==='r'?x-w:(o.al==='c'?x-w/2:x); P.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(o.c||'#1b2333')+' rg '+xx.toFixed(1)+' '+(H-yb).toFixed(1)+' Td ('+esc2(s)+') Tj ET'); };
+  const cortar = (s,mx,b,sz)=>{ s=String(s); if (wid(s,b,sz)<=mx) return s; while (s.length>1 && wid(s+'...',b,sz)>mx) s=s.slice(0,-1); return s+'...'; };
+  const L = ctLineasDe(C), R = ctResumen(L), u = C ? vend(C.vendedorId) : yo(), f = fechaHoraCorta(C?C.fecha:new Date().toISOString());
+  const X = [M, M+64, M+300, M+352, M+402, M+448, W-M];
+  const cab = ()=>{ rect(M,y,CW,18,'#0f1b3d'); [['SKU',X[0]+5,'l'],['Descripción',X[1]+4,'l'],['Sistema',X[3]-5,'r'],['Físico',X[4]-5,'r'],['Dif.',X[5]-5,'r'],['Dif. $',X[6]-5,'r']].forEach(([t,x,a])=>tx(t,x,y+12.5,{s:8,b:1,c:'#ffffff',al:a})); y += 18; };
+  const nueva = ()=>{ P = []; pags.push(P); if (pags.length>1){ rect(0,0,W,24,'#0f1b3d'); tx('CONTEO DE STOCK - '+(u?.nombre||'')+' - '+f,M,16,{s:8,b:1,c:'#ffffff'}); y = 36; cab(); } else y = 0; };
+  nueva(); rect(0,0,W,96,'#0f1b3d'); tx('TOMA DE INVENTARIO'+(C?'':' - BORRADOR'),M,28,{s:8,b:1,c:'#9db2ff'}); tx('Reporte de conteo de stock',M,52,{s:19,b:1,c:'#ffffff'});
+  tx((u?.nombre||'')+(u?.ruta?' - Ruta '+u.ruta:'')+' - '+f,M,70,{s:10,c:'#b7c3e6'}); tx((DB.empresa&&DB.empresa.razon?DB.empresa.razon:'')+'',M,85,{s:8.5,c:'#8fa2d8'});
+  y = 110; const kp = [['CONTADOS', R.cont+' de '+R.n,'#1b2333'],['EXACTITUD',R.exact+'%','#1b2333'],['FALTANTE','-'+R.fU.toLocaleString('es-CL')+' un / -'+clp(R.fV),'#b42318'],['SOBRANTE','+'+R.sU.toLocaleString('es-CL')+' un / +'+clp(R.sV),'#b54708'],['NETO',(R.sV-R.fV<0?'-':'+')+clp(Math.abs(R.sV-R.fV)),R.sV-R.fV<0?'#b42318':'#067647']];
+  const kw = CW/kp.length; kp.forEach(([a,b,c],i)=>{ const x = M+i*kw; rect(x+2,y,kw-4,40,'#f3f6fc'); tx(a,x+9,y+14,{s:7,b:1,c:'#6b7589'}); tx(cortar(b,kw-16,true,9.5),x+9,y+31,{s:9.5,b:1,c}); }); y += 54;
+  cab();
+  const ord = L.slice().sort((a,b)=>(a.contado==null)-(b.contado==null) || Math.abs(b.valor||0)-Math.abs(a.valor||0) || String(a.desc).localeCompare(b.desc));
+  ord.forEach((x,i)=>{ if (y+16 > H-M-16){ nueva(); } if (i%2) rect(M,y,CW,15,'#f7f9fc'); const col = x.contado==null?'#8a93a6':x.dif<0?'#b42318':x.dif>0?'#b54708':'#067647';
+    tx(cortar(x.sku,58,false,8),X[0]+5,y+10.5,{s:8}); tx(cortar(nomProd(x.desc),226,false,8),X[1]+4,y+10.5,{s:8}); tx(x.sistema.toLocaleString('es-CL'),X[3]-5,y+10.5,{s:8,al:'r'}); tx(x.contado==null?'-':x.contado.toLocaleString('es-CL'),X[4]-5,y+10.5,{s:8,al:'r',b:1});
+    tx(x.dif==null?'-':(x.dif>0?'+':'')+x.dif.toLocaleString('es-CL'),X[5]-5,y+10.5,{s:8,al:'r',b:1,c:col}); tx(x.dif?((x.valor>0?'+':'-')+clp(Math.abs(x.valor))):x.dif===0?'OK':'-',X[6]-5,y+10.5,{s:8,al:'r',b:1,c:col}); y += 15; });
+  hl(M,W-M,y+2,'#0f1b3d',0.8); y += 30; if (y > H-M-60){ nueva(); y += 20; }
+  hl(M,M+200,y,'#1b2333',0.8); tx('Firma vendedor',M,y+12,{s:8,c:'#6b7589'}); hl(W-M-200,W-M,y,'#1b2333',0.8); tx('Firma supervisor / bodega',W-M-200,y+12,{s:8,c:'#6b7589'});
+  pags.forEach((pg,i)=>{ P = pg; tx('Ruta App '+VERSION+' - conteo de stock - pagina '+(i+1)+' de '+pags.length,W/2,H-16,{s:7.5,c:'#8a93a6',al:'c'}); });
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+  pags.forEach(pg=>{ const cont = pg.join('\n'), pn = objs.length+1; kids.push(pn+' 0 R'); objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+(pn+1)+' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>'); objs.push('<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream'); });
+  objs[1] = '<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pags.length+' >>';
+  let pdf = '%PDF-1.4\n'; const off = []; objs.forEach((o,i)=>{ off.push(pdf.length); pdf += (i+1)+' 0 obj\n'+o+'\nendobj\n'; });
+  const xr = pdf.length; pdf += 'xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return pdf;
+}
+async function ctPdf(C){
+  const u = C ? vend(C.vendedorId) : yo(), pdf = pdfConteo(C), nombre = 'conteo_'+(u?.ruta||'ruta')+'_'+fechaLocal(C?C.fecha:new Date().toISOString())+'.pdf';
+  const blob = new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}), f = new File([blob], nombre, {type:'application/pdf'});
+  if (navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f], title:'Conteo de stock'}); } catch(err){ if (err && err.name!=='AbortError') toast('No se pudo compartir el PDF.'); } return; }
+  bajar(blob, nombre); toast('PDF guardado en Descargas.');
+}
+function ctRefrescar(sku){
+  const p = prod(sku), li = document.querySelector('[data-ct="'+CSS.escape(sku)+'"]'); if (!p || !li) return;
+  const x = ctLinea(p), [k, t] = ctEstado(x); li.className = 'ct '+k; li.querySelector('[data-cttot]').textContent = x.contado==null ? '—' : x.contado.toLocaleString('es-CL')+' un'; li.querySelector('[data-ctest]').textContent = t;
+  const h = document.getElementById('ct-head'); if (h) h.innerHTML = ctCabeza(ctResumen(ctUniverso().map(ctLinea)));
+  clearTimeout(ctT); ctT = setTimeout(guardar, 400);
 }
 function vMerma(){
   const u = yo(); if (!u) return sinVendedor();
   return `<header class="cl-head"><div><p class="eyebrow">Ruta ${esc(u.ruta||'—')} · ${esc(u.nombre)}</p><h1>Merma y conteo</h1></div></header>
-  <div class="seg" role="group" aria-label="Sección" style="margin-bottom:12px">${[['registro','Registrar'],['conteo','Contar stock'],['reporte','Reporte']].map(([k,t])=>`<button type="button" data-a="mer-tab" data-v="${k}" aria-pressed="${mermaTab===k}">${t}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Sección" style="margin-bottom:12px">${[['registro','Registrar merma'],['conteo','Conteo de stock'+(ctBorr()&&Object.keys(ctBorr().vals).length?' ●':'')],['reporte','Reporte de merma']].map(([k,t])=>`<button type="button" data-a="mer-tab" data-v="${k}" aria-pressed="${mermaTab===k}">${t}</button>`).join('')}</div>
   ${mermaTab==='conteo' ? vConteo() : mermaTab==='reporte' ? vMermaReporte() : vMermaRegistro()}`;
 }
 document.addEventListener('input', e=>{
-  const t = e.target; if (!t || !t.id && !(t.dataset && t.dataset.cv)) return;
+  const t = e.target; if (!t || !t.id && !(t.dataset && (t.dataset.ctc || t.dataset.ctu))) return;
   if (t.id==='mer-q'){ const s = $('#mer-sku'); if (s) s.innerHTML = opcionesMerma(t.value); }
-  else if (t.id==='cv-q'){ conteoQ = t.value; const l = $('#cv-lista'); if (l) l.innerHTML = filasConteo(conteoQ); }
-  else if (t.dataset && t.dataset.cv){ const v = t.value.trim(); if (v==='') delete conteoVals[t.dataset.cv]; else conteoVals[t.dataset.cv] = v; }
+  else if (t.id==='cv-q'){ conteoQ = t.value; const l = $('#cv-lista'); if (l) l.innerHTML = ctListaHtml(); }
+  else if (t.dataset && (t.dataset.ctc || t.dataset.ctu)){ const sku = t.dataset.ctc || t.dataset.ctu, b = ctBorr(true), v = b.vals[sku] || {}; const n = t.value.replace(/[^0-9]/g,''); if (n!==t.value) t.value = n;
+    v[t.dataset.ctc?'c':'u'] = n; v.t = Date.now(); if ((v.c==null||v.c==='') && (v.u==null||v.u==='')) delete b.vals[sku]; else b.vals[sku] = v; if (!b.extra.includes(sku) && !((DB.stock[DB.actual]||{})[sku]?.fisico>0)) b.extra.push(sku); ctRefrescar(sku); }
 });
 /* Crédito del cliente: avisa si ya tiene deuda vencida o si la venta pasa su límite */
 function avisoCredito(cid, total){
@@ -8512,7 +8669,7 @@ const AY_LISTA = (...p) => '<ul class="ay-ul">'+p.map(x=>'<li>'+x+'</li>').join(
 const AY_TIP = t => '<p class="ay-tip"><b>Consejo:</b> '+t+'</p>';
 const AY_OJO = t => '<p class="ay-ojo"><b>Importante:</b> '+t+'</p>';
 const AYUDA = [
-  ['novedades', 'Novedades de diciembre (versiones 2.113 a 2.120)', 'inicio', false,
+  ['novedades', 'Novedades de diciembre (versiones 2.113 a 2.121)', 'inicio', false,
     AY_LISTA('<b>Códigos QR</b> para pedidos, traspasos y paso de datos entre teléfonos.',
       '<b>Pedidos del catálogo identificados</b>: RUT obligatorio, la app reconoce al cliente y avisa si el pedido llega repetido.',
       '<b>Picking por tarjetas</b>: Tengo · Menos · Otro día · No hay.',
@@ -8521,7 +8678,8 @@ const AYUDA = [
       '<b>Llegó lo que pidieron</b>: avisa a quien pidió algo sin stock cuando ya lo tienes.',
       '<b>Vencimientos inteligentes</b>: se descuentan solos al vender y te dicen a quién ofrecerlos.',
       '<b>Puntaje del cliente</b> y crédito sugerido.',
-      '<b>Cierre</b> con indicadores y lista «antes de cerrar».')],
+      '<b>Cierre</b> con indicadores y lista «antes de cerrar».',
+      '<b>Conteo de stock</b> con avance, diferencias en vivo, reporte completo (Excel, PDF y WhatsApp) e historial.')],
   ['inicio-app', 'Primeros pasos', 'inicio', false,
     '<p>Ruta App funciona en el teléfono, con o sin internet. Todo lo que registras queda guardado <b>en este teléfono</b>.</p>'+
     AY_PASOS('Entra con tu <b>usuario</b> y <b>contraseña</b> (te los da el administrador).',
@@ -8600,6 +8758,17 @@ const AYUDA = [
       'Productos sin stock: «Mostrarlos con aviso» (salen como <b>🚚 Producto en tránsito a la sucursal</b>) u «Ocultarlos».',
       'Descarga el PDF o comparte el catálogo con carrito.')+
     AY_TIP('cuando el cliente te devuelva el pedido, cópialo completo y pégalo en el pedido de ese cliente con <b>Cargar productos</b>.')],
+  ['conteo', 'Conteo de stock (toma de inventario)', 'merma', false,
+    '<p>En <b>Más → Merma y conteo → Conteo de stock</b> cuentas lo que hay físicamente en el camión y lo comparas con el sistema.</p>'+
+    AY_LISTA('Cada producto con stock aparece como tarjeta, agrupado por categoría. Escribe las <b>cajas/displays</b> y las <b>sueltas</b>: la app calcula el total en unidades.',
+      'Al escribir ves al instante si <b>cuadra</b> (verde), si <b>faltan</b> (rojo, con su valor en $) o si <b>sobran</b> (naranja).',
+      '<b>= Sistema</b> marca que hay lo mismo que dice el sistema; <b>0</b> marca que no hay; <b>✕</b> borra lo anotado.',
+      'Lo contado <b>sale de «Por contar»</b> y queda en «Contados». Usa los filtros <b>Por contar · Contados · Con diferencia · Todos</b>. Arriba ves el avance (anillo) y el total faltante y sobrante.',
+      'El conteo <b>se guarda solo</b>: puedes cerrar la app y seguir después. Para contar un producto sin stock en el sistema, búscalo por nombre o SKU.',
+      '<b>Reporte</b>: tabla con producto, SKU, sistema, físico y diferencia en unidades y $, con totales, exactitud y diferencia neta. Filtra por diferencias, faltantes, sobrantes, cuadran o no contados, y ordena por mayor diferencia, descripción o SKU.',
+      'Descárgalo en <b>Excel</b> (columnas separadas: SKU, descripción, categoría, sistema, físico, diferencia, valor) o <b>PDF</b> con firmas, o envía el resumen por <b>WhatsApp</b>.',
+      '<b>Aplicar ajuste al stock</b> deja el stock de lo contado igual a lo físico. Lo no contado no se toca. Cada conteo aplicado queda en <b>Historial</b> con su reporte completo.')+
+    AY_TIP('las diferencias se valorizan a costo si el producto tiene costo cargado; si no, a precio de venta.')],
   ['stock', 'Mi stock, abastecimiento y traspasos', 'abastecimiento', false,
     AY_LISTA('<b>Mi stock</b>: lo que tienes disponible y lo que viene en tránsito.',
       '<b>Abastecimiento</b>: arma tu pedido a la central. La app sugiere lo que falta y lo anotado en venta perdida.',
@@ -8697,7 +8866,7 @@ const AYUDA = [
     '<p><b>Me llegó un pedido por WhatsApp y no sé de qué cliente es.</b> Abre el enlace del mensaje: la app lo busca por código o RUT y, si duda, te muestra los clientes parecidos.</p>'+
     '<p><b>El cliente no entiende por qué le llegó menos.</b> Envíale la <b>Confirmación al cliente</b> desde el pedido: le explica qué va, qué llega otro día y qué no había.</p>']
 ];
-const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', reparto:'reparto', qr:'qr', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
+const AY_DE_VISTA = {inicio:'dia', dashboard:'dia', jornada:'dia', clientes:'clientes', pedido:'pedido', documentos:'documentos', cobranza:'cobranza', catalogo:'catalogo', stock:'stock', abastecimiento:'stock', traspasos:'stock', merma:'stock', perdidas:'perdidas', competencia:'perdidas', caja:'caja', cierre:'caja', bono:'bono', panel:'bono', recorrido:'recorrido', mapa:'recorrido', perfil:'respaldo', reparto:'reparto', qr:'qr', merma:'conteo', productos:'admin-prod', vendedores:'admin-ven', checklist:'dia', mas:'inicio-app'};
 let ayQ = '', ayAbrir = '';
 const ayTexto = h => norm(String(h).replace(/<[^>]+>/g,' '));
 function filtrarClientesPedido(v){
@@ -8715,7 +8884,7 @@ function vAyuda(){
   return `<h1>Ayuda y manual</h1>
   <section class="card ay-hero"><p style="margin:0">Guía para usar Ruta App en terreno. Busca un tema o abre una sección. Versión ${esc(VERSION)}.</p>
     <div class="cl-search" style="margin-top:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sr" for="ay-q">Buscar en la ayuda</label><input id="ay-q" type="search" value="${esc(ayQ)}" autocomplete="off" placeholder="Ej: factura, picking, abono, impresora"></div>
-    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['novedades','✨ Novedades'],['dia','Mi día'],['pedido','Tomar pedido'],['picking','Picking'],['confirmacion','Confirmar al cliente'],['reparto','Reparto'],['cobranza','Cobrar'],['catalogo-traza','Pedidos del catálogo'],['qr','Códigos QR'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
+    ${n?'':`<div class="ay-rap" aria-label="Accesos rápidos">${[['novedades','✨ Novedades'],['dia','Mi día'],['pedido','Tomar pedido'],['picking','Picking'],['conteo','Conteo de stock'],['confirmacion','Confirmar al cliente'],['reparto','Reparto'],['cobranza','Cobrar'],['catalogo-traza','Pedidos del catálogo'],['qr','Códigos QR'],['faq','Preguntas']].map(([k,t])=>`<button type="button" class="chip" data-a="ay-ir" data-k="${k}">${t}</button>`).join('')}</div>`}
   </section>
   <div class="ay-lista" id="ay-lista">${vis.length ? vis.map(([id,t,vista,adm,html])=>`<details class="pleg ay-it" id="ay-${id}" ${(n || ayAbrir===id)?'open':''}><summary><span><b>${esc(t)}</b>${adm?'<span class="small muted">Solo administrador</span>':''}</span>${CHEV}</summary>
     <div class="ay-body">${html}${vista && RENDER[vista] && (!SOLO_ADMIN.includes(vista) || esAdmin()) ? `<div class="row" style="margin-top:6px"><a class="btn sm soft" href="#${vista}">Ir a ${esc(nom[vista] || vista)} →</a></div>` : ''}</div></details>`).join('')
@@ -9459,14 +9628,26 @@ document.addEventListener('click', async e=>{
     case 'dash-prodv': dashProdV = el.dataset.v; render(); break;
     case 'mer-anular': { const m = (DB.mermas||[]).find(x=>x.id===id); if (!m || m.anulada) break; if (m.devId){ toast('Esta merma viene de una devolución de cliente: anúlala desde el documento.', 6000); break; } if (!esAdmin() && fechaLocal(m.fecha)!==hoy()){ toast('Solo se puede anular el mismo día.'); break; } confirmar('Anular merma', 'Se devolverán '+m.uds.toLocaleString('es-CL')+' un de «'+m.desc+'» a tu stock.', ()=>{ movStock(m.vendedorId, m.sku, 'merma-anulada', m.uds, 0, m.id, 'anulada'); m.anulada = true; guardar(); render(); toast('Merma anulada y stock devuelto.'); }, 'Anular'); break; }
     case 'cv-aplicar': {
-      const mio = DB.stock[DB.actual]||{}, lin = [];
-      Object.entries(conteoVals).forEach(([sku,v])=>{ const p = prod(sku), n = parsePrecio(v); if (!p || n==null || n<0) return; const sis = mio[sku]?.fisico||0; lin.push({sku, desc:p.desc, sistema:sis, contado:n, dif:n-sis}); });
-      if (!lin.length){ toast('Anota al menos un producto contado.'); break; }
-      const dif = lin.filter(l=>l.dif!==0), f = dif.filter(l=>l.dif<0).reduce((a,l)=>a-l.dif,0), so = dif.filter(l=>l.dif>0).reduce((a,l)=>a+l.dif,0);
-      confirmar('Aplicar conteo', plural(lin.length,'producto')+' contados: '+(dif.length ? plural(dif.length,'con diferencia')+' (faltan '+f.toLocaleString('es-CL')+' un, sobran '+so.toLocaleString('es-CL')+' un). Tu stock se ajustará a lo contado.' : 'todos coinciden con el sistema.'), ()=>{
-        const cid = uid(); dif.forEach(l=>movStock(DB.actual, l.sku, 'ajuste', l.dif, 0, cid, 'conteo '+l.contado+' un'));
-        (DB.conteos ||= []).push({id:cid, fecha:new Date().toISOString(), vendedorId:DB.actual, lineas:lin}); conteoVals = {}; conteoQ = ''; guardar(); render(); toast('Conteo guardado.'); }, 'Aplicar');
+      const L = ctUniverso().map(ctLinea), R = ctResumen(L), c = L.filter(x=>x.contado!=null);
+      if (!c.length){ toast('Cuenta al menos un producto.'); break; }
+      confirmar('Aplicar conteo al stock', plural(c.length,'producto')+' contados'+(R.dif?': '+plural(R.dif,'ajuste')+' (faltan '+R.fU.toLocaleString('es-CL')+' un, sobran '+R.sU.toLocaleString('es-CL')+' un, neto '+(R.sV-R.fV<0?'−':'+')+clp(Math.abs(R.sV-R.fV))+').':', todos cuadran.')+' El stock quedará igual a lo físico.', ()=>{
+        const cid = uid(); c.filter(x=>x.dif!==0).forEach(x=>movStock(DB.actual, x.sku, 'ajuste', x.dif, 0, cid, 'conteo '+x.contado+' un'));
+        const b = ctBorr();
+        (DB.conteos ||= []).push({id:cid, fecha:new Date().toISOString(), inicio:b?.inicio, vendedorId:DB.actual, lineas:c.map(x=>({sku:x.sku, desc:x.desc, sistema:x.sistema, contado:x.contado, dif:x.dif, vu:x.vu, valor:x.valor, cajas:x.v?.c||'', sueltas:x.v?.u||''})), noContados:L.filter(x=>x.contado==null).map(x=>({sku:x.sku, desc:x.desc, sistema:x.sistema}))});
+        if (DB.conteoBorr) delete DB.conteoBorr[DB.actual]; conteoQ = ''; ctVer = cid; ctVista = 'reporte'; guardar(); render(); window.scrollTo(0,0); toast('Conteo aplicado. Stock ajustado.'); }, 'Aplicar');
       break; }
+    case 'ct-vista': ctVista = el.dataset.v; if (ctVista!=='reporte') ctVer = null; render(); window.scrollTo(0,0); break;
+    case 'ct-filtro': ctFiltro = el.dataset.v; render(); break;
+    case 'ct-rf': ctRepFiltro = el.dataset.v; render(); break;
+    case 'ct-abrir': ctVer = id; ctVista = 'reporte'; render(); window.scrollTo(0,0); break;
+    case 'ct-volver': ctVer = null; ctVista = 'hist'; render(); break;
+    case 'ct-igual': case 'ct-cero': { const sku = el.dataset.sku, p = prod(sku); if (!p) break; const b = ctBorr(true), d = Number(p.disp)||1, sis = (DB.stock[DB.actual]||{})[sku]?.fisico||0;
+      b.vals[sku] = a==='ct-cero' ? {c:'', u:'0', t:Date.now()} : (d>1 ? {c:String(Math.floor(sis/d)), u:String(sis%d), t:Date.now()} : {c:'', u:String(sis), t:Date.now()}); if (!b.extra.includes(sku) && !(sis>0)) b.extra.push(sku);
+      guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); break; }
+    case 'ct-borrar': { const b = ctBorr(); if (b) delete b.vals[el.dataset.sku]; guardar(); const y = window.scrollY; render(); window.scrollTo(0,y); break; }
+    case 'ct-descartar': confirmar('Descartar conteo', 'Se borra lo que llevas contado. El stock no cambia.', ()=>{ if (DB.conteoBorr) delete DB.conteoBorr[DB.actual]; guardar(); render(); }, 'Descartar'); break;
+    case 'ct-xlsx': ctXlsx(id ? (DB.conteos||[]).find(c=>c.id===id) : null); break;
+    case 'ct-pdf': await ctPdf(id ? (DB.conteos||[]).find(c=>c.id===id) : null); break;
     case 'dash-per': dashPer = el.dataset.k; dashPt = null; render(); break;
     case 'fc-mes': fcMes = cobMesMover(fcMesAct(), Number(el.dataset.d)||0); render(); break;
     case 'fc-act': { fcAct = Date.now(); const X = fcCalc(fcMesAct()); render(); const b = document.querySelector('.cbf-act'); if (b) b.classList.add('gira'); toast('Coberturas al día: '+plural(X.nPed,'venta')+' del mes revisadas · '+X.ok+' de '+X.total+' focos cumplidos.'); break; }
@@ -10235,6 +10416,7 @@ document.addEventListener('click', async e=>{
 }, true);
 document.addEventListener('change', e=>{
   if (e.target.id==='sg-orden'){ sgSt.orden = e.target.value; sgGuardarCfg(); render(); return; }
+  if (e.target.dataset && e.target.dataset.aCh==='ct-ord'){ ctRepOrden = e.target.value; render(); return; }
   if (e.target.id==='mapa-ruta'){ mapaRuta = e.target.value; mapaSel = null; if (mapaObj){ try { mapaObj.remove(); } catch(_){} mapaObj = null; } render(); return; }
   if (e.target.id==='trz-dia'){ trzDia = e.target.value || hoy(); render(); return; }
   if (e.target.id==='trz-vend'){ trzVend = e.target.value; render(); return; }
